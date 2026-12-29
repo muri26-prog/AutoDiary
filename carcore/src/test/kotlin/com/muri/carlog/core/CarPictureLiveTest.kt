@@ -21,7 +21,7 @@ class CarPictureLiveTest {
         for ((make, model, year) in cars) {
             val a = runCatching { WikiCar.lookup(make, model, null, year) }
             out.appendLine("$make $model $year -> ${a.getOrNull()?.title} | ${a.getOrNull()?.imageUrl} ${a.exceptionOrNull()?.message.orEmpty()}")
-            delay(500)
+            delay(3000)
         }
         File("build/live-pictures.txt").writeText(out.toString())
     }

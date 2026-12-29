@@ -1,9 +1,7 @@
 package com.muri.carlog.core
 
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.async
-import kotlinx.coroutines.awaitAll
-import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
@@ -26,14 +24,14 @@ object CarPicture {
         withContext(Dispatchers.IO) {
             val name = wikiName(make, model)
             if (name.isBlank()) return@withContext null
-            val titles = prefixTitles(Http.get("$API&action=query&list=prefixsearch&pslimit=30&pssearch=${Http.enc(name)}"))
+            val titles = prefixTitles(get("$API&action=query&list=prefixsearch&pslimit=30&pssearch=${Http.enc(name)}"))
             val main = titles.firstOrNull { fold(it) == fold(name) }
             val generations = generationTitles(name, titles)
             val chosen = pickByHint(generations, generation, markHint(model))
                 ?: if (year != null && generations.isNotEmpty()) pickByYear(year, ranges(generations.take(10), today.year)) else null
             val order = listOfNotNull(chosen, main).distinct()
             for (title in order) {
-                val article = WikiCar.parseSummary(Http.get("https://en.wikipedia.org/api/rest_v1/page/summary/${Http.enc(title.replace(' ', '_'))}"))
+                val article = WikiCar.parseSummary(get("https://en.wikipedia.org/api/rest_v1/page/summary/${Http.enc(title.replace(' ', '_'))}"))
                 if (article != null && article.imageUrl.isNotBlank()) return@withContext article
             }
             null
@@ -101,14 +99,47 @@ object CarPicture {
     fun pickByYear(year: Int, ranges: Map<String, IntRange>): String? =
         ranges.filter { year in it.value }.maxByOrNull { it.value.first }?.key
 
-    private suspend fun ranges(titles: List<String>, thisYear: Int): Map<String, IntRange> = coroutineScope {
-        titles.map { t ->
-            async {
-                val text = runCatching { Http.get("$API&action=parse&prop=wikitext&section=0&redirects=1&page=${Http.enc(t)}") }.getOrNull()
-                val wikitext = ((Http.json(text) as? JsonObject)?.obj("parse"))?.str("wikitext")
-                wikitext?.let { productionYears(it, thisYear) }?.let { t to it }
+    /**
+     * Production years of the generation articles, read from their infobox. One request for all of them
+     * (Wikipedia limits how often an app may ask); page by page only if that is refused.
+     */
+    private suspend fun ranges(titles: List<String>, thisYear: Int): Map<String, IntRange> {
+        val batch = runCatching {
+            get("$API&action=query&prop=revisions&rvprop=content&rvslots=main&rvsection=0&redirects=1&titles=${Http.enc(titles.joinToString("|"))}")
+        }.getOrNull()
+        val found = pageContents(batch).mapNotNull { (title, text) -> productionYears(text, thisYear)?.let { title to it } }.toMap()
+        if (found.isNotEmpty()) return found
+        val result = mutableMapOf<String, IntRange>()
+        for (t in titles.take(6)) {
+            val text = runCatching { get("$API&action=parse&prop=wikitext&section=0&redirects=1&page=${Http.enc(t)}") }.getOrNull()
+            ((Http.json(text) as? JsonObject)?.obj("parse"))?.str("wikitext")?.let { productionYears(it, thisYear) }?.let { result[t] = it }
+            delay(300)
+        }
+        return result
+    }
+
+    /** Title and wikitext of each page in a "prop=revisions" answer. */
+    fun pageContents(text: String?): List<Pair<String, String>> {
+        val pages = ((Http.json(text) as? JsonObject)?.obj("query")?.get("pages") as? JsonArray).orEmpty()
+        return pages.mapNotNull { page ->
+            val o = page as? JsonObject ?: return@mapNotNull null
+            val rev = (o["revisions"] as? JsonArray)?.firstOrNull() as? JsonObject ?: return@mapNotNull null
+            val content = rev.obj("slots")?.obj("main")?.str("content")?.ifBlank { null } ?: rev.str("content").ifBlank { null }
+            content?.let { o.str("title") to it }
+        }
+    }
+
+    /** GET that waits and tries again when Wikipedia answers "too many requests". */
+    private suspend fun get(url: String): String? {
+        repeat(2) { attempt ->
+            try {
+                return Http.get(url)
+            } catch (e: IllegalStateException) {
+                if (e.message?.contains("429") != true) throw e
+                delay(1500L * (attempt + 1))
             }
-        }.awaitAll().filterNotNull().toMap()
+        }
+        return Http.get(url)
     }
 
     /** Years in the infobox "production" field: "November 2012 – 2020" is 2012..2020, "2019–present" runs to this year. */

@@ -102,3 +102,16 @@ class CarPictureTest {
         assertEquals("škoda|octavia|", CarPicture.key(v.copy(year = null)))
     }
 }
+
+class CarPictureBatchTest {
+    @Test
+    fun revisionsAnswer() {
+        val text = """{"batchcomplete":true,"query":{"pages":[
+            {"pageid":1,"ns":0,"title":"Škoda Octavia (5E)","revisions":[{"slots":{"main":{"contentmodel":"wikitext","content":"{{Infobox automobile\n| production = 2012–2020\n}}"}}}]},
+            {"ns":0,"title":"Škoda Octavia (XX)","missing":true}]}}"""
+        val pages = CarPicture.pageContents(text)
+        assertEquals(1, pages.size)
+        assertEquals("Škoda Octavia (5E)", pages[0].first)
+        assertEquals(2012..2020, CarPicture.productionYears(pages[0].second, 2026))
+    }
+}
