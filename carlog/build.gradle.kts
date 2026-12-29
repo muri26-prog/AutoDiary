@@ -17,8 +17,10 @@ android {
         applicationId = "com.muri.carlog"
         minSdk = 26
         targetSdk = 36
-        versionCode = 1
-        versionName = "1.0"
+        // Each CI build gets a higher number, so Android installs it as an update.
+        val build = System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull() ?: 1
+        versionCode = build
+        versionName = "1.0.$build"
 
         // Phones are ARM. Leaving out x86/x86_64 (emulators, a few tablets) roughly halves the APK,
         // because the bundled ML Kit OCR model ships native code per architecture.
