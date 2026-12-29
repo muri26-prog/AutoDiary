@@ -29,13 +29,49 @@ object CarPicture {
             val generations = generationTitles(name, titles)
             val chosen = pickByHint(generations, generation, markHint(model))
                 ?: if (year != null && generations.isNotEmpty()) pickByYear(year, ranges(generations.take(10), today.year)) else null
-            val order = listOfNotNull(chosen, main).distinct()
-            for (title in order) {
-                val article = WikiCar.parseSummary(get("https://en.wikipedia.org/api/rest_v1/page/summary/${Http.enc(title.replace(' ', '_'))}"))
-                if (article != null && article.imageUrl.isNotBlank()) return@withContext article
+            if (chosen != null) summary(chosen)?.takeIf { it.imageUrl.isNotBlank() }?.let { return@withContext it }
+            if (main == null) return@withContext null
+            val article = summary(main) ?: return@withContext null
+            // One article for all generations (e.g. "Renault Clio"): its lead picture is the newest car,
+            // so take the picture from the infobox of the generation that covers the year.
+            if (year != null) {
+                val wikitext = runCatching { pageContents(get("$API&action=query&prop=revisions&rvprop=content&rvslots=main&redirects=1&titles=${Http.enc(main)}")) }
+                    .getOrNull()?.firstOrNull()?.second
+                val file = wikitext?.let { pickImageByYear(year, generationImages(it, today.year)) }
+                val url = file?.let { runCatching { fileUrl(it) }.getOrNull() }
+                if (!url.isNullOrBlank()) return@withContext article.copy(imageUrl = url)
             }
-            null
+            article.takeIf { it.imageUrl.isNotBlank() }
         }
+
+    private suspend fun summary(title: String): WikiCar.Article? =
+        WikiCar.parseSummary(get("https://en.wikipedia.org/api/rest_v1/page/summary/${Http.enc(title.replace(' ', '_'))}"))
+
+    /** Picture file and production years of each car infobox in an article. */
+    fun generationImages(wikitext: String, thisYear: Int): List<Pair<IntRange, String>> {
+        val starts = Regex("\\{\\{\\s*Infobox automobile", RegexOption.IGNORE_CASE).findAll(wikitext).map { it.range.first }.toList()
+        return starts.mapIndexedNotNull { i, start ->
+            val next = starts.getOrNull(i + 1) ?: wikitext.length
+            val end = wikitext.indexOf("\n}}", start).let { if (it in start until next) it + 3 else next }
+            val box = wikitext.substring(start, end)
+            val image = Regex("\\|\\s*image\\s*=\\s*([^\\n|]+)").find(box)?.groupValues?.get(1)
+                ?.replace(Regex("^\\[*\\s*(File|Image):", RegexOption.IGNORE_CASE), "")?.replace("]", "")?.trim()
+                ?.takeIf { it.contains('.') } ?: return@mapIndexedNotNull null
+            productionYears(box, thisYear)?.let { it to image }
+        }
+    }
+
+    /** Of the generations that cover the year, the one that started last. */
+    fun pickImageByYear(year: Int, images: List<Pair<IntRange, String>>): String? =
+        images.filter { year in it.first }.maxByOrNull { it.first.first }?.second
+
+    /** 960 px address of a Wikimedia Commons file. */
+    private suspend fun fileUrl(file: String): String? {
+        val text = get("$API&action=query&prop=imageinfo&iiprop=url&iiurlwidth=960&titles=${Http.enc("File:$file")}")
+        val page = ((Http.json(text) as? JsonObject)?.obj("query")?.get("pages") as? JsonArray)?.firstOrNull() as? JsonObject
+        val info = (page?.get("imageinfo") as? JsonArray)?.firstOrNull() as? JsonObject ?: return null
+        return info.str("thumburl").ifBlank { info.str("url") }.ifBlank { null }
+    }
 
     /** English Wikipedia name: "Mercedes-Benz C-Class" for "Mercedes C-razred", "BMW 3 Series" for "BMW Serija 3". */
     fun wikiName(make: String, model: String): String {
@@ -103,7 +139,7 @@ object CarPicture {
      * Production years of the generation articles, read from their infobox. One request for all of them
      * (Wikipedia limits how often an app may ask); page by page only if that is refused.
      */
-    private suspend fun ranges(titles: List<String>, thisYear: Int): Map<String, IntRange> {
+    internal suspend fun ranges(titles: List<String>, thisYear: Int): Map<String, IntRange> {
         val batch = runCatching {
             get("$API&action=query&prop=revisions&rvprop=content&rvslots=main&rvsection=0&redirects=1&titles=${Http.enc(titles.joinToString("|"))}")
         }.getOrNull()

@@ -115,3 +115,37 @@ class CarPictureBatchTest {
         assertEquals(2012..2020, CarPicture.productionYears(pages[0].second, 2026))
     }
 }
+
+class CarPictureSectionsTest {
+    @Test
+    fun picturePerGeneration() {
+        val article = """
+            {{Infobox automobile
+            | name = Renault Clio
+            | image = 2019 Renault Clio V front.jpg
+            | production = 1990–present
+            }}
+            == Clio III ==
+            {{Infobox automobile
+            | image = [[File:Renault Clio III front.jpg]]
+            | production = 2005–2014
+            }}
+            == Clio IV ==
+            {{Infobox automobile
+            | image = 2013 Renault Clio IV.jpg
+            | production = 2012–2019<ref>x 2024</ref>
+            }}
+            == Clio V ==
+            {{Infobox automobile
+            | image = 2019 Renault Clio V front.jpg
+            | production = 2019–present
+            }}
+        """.trimIndent()
+        val images = CarPicture.generationImages(article, 2026)
+        assertEquals(4, images.size)
+        assertEquals("Renault Clio III front.jpg", images[1].second)
+        assertEquals("2013 Renault Clio IV.jpg", CarPicture.pickImageByYear(2015, images))
+        assertEquals("2019 Renault Clio V front.jpg", CarPicture.pickImageByYear(2021, images))
+        assertEquals("Renault Clio III front.jpg", CarPicture.pickImageByYear(2008, images))
+    }
+}
