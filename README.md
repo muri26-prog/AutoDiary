@@ -35,7 +35,7 @@ The screenshots use sample data. On a phone in dark mode the dark screenshots ar
 
 ## Installation
 
-Website with a download button: **https://muri26-prog.github.io/AutoDiary/**
+Website with a download button: **https://muri26-prog.github.io/AutoDiary/en/**
 
 Direct link to the APK: https://github.com/muri26-prog/AutoDiary/releases/download/latest/AvtoDnevnik.apk
 
@@ -135,7 +135,7 @@ All releases: https://github.com/muri26-prog/AutoDiary/releases/tag/latest
 
 ## Privacy and costs
 
-Privacy policy (in Slovenian): https://muri26-prog.github.io/AutoDiary/zasebnost.html
+Privacy policy: https://muri26-prog.github.io/AutoDiary/en/privacy.html
 
 - All data and scanned pages stay on the phone, in the app's private storage.
 - The free sources (NHTSA, EU Safety Gate, Wikipedia, online decoders) receive only the VIN, or the make, model and year.
@@ -210,7 +210,7 @@ carlog/    Android app (Jetpack Compose)
   storage/       JSON file, scanned pages, settings
   notify/        Daily check (WorkManager) and notifications
   ui/            Screens and ViewModel
-docs/      Website (download, privacy policy), published on GitHub Pages
+docs/      Website (download, privacy policy) in Slovenian, docs/en/ in English, published on GitHub Pages
 app/       Trip Scout, another app in the repository (see app/README.md)
 ```
 

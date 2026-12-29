@@ -202,7 +202,7 @@ carlog/    Android aplikacija (Jetpack Compose)
   storage/       JSON datoteka, skenirane strani, nastavitve
   notify/        Dnevni pregled (WorkManager) in obvestila
   ui/            Zasloni in ViewModel
-docs/      Spletna stran (prenos, pravilnik o zasebnosti), objavljena na GitHub Pages
+docs/      Spletna stran (prenos, pravilnik o zasebnosti), v docs/en/ angleška, objavljena na GitHub Pages
 app/       Trip Scout, druga aplikacija v repozitoriju (glej app/README.md)
 ```
 

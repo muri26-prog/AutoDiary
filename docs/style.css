@@ -74,3 +74,6 @@ article.doc li { margin: 0 0 6px; }
 .shots figure { flex: 0 0 200px; margin: 0; scroll-snap-align: start; text-align: center; }
 .shots img { width: 100%; height: auto; border-radius: 16px; border: 1px solid var(--line); display: block; }
 .shots figcaption { margin-top: 6px; color: var(--muted); font-size: .85rem; }
+
+.langs { display: flex; justify-content: flex-end; gap: 14px; padding: 16px 0 0; font-size: .9rem; }
+.langs strong { color: var(--muted); font-weight: 600; }

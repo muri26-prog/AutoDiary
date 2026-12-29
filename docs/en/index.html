@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AutoDiary: car maintenance log</title>
+  <meta name="description" content="Free Android app for car maintenance: VIN decoding, scanning service orders, reminders for service, tyres and registration, European recalls, known issues and OBD diagnostics with an ELM327 adapter.">
+  <link rel="icon" href="../icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../style.css">
+  <link rel="alternate" hreflang="en" href="https://muri26-prog.github.io/AutoDiary/en/">
+  <link rel="alternate" hreflang="sl" href="https://muri26-prog.github.io/AutoDiary/">
+</head>
+<body>
+  <div class="wrap">
+    <nav class="langs" aria-label="Language"><strong>English</strong><a href="../" hreflang="sl" lang="sl">Slovenščina</a></nav>
+    <header class="hero">
+      <img src="../icon.svg" alt="">
+      <h1>AutoDiary</h1>
+      <p class="lead">A car maintenance log. Enter the VIN or photograph the registration certificate, scan service orders,
+        and the app reminds you of service, tyres and registration and finds recalls for your model.
+        With an OBD adapter it reads trouble codes and live engine data.</p>
+      <div class="download">
+        <a class="btn" id="apk" href="https://github.com/muri26-prog/AutoDiary/releases/download/latest/AvtoDnevnik.apk">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 16l-5-5h3V4h4v7h3l-5 5zm-7 2h14v2H5z"/></svg>
+          Download for Android
+        </a>
+        <span class="meta" id="meta">Free · Android 8.0 or newer</span>
+      </div>
+    </header>
+
+    <section>
+      <h2>Screenshots</h2>
+      <div class="shots">
+        <figure>
+          <picture>
+            <source media="(prefers-color-scheme: dark)" srcset="../screenshots/vehicles-dark.webp">
+            <img src="../screenshots/vehicles.webp" width="480" height="1051" loading="lazy" alt="My vehicles">
+          </picture>
+          <figcaption>My vehicles</figcaption>
+        </figure>
+        <figure>
+          <picture>
+            <source media="(prefers-color-scheme: dark)" srcset="../screenshots/reminders-dark.webp">
+            <img src="../screenshots/reminders.webp" width="480" height="1051" loading="lazy" alt="Reminders and mileage">
+          </picture>
+          <figcaption>Reminders and mileage</figcaption>
+        </figure>
+        <figure>
+          <picture>
+            <source media="(prefers-color-scheme: dark)" srcset="../screenshots/history-dark.webp">
+            <img src="../screenshots/history.webp" width="480" height="1051" loading="lazy" alt="Service history">
+          </picture>
+          <figcaption>Service history</figcaption>
+        </figure>
+        <figure>
+          <picture>
+            <source media="(prefers-color-scheme: dark)" srcset="../screenshots/issues-dark.webp">
+            <img src="../screenshots/issues.webp" width="480" height="1051" loading="lazy" alt="Recalls and known issues">
+          </picture>
+          <figcaption>Recalls and known issues</figcaption>
+        </figure>
+        <figure>
+          <picture>
+            <source media="(prefers-color-scheme: dark)" srcset="../screenshots/data-dark.webp">
+            <img src="../screenshots/data.webp" width="480" height="1051" loading="lazy" alt="Vehicle data">
+          </picture>
+          <figcaption>Vehicle data</figcaption>
+        </figure>
+        <figure>
+          <picture>
+            <source media="(prefers-color-scheme: dark)" srcset="../screenshots/new-vehicle-dark.webp">
+            <img src="../screenshots/new-vehicle.webp" width="480" height="1051" loading="lazy" alt="New vehicle: VIN or photo">
+          </picture>
+          <figcaption>New vehicle: VIN or photo</figcaption>
+        </figure>
+        <figure>
+          <picture>
+            <source media="(prefers-color-scheme: dark)" srcset="../screenshots/obd-overview-dark.webp">
+            <img src="../screenshots/obd-overview.webp" width="480" height="1051" loading="lazy" alt="OBD diagnostics">
+          </picture>
+          <figcaption>OBD diagnostics</figcaption>
+        </figure>
+        <figure>
+          <picture>
+            <source media="(prefers-color-scheme: dark)" srcset="../screenshots/obd-live-dark.webp">
+            <img src="../screenshots/obd-live.webp" width="480" height="1051" loading="lazy" alt="OBD live">
+          </picture>
+          <figcaption>OBD live</figcaption>
+        </figure>
+        <figure>
+          <picture>
+            <source media="(prefers-color-scheme: dark)" srcset="../screenshots/obd-history-dark.webp">
+            <img src="../screenshots/obd-history.webp" width="480" height="1051" loading="lazy" alt="OBD reading history">
+          </picture>
+          <figcaption>OBD reading history</figcaption>
+        </figure>
+      </div>
+      <p class="note" style="margin-top:12px">The screenshots use sample data.</p>
+    </section>
+
+    <section>
+      <h2>Features</h2>
+      <div class="grid">
+        <div class="card">
+          <h3>Vehicle from the VIN</h3>
+          <p>Manufacturer, model year, model and engine from the VIN, safety ratings and a model description. It can also take over data from online VIN decoders.</p>
+          <span class="tag">free</span>
+        </div>
+        <div class="card">
+          <h3>Reading documents</h3>
+          <p>Photograph the registration certificate, a service order or an invoice. The phone reads the text itself, without sending it to the cloud.</p>
+          <span class="tag">free</span>
+        </div>
+        <div class="card">
+          <h3>Service history</h3>
+          <p>What was replaced, when and at what mileage, with costs and saved images of the documents.</p>
+          <span class="tag">free</span>
+        </div>
+        <div class="card">
+          <h3>Reminders</h3>
+          <p>Service by km and time, tyre changes, registration and insurance. A notification on the phone and an entry in the calendar.</p>
+          <span class="tag">free</span>
+        </div>
+        <div class="card">
+          <h3>European recalls</h3>
+          <p>Vehicle recalls from the official EU Safety Gate database (European Commission), with the hazard and the remedy.</p>
+          <span class="tag">free</span>
+        </div>
+        <div class="card">
+          <h3>Known issues by mileage</h3>
+          <p>The faults owners report most often, and at what mileage they appear.</p>
+          <span class="tag">free</span>
+        </div>
+        <div class="card">
+          <h3>OBD diagnostics</h3>
+          <p>Trouble codes with a description, causes and a rough repair cost, readiness for the roadworthiness test, battery condition and recently cleared codes.</p>
+          <span class="tag">with an OBD adapter</span>
+        </div>
+        <div class="card">
+          <h3>Live engine data</h3>
+          <p>RPM, speed, temperatures, consumption, turbo, fuel trims and everything else the car reports, with the lowest and highest value.</p>
+          <span class="tag">with an OBD adapter</span>
+        </div>
+        <div class="card">
+          <h3>Supported adapters</h3>
+          <p>ELM327 over Bluetooth, Bluetooth LE or Wi-Fi: Carly, Vgate iCar Pro, vLinker, OBDLink, Veepeak, Konnwei, Carista and others.</p>
+          <span class="tag">chosen in Settings</span>
+        </div>
+        <div class="card">
+          <h3>Four languages</h3>
+          <p>English, Deutsch, Español and Slovenščina. The phone's language is used by default; you can change it in Settings.</p>
+          <span class="tag">EN · DE · ES · SL</span>
+        </div>
+      </div>
+      <p class="note" style="margin-top:16px">Optional: with your own Claude or ChatGPT key the app reads documents more accurately
+        and finds the manufacturer's service intervals for your engine.</p>
+    </section>
+
+    <section>
+      <h2>Installation</h2>
+      <ol class="steps">
+        <li>On the phone tap <strong>Download for Android</strong>.</li>
+        <li>Open the downloaded file <strong>AvtoDnevnik.apk</strong>.</li>
+        <li>When the phone asks, allow <strong>Install unknown apps</strong> for the browser and tap <strong>Install</strong>.</li>
+      </ol>
+      <p class="note">The warning appears because the app is not installed from Google Play. New versions install over the old one and your data stays.</p>
+      <p class="note" style="margin-top:12px"><strong>OBD adapter:</strong> in Settings → OBD adapter choose the model and the device,
+        plug the adapter into the OBD socket under the steering wheel, switch on the ignition and on the vehicle tap <strong>OBD diagnostics → Connect</strong>.
+        The app only reads: it does not clear codes and changes nothing in the car. Carly works if it answers like an ELM327.</p>
+    </section>
+
+    <section>
+      <h2>Privacy</h2>
+      <p>Vehicles, records and document images stay <strong>only on your phone</strong>. No account, no ads and no tracking.
+        In detail: <a href="privacy.html">privacy policy</a>.</p>
+    </section>
+
+    <footer>
+      <a href="privacy.html">Privacy</a>
+      <a href="../" hreflang="sl" lang="sl">Slovenščina</a>
+      <a href="https://github.com/muri26-prog/AutoDiary">Source code</a>
+      <a href="https://github.com/muri26-prog/AutoDiary/releases/tag/latest">All releases</a>
+    </footer>
+  </div>
+
+  <script>
+    // Shows the date and size of the current build; the button works without it.
+    fetch("https://api.github.com/repos/muri26-prog/AutoDiary/releases/tags/latest")
+      .then(r => r.ok ? r.json() : Promise.reject())
+      .then(rel => {
+        const apk = (rel.assets || []).find(a => a.name === "AvtoDnevnik.apk");
+        if (!apk) return;
+        const date = new Date(apk.updated_at || rel.published_at).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+        const mb = (apk.size / 1048576).toFixed(0);
+        document.getElementById("meta").textContent = `Free · Android 8.0+ · ${mb} MB · updated ${date}`;
+      })
+      .catch(() => {});
+  </script>
+</body>
+</html>
