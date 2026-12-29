@@ -201,9 +201,10 @@ private fun ItemEditor(item: ServiceItem, onChange: (ServiceItem) -> Unit, onDel
             }
             TextInput(tr("Opis"), item.description, { onChange(item.copy(description = it)) }, singleLine = false)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                TextInput(tr("Št. dela"), item.partNumber, { onChange(item.copy(partNumber = it)) }, Modifier.weight(1f))
+                TextInput(tr("Količina"), item.quantity, { onChange(item.copy(quantity = it)) }, Modifier.weight(1f))
                 AmountField(tr("Cena"), item.cost, { onChange(item.copy(cost = it)) }, Modifier.weight(1f))
             }
+            TextInput(tr("Št. dela"), item.partNumber, { onChange(item.copy(partNumber = it)) })
         }
     }
 }

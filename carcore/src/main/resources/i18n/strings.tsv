@@ -861,6 +861,7 @@ Skrij prebrano besedilo	Hide the text read	Gelesenen Text ausblenden	Ocultar el 
 Zapis z dne {0} in njegove skenirane strani bodo izbrisani. Tega ni mogoče razveljaviti.	The record of {0} and its scanned pages will be deleted. This cannot be undone.	Der Eintrag vom {0} und seine gescannten Seiten werden gelöscht. Das kann nicht rückgängig gemacht werden.	Se borrarán el registro del {0} y sus páginas escaneadas. No se puede deshacer.
 ročni vnos	entered by hand	von Hand eingegeben	introducido a mano
 skenirano	scanned	gescannt	escaneado
+{0} na enoto	{0} each	{0} pro Stück	{0} por unidad
 št. dela {0}	part no. {0}	Teilenr. {0}	ref. {0}
  Dodaj delo	 Add work	 Arbeit hinzufügen	 Añadir trabajo
 Branje je negotovo: preverite vse podatke.	The reading is uncertain: check all data.	Das Auslesen ist unsicher: Prüfen Sie alle Daten.	La lectura es dudosa: compruebe todos los datos.
@@ -868,6 +869,7 @@ Cena	Price	Preis	Precio
 Dodajte vsaj eno delo, da se izračunajo naslednji roki.	Add at least one work item so the next dates can be calculated.	Fügen Sie mindestens eine Arbeit hinzu, damit die nächsten Termine berechnet werden.	Añada al menos un trabajo para que se calculen las próximas fechas.
 Dokument je prebran	The document has been read	Das Dokument wurde gelesen	Se ha leído el documento
 Kar je servis priporočil, a ni opravil. Ena vrstica = eno priporočilo; prikažejo se kot opomniki "Preveri".	What the workshop recommended but did not do. One line = one recommendation; they show up as "Check" reminders.	Was die Werkstatt empfohlen, aber nicht gemacht hat. Eine Zeile = eine Empfehlung; sie erscheinen als Erinnerungen „Prüfen“.	Lo que el taller recomendó pero no hizo. Una línea = una recomendación; aparecen como recordatorios «Revisar».
+Količina	Quantity	Menge	Cantidad
 Nadaljuj urejanje	Keep editing	Weiter bearbeiten	Seguir editando
 Nov zapis	New record	Neuer Eintrag	Nuevo registro
 Odstrani delo	Remove work	Arbeit entfernen	Quitar trabajo

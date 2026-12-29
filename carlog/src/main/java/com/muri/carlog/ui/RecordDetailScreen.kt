@@ -92,6 +92,9 @@ fun RecordDetailScreen(vm: AppViewModel, record: ServiceRecord) {
                             item.quantity.ifBlank { null },
                             item.partNumber.ifBlank { null }?.let { tr("št. dela {0}", it) },
                             formatMoney(item.cost, record.currency),
+                            // Price per piece when more than one: "2 kom" for 403,16 is 201,58 each.
+                            Regex("^(\\d+(?:[.,]\\d+)?)").find(item.quantity.trim())?.groupValues?.get(1)?.replace(',', '.')?.toDoubleOrNull()
+                                ?.takeIf { it > 1 && item.cost != null }?.let { n -> tr("{0} na enoto", formatMoney(item.cost!! / n, record.currency)) },
                         ).joinToString(" · ")
                         if (meta.isNotBlank()) Text(meta, style = MaterialTheme.typography.bodySmall)
                     }
