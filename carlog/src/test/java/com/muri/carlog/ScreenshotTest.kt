@@ -1,0 +1,139 @@
+package com.muri.carlog
+
+import android.app.Application
+import androidx.compose.runtime.Composable
+import androidx.test.core.app.ApplicationProvider
+import com.github.takahirom.roborazzi.captureRoboImage
+import com.muri.carlog.core.AppData
+import com.muri.carlog.core.Category
+import com.muri.carlog.core.IssueExample
+import com.muri.carlog.core.KnownIssue
+import com.muri.carlog.core.Recall
+import com.muri.carlog.core.SafetyGate
+import com.muri.carlog.core.ServiceItem
+import com.muri.carlog.core.ServiceRecord
+import com.muri.carlog.core.Spec
+import com.muri.carlog.core.Vehicle
+import com.muri.carlog.core.VehicleInsights
+import com.muri.carlog.core.VehicleProfile
+import com.muri.carlog.storage.Store
+import com.muri.carlog.ui.AppTheme
+import com.muri.carlog.ui.AppViewModel
+import com.muri.carlog.ui.VehicleDetailScreen
+import com.muri.carlog.ui.VehicleListScreen
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+import java.io.File
+import java.time.LocalDate
+
+/**
+ * Renders the main screens with sample data into build/screenshots/ (light and dark), so changes to
+ * the design can be checked without a phone. CI publishes them with the build.
+ */
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(sdk = [35], qualifiers = "w411dp-h900dp-xxhdpi")
+class ScreenshotTest {
+    private val today = LocalDate.now()
+
+    private val octavia = Vehicle(
+        id = "octavia", make = "Škoda", model = "Octavia Combi", variant = "Style", year = 2017,
+        engine = "2.0 TDI 110 kW", engineCode = "CRLB", fuel = "dizel", powerKw = 110, displacementCcm = 1968,
+        transmission = "DSG 7", plate = "LJ AB-123", vin = "TMBJJ7NE5H0123456",
+        firstRegistration = LocalDate.of(2017, 4, 12), currentKm = 148_200, currentKmDate = today.minusDays(10),
+        registrationExpiry = today.plusDays(18), insuranceExpiry = today.plusDays(140),
+        profile = VehicleProfile(
+            updated = today,
+            specs = listOf(
+                Spec("Karoserija", "karavan, 5 vrat", "NHTSA vPIC"), Spec("Tovarna", "Mladá Boleslav, Češka", "NHTSA vPIC"),
+                Spec("Emisijski razred (V.9)", "EURO 6", "Prometno dovoljenje"), Spec("Številka homologacije (K)", "e8*2007/46*0313*12", "Prometno dovoljenje"),
+            ),
+            about = "Škoda Octavia tretje generacije (5E) je kompaktni avtomobil, ki ga je Škoda izdelovala od leta 2012 do 2020.",
+            aboutTitle = "Škoda Octavia (5E)",
+        ),
+        insights = VehicleInsights(
+            updated = today,
+            recalls = listOf(
+                Recall(
+                    id = "A12/01234/26", date = today.minusMonths(2), component = "Nevarnost poškodb",
+                    summary = "Moisture ingress could lead to corrosion of a steering rack bolt, which may result in a loss of steering control.",
+                    remedy = "Odpoklic vozil pri lastnikih, izvaja: proizvajalec.", source = SafetyGate.SOURCE,
+                    affected = "Skoda Octavia III, Superb III, Karoq · izdelano 09.03.2015 - 04.06.2024",
+                    match = "Znamka in model se ujemata, izdelava 2015–2024. Ali velja za vaše vozilo, potrdi servis po VIN.",
+                ),
+            ),
+            issues = listOf(
+                KnownIssue(
+                    title = "Menjalnik DSG / mehatronika", component = "Menjalnik", kmFrom = 120_000, kmTo = 165_000, reports = 41,
+                    severity = "srednja", description = "41 pritožb lastnikov, km navedenih v 23.", source = "NHTSA pritožbe (ZDA)",
+                    examples = listOf(IssueExample("Transmission jerks when shifting from 1st to 2nd gear at low speed.", km = 131_000)),
+                ),
+                KnownIssue(
+                    title = "Vodna črpalka / termostat", component = "Hlajenje", kmFrom = 90_000, kmTo = 140_000, reports = 12,
+                    severity = "nizka", description = "12 pritožb lastnikov.", source = "NHTSA pritožbe (ZDA)",
+                ),
+            ),
+            notes = listOf("EU Safety Gate (Evropska komisija): 1 odpoklic za Škoda Octavia Combi."),
+        ),
+    )
+
+    private val golf = Vehicle(
+        id = "golf", make = "Volkswagen", model = "Golf VII", year = 2019, engine = "1.5 TSI", plate = "KR 45-XYZ",
+        currentKm = 61_000, currentKmDate = today.minusDays(5), registrationExpiry = today.plusDays(200),
+    )
+
+    private val records = listOf(
+        ServiceRecord(
+            id = "r1", vehicleId = "octavia", date = today.minusMonths(14), km = 126_400, workshop = "Avtoservis Novak",
+            totalCost = 289.40,
+            items = listOf(
+                ServiceItem(Category.SERVICE, "Mali servis"), ServiceItem(Category.OIL, "Castrol Edge 5W-30, 4,7 l"),
+                ServiceItem(Category.AIR_FILTER), ServiceItem(Category.CABIN_FILTER),
+            ),
+        ),
+        ServiceRecord(
+            id = "r2", vehicleId = "octavia", date = today.minusMonths(2), km = 146_900, workshop = "Vulkanizerstvo Kranj",
+            totalCost = 64.0, items = listOf(ServiceItem(Category.TYRES_WINTER, "Menjava na zimske, centriranje")),
+        ),
+        ServiceRecord(
+            id = "r3", vehicleId = "octavia", date = today.minusMonths(26), km = 109_800, workshop = "Škoda servis Ljubljana",
+            totalCost = 612.75,
+            items = listOf(ServiceItem(Category.BRAKES_FRONT, "Diski in ploščice spredaj"), ServiceItem(Category.BRAKE_FLUID)),
+        ),
+        ServiceRecord(id = "r4", vehicleId = "golf", date = today.minusMonths(3), km = 58_000, workshop = "Porsche Kranj", totalCost = 245.0,
+            items = listOf(ServiceItem(Category.SERVICE), ServiceItem(Category.OIL))),
+    )
+
+    private fun viewModel(data: AppData): AppViewModel {
+        val app = ApplicationProvider.getApplicationContext<Application>()
+        Store(app).save(data)
+        return AppViewModel(app)
+    }
+
+    private fun shoot(name: String, data: AppData, content: @Composable (AppViewModel) -> Unit) {
+        File("build/screenshots").mkdirs()
+        for (dark in listOf(false, true)) {
+            val vm = viewModel(data)
+            captureRoboImage("build/screenshots/$name${if (dark) "_dark" else ""}.png") {
+                AppTheme(dark = dark) { content(vm) }
+            }
+        }
+    }
+
+    private val sample = AppData(vehicles = listOf(octavia, golf), records = records)
+
+    @Test fun vehicles() = shoot("01_vozila", sample) { VehicleListScreen(it) }
+
+    @Test fun empty() = shoot("00_prazno", AppData()) { VehicleListScreen(it) }
+
+    @Test fun reminders() = shoot("02_opomniki", sample) { VehicleDetailScreen(it, octavia, initialTab = 0) }
+
+    @Test fun history() = shoot("03_zgodovina", sample) { VehicleDetailScreen(it, octavia, initialTab = 1) }
+
+    @Test fun issues() = shoot("04_tezave", sample) { VehicleDetailScreen(it, octavia, initialTab = 2) }
+
+    @Test fun data() = shoot("05_podatki", sample) { VehicleDetailScreen(it, octavia, initialTab = 3) }
+}

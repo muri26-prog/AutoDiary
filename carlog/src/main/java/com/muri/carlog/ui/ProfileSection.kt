@@ -1,13 +1,17 @@
 package com.muri.carlog.ui
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Info
 import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
@@ -18,6 +22,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.unit.dp
@@ -35,7 +40,7 @@ fun ProfileSection(vm: AppViewModel, vehicle: Vehicle) {
     val profile = vehicle.profile
     var showAll by rememberSaveable { mutableStateOf(false) }
 
-    SectionTitle("Podatki o vozilu")
+    TitledCard("Podatki o vozilu", Icons.Default.Info) {
     if (profile == null) {
         Text(
             "Iz VIN-a in brezplačnih baz (NHTSA, Wikipedia) lahko zberem več podatkov o vozilu.",
@@ -44,8 +49,9 @@ fun ProfileSection(vm: AppViewModel, vehicle: Vehicle) {
     } else {
         if (profile.imageUrl.isNotBlank()) {
             AsyncImage(
-                model = profile.imageUrl, contentDescription = vehicle.title, contentScale = ContentScale.Fit,
-                modifier = Modifier.fillMaxWidth().heightIn(max = 220.dp).padding(vertical = 4.dp),
+                model = profile.imageUrl, contentDescription = vehicle.title, contentScale = ContentScale.Crop,
+                modifier = Modifier.fillMaxWidth().height(190.dp).clip(MaterialTheme.shapes.medium)
+                    .background(MaterialTheme.colorScheme.surfaceContainerHighest),
             )
         }
         if (profile.about.isNotBlank()) {
@@ -62,7 +68,7 @@ fun ProfileSection(vm: AppViewModel, vehicle: Vehicle) {
 
         val groups = profile.specs.groupBy { it.source }
         groups.forEach { (source, specs) ->
-            Text(source.ifBlank { "Drugo" }, style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(top = 10.dp))
+            Text(source.ifBlank { "Drugo" }, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(top = 10.dp))
             val shown = if (showAll) specs else specs.take(8)
             shown.forEach { InfoRow(it.label, it.value) }
             if (specs.size > shown.size) Text("… še ${specs.size - shown.size}", style = MaterialTheme.typography.bodySmall)
@@ -77,11 +83,15 @@ fun ProfileSection(vm: AppViewModel, vehicle: Vehicle) {
         val q = URLEncoder.encode("Euro NCAP ${vehicle.make} ${vehicle.model} ${vehicle.year ?: ""}".trim(), "UTF-8")
         TextButton(onClick = { open("https://www.google.com/search?q=$q") }) { Text("Euro NCAP") }
     }
+    }
 }
 
 @Composable
 private fun SafetyCard(r: SafetyRating) {
-    Card(Modifier.fillMaxWidth().padding(vertical = 6.dp)) {
+    Card(
+        Modifier.fillMaxWidth().padding(vertical = 6.dp), shape = MaterialTheme.shapes.medium,
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
+    ) {
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text("Ocene varnosti NHTSA (ZDA)", style = MaterialTheme.typography.titleSmall)
             if (r.description.isNotBlank()) Text(r.description, style = MaterialTheme.typography.bodySmall)

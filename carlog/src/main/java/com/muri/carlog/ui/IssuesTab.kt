@@ -11,7 +11,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.AssistChip
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -32,6 +33,7 @@ import com.muri.carlog.core.KnownIssue
 import com.muri.carlog.core.Recall
 import com.muri.carlog.core.ReminderEngine
 import com.muri.carlog.core.SafetyGate
+import com.muri.carlog.core.Status
 import com.muri.carlog.core.SafetyLinks
 import com.muri.carlog.core.Vehicle
 import com.muri.carlog.core.fmt
@@ -53,9 +55,16 @@ fun IssuesTab(vm: AppViewModel, vehicle: Vehicle) {
 
     LazyColumn(contentPadding = PaddingValues(16.dp, 12.dp, 16.dp, 96.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         item {
-            Card(Modifier.fillMaxWidth()) {
+            Card(
+                Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.large,
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+            ) {
                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text("Odpoklici in znane težave", style = MaterialTheme.typography.titleMedium)
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        IconBubble(Icons.Default.Warning, Status.CHECK.color(), Status.CHECK.container(), 36.dp, 20.dp)
+                        Spacer(Modifier.width(10.dp))
+                        Text("Odpoklici in znane težave", style = MaterialTheme.typography.titleMedium)
+                    }
                     Text(
                         insights?.let { "Zadnje preverjanje: ${fmt(it.updated)}" }
                             ?: "Še ni preverjeno. Brezplačno preverjanje uporablja uradni bazi: EU Safety Gate (evropski odpoklici, " +
@@ -150,7 +159,10 @@ private fun isNear(issue: KnownIssue, km: Int): Boolean {
 private fun RecallCard(r: Recall, open: (String) -> Unit) {
     var expanded by rememberSaveable(r.id, r.source) { mutableStateOf(false) }
     val lines = if (expanded) Int.MAX_VALUE else 4
-    Card(Modifier.fillMaxWidth().clickable { expanded = !expanded }) {
+    Card(
+        Modifier.fillMaxWidth().clickable { expanded = !expanded }, shape = MaterialTheme.shapes.large,
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+    ) {
         Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(r.component.ifBlank { r.id }, style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
@@ -182,14 +194,19 @@ private fun RecallCard(r: Recall, open: (String) -> Unit) {
 @Composable
 private fun IssueCard(i: KnownIssue, near: Boolean, open: (String) -> Unit) {
     var expanded by rememberSaveable(i.key) { mutableStateOf(false) }
-    val colors = if (near) CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.tertiaryContainer) else CardDefaults.cardColors()
-    Card(Modifier.fillMaxWidth().clickable { expanded = !expanded }, colors = colors) {
+    val colors = CardDefaults.cardColors(
+        containerColor = if (near) MaterialTheme.colorScheme.tertiaryContainer else MaterialTheme.colorScheme.surfaceContainerLow,
+    )
+    Card(Modifier.fillMaxWidth().clickable { expanded = !expanded }, shape = MaterialTheme.shapes.large, colors = colors) {
         Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(i.title, style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
                 if (i.severity.isNotBlank()) {
                     Spacer(Modifier.width(6.dp))
-                    AssistChip(onClick = {}, label = { Text(i.severity) })
+                    StatusPill(
+                        when (i.severity) { "visoka" -> Status.OVERDUE; "srednja" -> Status.DUE_SOON; else -> Status.UNKNOWN },
+                        i.severity,
+                    )
                 }
             }
             val range = when {

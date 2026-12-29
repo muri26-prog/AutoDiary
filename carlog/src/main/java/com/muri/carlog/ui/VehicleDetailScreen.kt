@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.Intent
 import android.provider.CalendarContract
 import android.widget.Toast
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -15,6 +16,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -23,6 +25,11 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Build
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.DateRange
+import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -36,11 +43,13 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Tab
 import androidx.compose.material3.TabRow
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -52,6 +61,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.muri.carlog.core.Category
 import com.muri.carlog.core.Reminder
@@ -66,13 +76,14 @@ import java.time.ZoneId
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun VehicleDetailScreen(vm: AppViewModel, vehicle: Vehicle) {
-    var tab by rememberSaveable { mutableIntStateOf(0) }
+fun VehicleDetailScreen(vm: AppViewModel, vehicle: Vehicle, initialTab: Int = 0) {
+    var tab by rememberSaveable { mutableIntStateOf(initialTab) }
     var menu by remember { mutableStateOf(false) }
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(vehicle.title) },
+                title = {},
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
                 navigationIcon = { IconButton(onClick = { vm.back() }) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Nazaj") } },
                 actions = { IconButton(onClick = { vm.startVehicleEdit(vehicle.id) }) { Icon(Icons.Default.Edit, "Uredi vozilo") } },
             )
@@ -93,7 +104,8 @@ fun VehicleDetailScreen(vm: AppViewModel, vehicle: Vehicle) {
     ) { padding ->
         AppDialogs(vm)
         Column(Modifier.fillMaxSize().padding(padding)) {
-            TabRow(selectedTabIndex = tab) {
+            VehicleHeader(vm, vehicle)
+            TabRow(selectedTabIndex = tab, containerColor = MaterialTheme.colorScheme.surface) {
                 Tab(selected = tab == 0, onClick = { tab = 0 }, text = { Text("Opomniki") })
                 Tab(selected = tab == 1, onClick = { tab = 1 }, text = { Text("Zgodovina") })
                 Tab(selected = tab == 2, onClick = { tab = 2 }, text = { Text("Težave") })
@@ -109,6 +121,45 @@ fun VehicleDetailScreen(vm: AppViewModel, vehicle: Vehicle) {
     }
 }
 
+/** Picture, name, plate and the three numbers that matter: km, overdue work, recalls. */
+@Composable
+private fun VehicleHeader(vm: AppViewModel, vehicle: Vehicle) {
+    val reminders = vm.reminders(vehicle)
+    val km = ReminderEngine.estimateKm(vehicle, vm.records(vehicle.id), LocalDate.now())?.km
+    val overdue = reminders.count { it.status == Status.OVERDUE }
+    val soon = reminders.count { it.status == Status.DUE_SOON }
+    val recalls = vehicle.insights?.recalls?.size
+    Column(
+        Modifier.fillMaxWidth().background(headerBrush()).padding(start = 16.dp, end = 16.dp, bottom = 14.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            VehicleAvatar(vehicle.profile?.imageUrl, 72.dp)
+            Spacer(Modifier.width(14.dp))
+            Column(Modifier.weight(1f)) {
+                Text(vehicle.title.ifBlank { "Vozilo" }, style = MaterialTheme.typography.headlineSmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                val sub = listOfNotNull(vehicle.year?.toString(), vehicle.variant.ifBlank { null }, vehicle.engine.ifBlank { null }).joinToString(" · ")
+                if (sub.isNotBlank()) Text(sub, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                if (vehicle.plate.isNotBlank()) {
+                    Spacer(Modifier.size(6.dp))
+                    InfoPill(vehicle.plate, color = MaterialTheme.colorScheme.surfaceContainerLowest)
+                }
+            }
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            StatTile(km?.let { fmtKm(it) } ?: "?", "ocena km", Modifier.weight(1.3f))
+            StatTile(
+                "$overdue", if (soon > 0) "zapadlo · $soon kmalu" else "zapadlo", Modifier.weight(1f),
+                accent = if (overdue > 0) Status.OVERDUE.color() else MaterialTheme.colorScheme.onSurface,
+            )
+            StatTile(
+                recalls?.toString() ?: "–", "odpoklici", Modifier.weight(1f),
+                accent = if ((recalls ?: 0) > 0) Status.CHECK.color() else MaterialTheme.colorScheme.onSurface,
+            )
+        }
+    }
+}
+
 @Composable
 private fun RemindersTab(vm: AppViewModel, vehicle: Vehicle) {
     val reminders = vm.reminders(vehicle)
@@ -120,17 +171,32 @@ private fun RemindersTab(vm: AppViewModel, vehicle: Vehicle) {
         item { KmCard(vm, vehicle, km?.km, km?.kmPerDay) }
         if (records.isEmpty()) {
             item {
-                Card(Modifier.fillMaxWidth()) {
-                    Text(
-                        "Še ni servisnih zapisov. Tapnite \"Nov vnos\" in skenirajte zadnji servisni nalog ali račun, " +
-                            "da se izračunajo naslednji roki.",
-                        style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(16.dp),
-                    )
+                AppCard(color = MaterialTheme.colorScheme.tertiaryContainer) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(Icons.Default.Info, null, tint = MaterialTheme.colorScheme.onTertiaryContainer)
+                        Spacer(Modifier.width(12.dp))
+                        Text(
+                            "Še ni servisnih zapisov. Tapnite \"Nov vnos\" in slikajte zadnji servisni nalog ali račun, " +
+                                "da se izračunajo naslednji roki.",
+                            style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onTertiaryContainer,
+                        )
+                    }
                 }
             }
         }
         if (shown.isEmpty()) {
-            item { Text("Ni zapadlih opravil.", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(8.dp)) }
+            item {
+                AppCard {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        IconBubble(Status.OK.icon(), Status.OK.color(), Status.OK.container())
+                        Spacer(Modifier.width(12.dp))
+                        Column {
+                            Text("Vse je v redu", style = MaterialTheme.typography.titleMedium)
+                            Text("Nobeno opravilo ni zapadlo ali kmalu na vrsti.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                    }
+                }
+            }
         }
         items(shown, key = { it.key }) { r ->
             ReminderCard(r, vehicle, onChecked = if (r.key.startsWith("issue-") || r.key.startsWith("recalls-")) {
@@ -148,9 +214,8 @@ private fun RemindersTab(vm: AppViewModel, vehicle: Vehicle) {
 @Composable
 private fun KmCard(vm: AppViewModel, vehicle: Vehicle, estimate: Int?, perDay: Double?) {
     var input by remember(vehicle.currentKm) { mutableStateOf<Int?>(null) }
-    Card(Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text("Kilometri", style = MaterialTheme.typography.titleMedium)
+    TitledCard("Kilometri", Icons.Default.Refresh) {
+        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(
                 buildString {
                     append(estimate?.let { "Ocena danes: ${fmtKm(it)}" } ?: "Ni podatka o kilometrih.")
@@ -173,22 +238,37 @@ private fun KmCard(vm: AppViewModel, vehicle: Vehicle, estimate: Int?, perDay: D
 @Composable
 private fun ReminderCard(r: Reminder, vehicle: Vehicle, onChecked: (() -> Unit)? = null) {
     val context = LocalContext.current
-    Card(Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                StatusBadge(r.status)
-                Spacer(Modifier.width(8.dp))
-                Text(r.title, style = MaterialTheme.typography.titleSmall)
-            }
-            Text(r.detail, style = MaterialTheme.typography.bodyMedium)
-            val due = r.dueDate
-            if (due != null && r.status != Status.UNKNOWN) {
-                TextButton(onClick = { addToCalendar(context, "${vehicle.title}: ${r.title}", r.detail, due) }, contentPadding = PaddingValues(0.dp)) {
-                    Text("Dodaj v koledar")
+    AppCard {
+        Row(verticalAlignment = Alignment.Top) {
+            IconBubble(r.category.icon(), r.status.color(), r.status.container(), 44.dp, 22.dp)
+            Spacer(Modifier.width(12.dp))
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(r.title, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+                    Spacer(Modifier.width(8.dp))
+                    StatusPill(r.status)
                 }
-            }
-            if (onChecked != null) {
-                TextButton(onClick = onChecked, contentPadding = PaddingValues(0.dp)) { Text("Preverjeno, skrij") }
+                Text(r.detail, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                val due = r.dueDate
+                val showCalendar = due != null && r.status != Status.UNKNOWN
+                if (showCalendar || onChecked != null) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                        if (showCalendar && due != null) {
+                            TextButton(onClick = { addToCalendar(context, "${vehicle.title}: ${r.title}", r.detail, due) }, contentPadding = PaddingValues(horizontal = 0.dp)) {
+                                Icon(Icons.Default.DateRange, null, Modifier.size(18.dp))
+                                Spacer(Modifier.width(6.dp))
+                                Text("V koledar")
+                            }
+                        }
+                        if (onChecked != null) {
+                            TextButton(onClick = onChecked) {
+                                Icon(Icons.Default.Check, null, Modifier.size(18.dp))
+                                Spacer(Modifier.width(6.dp))
+                                Text("Preverjeno, skrij")
+                            }
+                        }
+                    }
+                }
             }
         }
     }
@@ -229,13 +309,18 @@ private fun HistoryTab(vm: AppViewModel, vehicle: Vehicle) {
         val total = shown.mapNotNull { it.totalCost }.sum()
         if (shown.isNotEmpty()) {
             item {
-                Text(
-                    "${shown.size} zapisov" + (if (total > 0) " · skupaj ${formatMoney(total)}" else ""),
-                    style = MaterialTheme.typography.bodySmall,
-                )
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    StatTile("${shown.size}", "zapisov", Modifier.weight(1f))
+                    StatTile(if (total > 0) formatMoney(total) ?: "–" else "–", "stroški skupaj", Modifier.weight(1.6f))
+                }
             }
         } else {
-            item { Text("Ni zapisov.", style = MaterialTheme.typography.bodyMedium) }
+            item {
+                EmptyState(
+                    Icons.Default.Build, "Še ni zapisov",
+                    "Tapnite \"Nov vnos\" in slikajte servisni nalog, račun vulkanizerja ali zapisnik tehničnega pregleda.",
+                )
+            }
         }
         items(shown, key = { it.id }) { RecordCard(it, filter) { vm.open(Screen.RecordDetail(it.id)) } }
     }
@@ -243,24 +328,49 @@ private fun HistoryTab(vm: AppViewModel, vehicle: Vehicle) {
 
 @Composable
 private fun RecordCard(r: ServiceRecord, highlight: Category?, onClick: () -> Unit) {
-    Card(Modifier.fillMaxWidth().clickable(onClick = onClick)) {
-        Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Row {
-                Text(fmt(r.date), style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
-                r.km?.let { Text(fmtKm(it), style = MaterialTheme.typography.titleSmall) }
+    AppCard(onClick = onClick) {
+        Row(verticalAlignment = Alignment.Top) {
+            DateBlock(r.date)
+            Spacer(Modifier.width(14.dp))
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        r.workshop.ifBlank { r.categories.firstOrNull()?.label ?: "Servis" },
+                        style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis,
+                    )
+                    formatMoney(r.totalCost, r.currency)?.let { Text(it, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary) }
+                }
+                r.km?.let { Text(fmtKm(it), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+                val items = if (highlight != null) r.items.filter { it.category == highlight } else r.items
+                items.take(5).forEach { item ->
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(item.category.icon(), null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(14.dp))
+                        Spacer(Modifier.width(8.dp))
+                        Text(
+                            item.category.label + item.description.takeIf { it.isNotBlank() && it != item.category.label }?.let { ": $it" }.orEmpty(),
+                            style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+                }
+                val extra = listOfNotNull(
+                    (items.size - 5).takeIf { it > 0 }?.let { "še $it del" },
+                    r.attachments.size.takeIf { it > 0 }?.let { "$it ${pagesWord(it)} dokumenta" },
+                )
+                if (extra.isNotEmpty()) Text(extra.joinToString(" · "), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
-            if (r.workshop.isNotBlank()) Text(r.workshop, style = MaterialTheme.typography.bodySmall)
-            val items = if (highlight != null) r.items.filter { it.category == highlight } else r.items
-            items.take(6).forEach { item ->
-                Text("• ${item.category.label}" + item.description.takeIf { it.isNotBlank() && it != item.category.label }?.let { ": $it" }.orEmpty(),
-                    style = MaterialTheme.typography.bodyMedium, maxLines = 2)
-            }
-            if (items.size > 6) Text("… in še ${items.size - 6}", style = MaterialTheme.typography.bodySmall)
-            Row {
-                formatMoney(r.totalCost, r.currency)?.let { Text(it, style = MaterialTheme.typography.bodySmall, modifier = Modifier.weight(1f)) }
-                    ?: Spacer(Modifier.weight(1f))
-                if (r.attachments.isNotEmpty()) Text("📄 ${r.attachments.size}", style = MaterialTheme.typography.bodySmall)
-            }
+        }
+    }
+}
+
+/** Day and month on a tinted square, the year below. */
+@Composable
+private fun DateBlock(date: LocalDate) {
+    val months = listOf("jan", "feb", "mar", "apr", "maj", "jun", "jul", "avg", "sep", "okt", "nov", "dec")
+    Surface(color = MaterialTheme.colorScheme.primaryContainer, shape = MaterialTheme.shapes.medium) {
+        Column(Modifier.width(54.dp).padding(vertical = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            Text("${date.dayOfMonth}", style = StatNumber, color = MaterialTheme.colorScheme.onPrimaryContainer)
+            Text(months[date.monthValue - 1], style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onPrimaryContainer)
+            Text("${date.year}", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onPrimaryContainer)
         }
     }
 }
@@ -271,9 +381,9 @@ private fun DataTab(vm: AppViewModel, vehicle: Vehicle) {
     val records = vm.records(vehicle.id)
     Column(
         Modifier.fillMaxSize().padding(16.dp).verticalScroll(rememberScrollState()),
-        verticalArrangement = Arrangement.spacedBy(4.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        SectionTitle("Vozilo")
+        TitledCard("Vozilo", CarIcon) {
         InfoRow("Znamka in model", vehicle.title)
         InfoRow("Različica", vehicle.variant)
         InfoRow("Letnik", vehicle.year?.toString())
@@ -289,17 +399,19 @@ private fun DataTab(vm: AppViewModel, vehicle: Vehicle) {
         InfoRow("Zavarovanje do", vehicle.insuranceExpiry?.let(::fmt))
         InfoRow("Pnevmatike", if (vehicle.seasonalTyres) "letne in zimske" else "celoletne")
         InfoRow("Opombe", vehicle.notes)
+        }
 
         ProfileSection(vm, vehicle)
 
-        SectionTitle("Zadnje menjave")
+        TitledCard("Zadnje menjave", Icons.Default.Build) {
         val last = Category.entries.mapNotNull { c -> records.firstOrNull { c in it.categories }?.let { c to it } }
         if (last.isEmpty()) Text("Ni zapisov.", style = MaterialTheme.typography.bodyMedium)
         last.forEach { (c, r) -> InfoRow(c.label, fmt(r.date) + (r.km?.let { ", ${fmtKm(it)}" } ?: "")) }
         val total = records.mapNotNull { it.totalCost }.sum()
         if (total > 0) InfoRow("Stroški skupaj", formatMoney(total))
+        }
 
-        SectionTitle("Servisni intervali")
+        TitledCard("Servisni intervali", Icons.Default.DateRange) {
         val research = vehicle.scheduleResearch
         if (research != null) {
             Text("Raziskano ${fmt(research.researchedOn)}", style = MaterialTheme.typography.labelSmall)
@@ -316,9 +428,11 @@ private fun DataTab(vm: AppViewModel, vehicle: Vehicle) {
                 style = MaterialTheme.typography.bodyMedium,
             )
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 8.dp, bottom = 96.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 8.dp)) {
             OutlinedButton(onClick = { vm.open(Screen.Intervals(vehicle.id)) }) { Text("Uredi intervale") }
             Button(onClick = { vm.researchSchedule(vehicle.id) }) { Text(if (research == null) "Raziskaj s ${vm.aiName}" else "Raziskaj znova") }
         }
+        }
+        Spacer(Modifier.size(96.dp))
     }
 }

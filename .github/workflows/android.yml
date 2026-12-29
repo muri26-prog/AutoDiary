@@ -30,6 +30,18 @@ jobs:
       - name: Unit tests
         run: ./gradlew --no-daemon testDebugUnitTest :carcore:test
 
+      # Screenshots of the main screens, rendered by the Robolectric tests above (carlog/build/screenshots).
+      - name: Publish screenshots
+        if: always() && github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ls carlog/build/screenshots/*.png >/dev/null 2>&1 || { echo "no screenshots"; exit 0; }
+          gh release delete screenshots --yes --cleanup-tag || true
+          gh release create screenshots carlog/build/screenshots/*.png --prerelease \
+            --target "${{ github.sha }}" --title "Avto Dnevnik: posnetki zaslonov" \
+            --notes "Posnetki zaslonov iz gradnje ${GITHUB_SHA::7} (svetli in temni način)."
+
       # Signs with signing/muri-apps.p12 so updates install over the previous version (data is kept).
       # The keystore password lives in the SIGNING_PASSWORD repository secret.
       - name: Build debug APKs

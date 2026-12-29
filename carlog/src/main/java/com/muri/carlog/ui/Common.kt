@@ -68,20 +68,13 @@ fun Long.toLocalDate(): LocalDate = Instant.ofEpochMilli(this).atZone(ZoneOffset
 @Composable
 fun SectionTitle(text: String, modifier: Modifier = Modifier) {
     Text(
-        text, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary,
-        modifier = modifier.padding(top = 12.dp, bottom = 4.dp),
+        text, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface,
+        modifier = modifier.padding(top = 16.dp, bottom = 4.dp),
     )
 }
 
 @Composable
-fun StatusBadge(status: Status) {
-    Surface(color = status.color(), shape = RoundedCornerShape(50)) {
-        Text(
-            status.label, color = Color.White, style = MaterialTheme.typography.labelSmall,
-            modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
-        )
-    }
-}
+fun StatusBadge(status: Status) = StatusPill(status)
 
 /** Shows Claude's progress, errors and short messages from the ViewModel on any screen. */
 @Composable
@@ -298,9 +291,9 @@ fun openFile(context: Context, file: File) {
 @Composable
 fun InfoRow(label: String, value: String?) {
     if (value.isNullOrBlank()) return
-    Row(Modifier.fillMaxWidth().padding(vertical = 2.dp)) {
-        Text(label, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(0.4f))
-        Text(value, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(0.6f))
+    Row(Modifier.fillMaxWidth().padding(vertical = 5.dp)) {
+        Text(label, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(0.42f))
+        Text(value, style = MaterialTheme.typography.bodyMedium, fontWeight = androidx.compose.ui.text.font.FontWeight.Medium, modifier = Modifier.weight(0.58f))
     }
 }
 
