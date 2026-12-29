@@ -28,6 +28,11 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material.icons.filled.Warning
+import androidx.compose.material.icons.filled.KeyboardArrowUp
+import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material.icons.filled.Build
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
@@ -118,7 +123,7 @@ fun VehicleDetailScreen(vm: AppViewModel, vehicle: Vehicle, initialTab: Int = 0)
             VehicleHeader(vm, vehicle)
             ScrollableTabRow(selectedTabIndex = tab, containerColor = MaterialTheme.colorScheme.surface, edgePadding = 8.dp) {
                 Tab(selected = tab == 0, onClick = { tab = 0 }, text = { Text(tr("Stanje")) })
-                Tab(selected = tab == 1, onClick = { tab = 1 }, text = { Text(tr("Zgodovina")) })
+                Tab(selected = tab == 1, onClick = { tab = 1 }, text = { Text(tr("Servisi")) })
                 Tab(selected = tab == 2, onClick = { tab = 2 }, text = { Text(tr("Težave")) })
                 Tab(selected = tab == 3, onClick = { tab = 3 }, text = { Text(tr("Diagnostika")) })
                 Tab(selected = tab == 4, onClick = { tab = 4 }, text = { Text(tr("Podatki")) })
@@ -185,6 +190,8 @@ private fun RemindersTab(vm: AppViewModel, vehicle: Vehicle) {
     val visible = ReminderEngine.visible(vehicle, all)
     val hidden = all - visible.toSet()
     var showHidden by rememberSaveable { mutableStateOf(false) }
+    // Sections open now, by name; all closed at first so the tab is a short overview.
+    var open by rememberSaveable { mutableStateOf("") }
     val byGroup = visible.groupBy { ReminderEngine.groupOf(it) }
     LazyColumn(contentPadding = PaddingValues(16.dp, 12.dp, 16.dp, 96.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         if (records.isEmpty()) {
@@ -216,10 +223,29 @@ private fun RemindersTab(vm: AppViewModel, vehicle: Vehicle) {
             }
         }
         for (group in ReminderGroup.entries) {
-            val list = byGroup[group].orEmpty()
-            // Kilometres and insurance always have their own card; the other sections only when they hold something.
+            // The insurance card already shows how long the policy is valid: no second insurance card.
+            val list = byGroup[group].orEmpty().filter { it.key != "insurance" }
             if (list.isEmpty() && group != ReminderGroup.KM && group != ReminderGroup.PAPERS) continue
-            item(key = "head-${group.name}") { SectionTitle(group.label, list.count { it.status == Status.OVERDUE || it.status == Status.DUE_SOON }) }
+            val expanded = group.name in open.split(',')
+            item(key = "head-${group.name}") {
+                GroupHeader(
+                    group, expanded,
+                    summary = when (group) {
+                        ReminderGroup.KM -> km?.km?.let { tr("Ocena danes: {0}", fmtKm(it)) } ?: tr("Ni podatka o kilometrih.")
+                        ReminderGroup.PAPERS -> listOfNotNull(
+                            (vehicle.insurance?.validTo ?: vehicle.insuranceExpiry)?.let { tr("zavarovanje do {0}", fmt(it)) },
+                            vehicle.registrationExpiry?.let { tr("registracija do {0}", fmt(it)) },
+                        ).joinToString(" · ").ifBlank { tr("Dodajte polico in datum registracije") }
+                        else -> trn(list.size, "{0} opravilo|{0} opravili|{0} opravila|{0} opravil")
+                    },
+                    attention = byGroup[group].orEmpty().count { it.status == Status.OVERDUE || it.status == Status.DUE_SOON },
+                ) {
+                    val names = open.split(',').filter { it.isNotBlank() }.toMutableSet()
+                    if (!names.add(group.name)) names.remove(group.name)
+                    open = names.joinToString(",")
+                }
+            }
+            if (!expanded) continue
             when (group) {
                 ReminderGroup.KM -> item(key = "km-card") { KmCard(vm, vehicle, km?.km, km?.kmPerDay) }
                 ReminderGroup.PAPERS -> item(key = "insurance-card") { InsuranceEntryCard(vehicle) { vm.openInsurance(vehicle.id) } }
@@ -263,6 +289,38 @@ private fun RemindersTab(vm: AppViewModel, vehicle: Vehicle) {
     }
 }
 
+/** A section of the Status tab: tap to open or close it. */
+@Composable
+private fun GroupHeader(group: ReminderGroup, expanded: Boolean, summary: String, attention: Int, onToggle: () -> Unit) {
+    AppCard(onClick = onToggle, color = MaterialTheme.colorScheme.surfaceContainer) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            IconBubble(
+                when (group) {
+                    ReminderGroup.KM -> SpeedIcon
+                    ReminderGroup.SERVICE -> Icons.Default.Build
+                    ReminderGroup.PAPERS -> ShieldIcon
+                    ReminderGroup.ISSUES -> Icons.Default.Warning
+                },
+                MaterialTheme.colorScheme.primary, MaterialTheme.colorScheme.primaryContainer,
+            )
+            Spacer(Modifier.width(12.dp))
+            Column(Modifier.weight(1f)) {
+                Text(group.label, style = MaterialTheme.typography.titleMedium)
+                Text(summary, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            }
+            if (attention > 0) {
+                Spacer(Modifier.width(8.dp))
+                StatusPill(Status.DUE_SOON, tr("{0} za pozornost", attention))
+            }
+            Icon(
+                if (expanded) Icons.Default.KeyboardArrowUp else Icons.Default.KeyboardArrowDown,
+                if (expanded) tr("Zapri") else tr("Odpri"),
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
+}
+
 /** A section heading of the Status tab, with how many of its items need attention. */
 @Composable
 private fun SectionTitle(text: String, attention: Int) {
@@ -300,6 +358,7 @@ private fun DiagnosticsTab(vm: AppViewModel, vehicle: Vehicle) {
 @Composable
 private fun KmCard(vm: AppViewModel, vehicle: Vehicle, estimate: Int?, perDay: Double?) {
     var input by remember(vehicle.currentKm) { mutableStateOf<Int?>(null) }
+    var adding by rememberSaveable { mutableStateOf(false) }
     TitledCard(tr("Kilometri"), SpeedIcon) {
         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(
@@ -310,12 +369,21 @@ private fun KmCard(vm: AppViewModel, vehicle: Vehicle, estimate: Int?, perDay: D
                 style = MaterialTheme.typography.bodyMedium,
             )
             vehicle.currentKmDate?.let { Text(tr("Zadnji ročni vpis: {0} ({1})", fmtKm(vehicle.currentKm), fmt(it)), style = MaterialTheme.typography.bodySmall) }
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                NumberField(tr("Novo stanje"), input, { input = it }, Modifier.weight(1f), suffix = "km")
-                Button(enabled = input != null, onClick = {
-                    input?.let { vm.updateKm(vehicle.id, it) }
-                    input = null
-                }) { Text(tr("Shrani")) }
+            if (!adding) {
+                TextButton(onClick = { adding = true }, contentPadding = PaddingValues(horizontal = 0.dp)) {
+                    Icon(Icons.Default.Add, null, Modifier.size(18.dp))
+                    Spacer(Modifier.width(6.dp))
+                    Text(tr("Dodaj vnos"))
+                }
+            } else {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    NumberField(tr("Novo stanje"), input, { input = it }, Modifier.weight(1f), suffix = "km")
+                    Button(enabled = input != null, onClick = {
+                        input?.let { vm.updateKm(vehicle.id, it) }
+                        input = null
+                        adding = false
+                    }) { Text(tr("Shrani")) }
+                }
             }
         }
     }
@@ -337,8 +405,8 @@ private fun ReminderCard(
 ) {
     val context = LocalContext.current
     var showHistory by rememberSaveable(r.key) { mutableStateOf(false) }
-    AppCard {
-        Row(verticalAlignment = Alignment.Top) {
+    Card(Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.large, colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow)) {
+        Row(Modifier.padding(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 8.dp), verticalAlignment = Alignment.Top) {
             IconBubble(r.category.icon(), r.status.color(), r.status.container(), 44.dp, 22.dp)
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -350,43 +418,14 @@ private fun ReminderCard(
                 Text(r.detail, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 val due = r.dueDate
                 val showCalendar = due != null && r.status != Status.UNKNOWN
-                if (showCalendar || onChecked != null || onHide != null) {
-                    FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                if (showCalendar || onAdd != null) {
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                         if (showCalendar && due != null) {
-                            TextButton(onClick = { addToCalendar(context, "${vehicle.title}: ${r.title}", r.detail, due) }, contentPadding = PaddingValues(horizontal = 0.dp)) {
-                                Icon(Icons.Default.DateRange, null, Modifier.size(18.dp))
-                                Spacer(Modifier.width(6.dp))
-                                Text(tr("V koledar"))
-                            }
+                            ActionButton(Icons.Default.DateRange, tr("V koledar")) { addToCalendar(context, "${vehicle.title}: ${r.title}", r.detail, due) }
                         }
-                        if (onChecked != null) {
-                            TextButton(onClick = onChecked) {
-                                Icon(Icons.Default.Check, null, Modifier.size(18.dp))
-                                Spacer(Modifier.width(6.dp))
-                                Text(tr("Preverjeno, skrij"))
-                            }
-                        }
-                        if (onHide != null) {
-                            TextButton(onClick = onHide) {
-                                Icon(Icons.Default.Close, null, Modifier.size(18.dp))
-                                Spacer(Modifier.width(6.dp))
-                                Text(tr("Skrij"))
-                            }
-                        }
-                    }
-                }
-                if (onAdd != null) {
-                    FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                        TextButton(onClick = { showHistory = !showHistory }, contentPadding = PaddingValues(horizontal = 0.dp)) {
-                            Icon(Icons.Default.DateRange, null, Modifier.size(18.dp))
-                            Spacer(Modifier.width(6.dp))
-                            Text(tr("Zgodovina ({0})", history.size))
-                        }
-                        Spacer(Modifier.width(8.dp))
-                        TextButton(onClick = onAdd, contentPadding = PaddingValues(horizontal = 0.dp)) {
-                            Icon(Icons.Default.Add, null, Modifier.size(18.dp))
-                            Spacer(Modifier.width(6.dp))
-                            Text(tr("Dodaj vnos"))
+                        if (onAdd != null) {
+                            ActionButton(Icons.AutoMirrored.Filled.List, tr("Zgodovina ({0})", history.size)) { showHistory = !showHistory }
+                            ActionButton(Icons.Default.Add, tr("Dodaj vnos"), onAdd)
                         }
                     }
                 }
@@ -420,6 +459,30 @@ private fun ReminderCard(
                 }
             }
         }
+        // Hiding is set apart on a quiet strip along the bottom edge, in a slightly different tone.
+        val hide = onHide ?: onChecked
+        if (hide != null) {
+            Surface(onClick = hide, color = MaterialTheme.colorScheme.surfaceContainer, modifier = Modifier.fillMaxWidth()) {
+                Row(Modifier.padding(horizontal = 16.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Icon(if (onHide != null) Icons.Default.Close else Icons.Default.Check, null, Modifier.size(16.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Spacer(Modifier.width(8.dp))
+                    Text(
+                        if (onHide != null) tr("Skrij") else tr("Preverjeno, skrij"),
+                        style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+        }
+    }
+}
+
+/** A small text action of a card: icon and label, no padding of its own. */
+@Composable
+private fun ActionButton(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, onClick: () -> Unit) {
+    TextButton(onClick = onClick, contentPadding = PaddingValues(horizontal = 0.dp)) {
+        Icon(icon, null, Modifier.size(18.dp))
+        Spacer(Modifier.width(6.dp))
+        Text(label)
     }
 }
 

@@ -136,7 +136,7 @@ All releases: https://github.com/muri26-prog/AutoDiary/releases/tag/latest
 3. The **Status** tab shows what is overdue or due soon. From the records the app estimates the yearly mileage
    and predicts when a km interval will be reached. Enter the odometer reading by hand now and then.
    For cars older than 8 years there is no "regular service" reminder; oil, filters, belts and the other jobs keep theirs.
-   The tab is split into Kilometres, Service and maintenance, Insurance and registration, and Recalls and known issues.
+   The tab is split into Kilometres, Service and maintenance, Insurance and registration, and Recalls and known issues; tap a section to open it.
    **Hide** removes a reminder you do not need; it is listed under **Hidden items**, where **Show again** brings it back.
 4. **Issues → Check for free** finds recalls and known issues. Tap a card for details.
    The first check downloads the European database (about 5 MB, up to 1 minute); later checks fetch only new weeks.

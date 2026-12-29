@@ -136,7 +136,7 @@ Vse izdaje: https://github.com/muri26-prog/AutoDiary/releases/tag/latest
 3. Zavihek **Stanje** pokaže, kaj je zapadlo ali bo kmalu na vrsti. Iz zapisov aplikacija oceni letno kilometrino
    in napove, kdaj bo dosežen interval po km. Stanje števca občasno vpišite ročno.
    Pri avtih, starejših od 8 let, ni opomnika "redni servis"; olje, filtri, jermeni in ostala dela imajo svoje.
-   Zavihek je razdeljen na Kilometri, Servis in vzdrževanje, Zavarovanje in registracija ter Odpoklici in znane težave.
+   Zavihek je razdeljen na Kilometri, Servis in vzdrževanje, Zavarovanje in registracija ter Odpoklici in znane težave; rubriko odprete s tapom.
    **Skrij** odstrani opomnik, ki ga ne potrebujete; najdete ga pod **Skrita opravila**, kjer ga **Pokaži znova** vrne.
 4. Zavihek **Težave → Preveri brezplačno** poišče odpoklice in znane težave. Kartico tapnite za podrobnosti.
    Prvo preverjanje prenese evropsko bazo (približno 5 MB, do 1 minute), naslednja prenesejo le nove tedne.

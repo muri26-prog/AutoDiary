@@ -1059,6 +1059,7 @@ se ne ujema (preverite VIN)	does not match (check the VIN)	stimmt nicht (FIN pr�
  · približno {0} na leto	 · about {0} per year	 · etwa {0} pro Jahr	 · unos {0} al año
 Diagnostika	Diagnostics	Diagnose	Diagnóstico
 Dodaj vnos	Add entry	Eintrag hinzufügen	Añadir entrada
+Dodajte polico in datum registracije	Add the policy and the registration date	Police und Zulassungsdatum hinzufügen	Añada la póliza y la fecha de matriculación
 Letnik	Year	Baujahr	Año
 Moč	Power	Leistung	Potencia
 Ni aplikacije za koledar.	No calendar app.	Keine Kalender-App.	No hay aplicación de calendario.
@@ -1069,6 +1070,7 @@ Nobeno opravilo ni zapadlo ali kmalu na vrsti.	Nothing is overdue or due soon.	N
 Nov vnos	New entry	Neuer Eintrag	Nueva entrada
 Novo stanje	New reading	Neuer Stand	Nuevo kilometraje
 Ocena danes: {0}	Estimate today: {0}	Schätzung heute: {0}	Estimación hoy: {0}
+Odpri	Open	Öffnen	Abrir
 Odpri diagnostiko	Open diagnostics	Diagnose öffnen	Abrir diagnóstico
 Podatki	Data	Daten	Datos
 Pokaži znova	Show again	Wieder anzeigen	Mostrar de nuevo
@@ -1081,6 +1083,7 @@ Raziskaj znova	Research again	Erneut recherchieren	Investigar de nuevo
 Raziskano {0}	Researched {0}	Recherchiert {0}	Investigado {0}
 Različica	Variant	Variante	Versión
 Ročni vnos	Manual entry	Manuelle Eingabe	Entrada manual
+Servisi	Services	Services	Servicios
 Shrani	Save	Speichern	Guardar
 Skeniraj servisni nalog / račun	Scan service order / invoice	Werkstattauftrag / Rechnung scannen	Escanear orden de trabajo / factura
 Skrij	Hide	Ausblenden	Ocultar
@@ -1117,12 +1120,15 @@ nov	Nov	Nov.	nov.
 ocena km	estimated km	geschätzte km	km estimados
 odpoklici	recalls	Rückrufe	llamadas a revisión
 okt	Oct	Okt.	oct.
+registracija do {0}	registration until {0}	Zulassung bis {0}	matriculación hasta {0}
 sep	Sep	Sep.	sept.
 stroški skupaj	total costs	Gesamtkosten	costes totales
 zapadlo	overdue	überfällig	vencido
 zapisov	records	Einträge	registros
+zavarovanje do {0}	insurance until {0}	Versicherung bis {0}	seguro hasta {0}
 {0} ccm	{0} cc	{0} cm³	{0} cc
 {0} kW ({1} KM)	{0} kW ({1} hp)	{0} kW ({1} PS)	{0} kW ({1} CV)
+{0} opravilo|{0} opravili|{0} opravila|{0} opravil	{0} item|{0} items	{0} Eintrag|{0} Einträge	{0} elemento|{0} elementos
 {0} stran dokumenta|{0} strani dokumenta|{0} strani dokumenta|{0} strani dokumenta	{0} document page|{0} document pages	{0} Dokumentseite|{0} Dokumentseiten	{0} página del documento|{0} páginas del documento
 {0} za pozornost	{0} need attention	{0} zu beachten	{0} requieren atención
 Še ni servisnih zapisov. Tapnite "Nov vnos" in slikajte zadnji servisni nalog ali račun, da se izračunajo naslednji roki.	No service records yet. Tap "New entry" and photograph your last service order or invoice so the next dates can be calculated.	Noch keine Serviceeinträge. Tippen Sie auf „Neuer Eintrag“ und fotografieren Sie den letzten Werkstattauftrag oder die letzte Rechnung, damit die nächsten Termine berechnet werden.	Aún no hay registros de mantenimiento. Toque «Nueva entrada» y fotografíe la última orden de trabajo o factura para que se calculen las próximas fechas.
