@@ -184,12 +184,36 @@ object CarPicture {
             .replace(Regex("<!--.*?-->", RegexOption.DOT_MATCHES_ALL), "")
             .replace(Regex("<ref[^>]*/>"), "")
             .replace(Regex("<ref[^>]*>.*?</ref>", RegexOption.DOT_MATCHES_ALL), "")
-        val field = Regex("\\|\\s*(production|model_years)\\s*=(.*?)(?=\\n\\s*\\||\\n\\s*\\}\\})", RegexOption.DOT_MATCHES_ALL)
-            .find(clean)?.groupValues?.get(2) ?: return null
+        val field = fieldValue(clean, "production") ?: fieldValue(clean, "model_years") ?: return null
         val years = Regex("(?<!\\d)(19[4-9]\\d|20[0-4]\\d)(?!\\d)").findAll(field).map { it.value.toInt() }.toMutableList()
         if (Regex("present|current|ongoing", RegexOption.IGNORE_CASE).containsMatchIn(field)) years += thisYear
         if (years.isEmpty()) return null
         return years.min()..years.max()
+    }
+
+    /**
+     * Value of an infobox field, also when it is a list over several lines
+     * ("| production = {{unbulleted list\n | 2018–2025 (Europe)\n | 2019–present (China)}}").
+     */
+    fun fieldValue(text: String, name: String): String? {
+        val m = Regex("\\|\\s*$name\\s*=").find(text) ?: return null
+        var i = m.range.last + 1
+        var braces = 0
+        var links = 0
+        val value = StringBuilder()
+        while (i < text.length) {
+            val c = text[i]
+            when {
+                text.startsWith("{{", i) -> { braces++; value.append("{{"); i += 2; continue }
+                text.startsWith("}}", i) -> { if (braces == 0) break; braces--; value.append("}}"); i += 2; continue }
+                text.startsWith("[[", i) -> { links++; value.append("[["); i += 2; continue }
+                text.startsWith("]]", i) -> { if (links > 0) links--; value.append("]]"); i += 2; continue }
+                braces == 0 && links == 0 && c == '|' -> break
+            }
+            value.append(c)
+            i++
+        }
+        return value.toString().trim().ifBlank { null }
     }
 
     /** Lower case without accents, so "Skoda" finds "Škoda". */

@@ -77,6 +77,12 @@ class CarPictureTest {
         val current = "{{Infobox automobile\n| production = {{plainlist|\n* 2019–present\n}}\n| class = Compact car\n}}"
         assertEquals(2019..2026, CarPicture.productionYears(current, 2026))
         assertNull(CarPicture.productionYears("{{Infobox automobile\n| class = Compact\n}}", 2026))
+        val focus = "{{Infobox automobile\n| image = 2018 Ford Focus Titanium X 1.0.jpg\n| production = {{unbulleted list\n" +
+            "  | 2018 – November 2025 (Europe)<ref>{{Cite web |title=x |date=2025}}</ref>\n  | 2019–2022 (China)\n}}\n" +
+            "| assembly = [[Saarlouis Body and Assembly|Saarlouis]], Germany\n| designer = 2014\n}}"
+        assertEquals(2018..2025, CarPicture.productionYears(focus, 2026))
+        val inline = "{{Infobox automobile | production = 2009–2015<br />2012–2018 (GTC) | class = Compact 2030 }}"
+        assertEquals(2009..2018, CarPicture.productionYears(inline, 2026))
     }
 
     @Test
