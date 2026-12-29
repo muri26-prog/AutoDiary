@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Datenschutzerklärung: AutoDiary</title>
+  <link rel="icon" href="../icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../style.css">
+  <link rel="alternate" hreflang="en" href="https://muri26-prog.github.io/AutoDiary/en/privacy.html">
+  <link rel="alternate" hreflang="es" href="https://muri26-prog.github.io/AutoDiary/es/privacidad.html">
+  <link rel="alternate" hreflang="sl" href="https://muri26-prog.github.io/AutoDiary/zasebnost.html">
+</head>
+<body>
+  <div class="wrap">
+    <nav class="langs" aria-label="Sprache"><a href="../en/privacy.html" hreflang="en" lang="en">English</a><strong>Deutsch</strong><a href="../es/privacidad.html" hreflang="es" lang="es">Español</a><a href="../zasebnost.html" hreflang="sl" lang="sl">Slovenščina</a></nav>
+    <article class="doc">
+      <h1>Datenschutzerklärung</h1>
+      <p>App AutoDiary (Android), auf Slowenisch Avto Dnevnik · gültig ab 29. Dezember 2026</p>
+      <p class="note">Dies ist eine Übersetzung. Weicht sie von der <a href="../zasebnost.html" hreflang="sl">slowenischen Fassung</a> ab, gilt die slowenische Fassung.</p>
+
+      <h2>Kurz gesagt</h2>
+      <ul>
+        <li>Die App hat keine Benutzerkonten, keine Werbung, keine Analyse und kein Tracking.</li>
+        <li>Ihre Daten werden nur auf Ihrem Handy gespeichert. Der Autor der App erhält sie nicht.</li>
+        <li>Online-Dienste erhalten nur die für eine Abfrage nötigen Daten, wie unten beschrieben.</li>
+      </ul>
+
+      <h2>Daten auf dem Handy</h2>
+      <p>Fahrzeuge, Wartungseinträge, Erinnerungen, OBD-Messungen, Einstellungen, der API-Schlüssel (falls Sie einen eingeben) und Bilder gescannter Dokumente werden
+        im privaten Speicher der App auf dem Handy abgelegt. Sie sind nicht in der Android-Cloud-Sicherung enthalten.
+        Sie löschen sie, indem Sie das Fahrzeug, den Eintrag oder die App löschen. Ein JSON-Export speichert eine Kopie dort, wo Sie es wählen.</p>
+      <p>Eine gescannte <strong>Versicherungspolice</strong> wird ebenso gespeichert: die daraus gelesenen Daten, die Bilder der Seiten und der erkannte Text
+        für die Suche. Eine Police enthält personenbezogene Daten (zum Beispiel Name und Anschrift des Versicherungsnehmers); sie bleibt auf dem Handy.
+        Sie löschen sie auf dem Bildschirm der Police oder mit dem Fahrzeug.</p>
+
+      <h2>Berechtigungen</h2>
+      <ul>
+        <li><strong>Internet</strong>: für die unten beschriebenen Abfragen.</li>
+        <li><strong>Benachrichtigungen</strong>: für Erinnerungen an Inspektion, Reifen, Zulassung und Rückrufe.</li>
+        <li><strong>Geräte in der Nähe (Bluetooth)</strong>: um den OBD-Adapter zu finden und zu verbinden, sobald Sie einen wählen. Die App leitet aus der Suche nicht Ihren Standort ab.
+          Unter Android 11 und älter verlangt das System für die Bluetooth-Suche die Berechtigung <strong>Standort</strong>; die App liest Ihren Standort nicht.</li>
+        <li><strong>Netzwerkstatus</strong>: um einen OBD-Adapter über WLAN zu verbinden.</li>
+        <li><strong>Kamera</strong>: Die App verlangt keine Kamera-Berechtigung. Das Foto macht der Dokumentenscanner von Google (Teil der Google-Play-Dienste) oder die Kamera-App des Systems, wenn Sie es wählen.</li>
+        <li><strong>Anrufe</strong>: Die App verlangt keine Anruf-Berechtigung. Die Anrufknöpfe für Pannenhilfe und Schadenmeldung öffnen die Telefon-App mit der eingetragenen Nummer.</li>
+      </ul>
+
+      <h2>Online-Dienste</h2>
+      <p>Wenn Sie auf einen Knopf tippen, um Daten abzurufen oder eine Prüfung zu starten, sendet die App die Abfrage direkt an den Dienst:</p>
+      <ul>
+        <li><strong>NHTSA</strong> (US-Behörde für Straßenverkehrssicherheit): die FIN sowie Marke, Modell und Jahr, für Fahrzeugdaten, Sicherheitsbewertungen, Rückrufe und Beschwerden von Besitzern.</li>
+        <li><strong>EU Safety Gate</strong> (Europäische Kommission): Download der öffentlichen Wochenberichte über Fahrzeugrückrufe. Es werden keine Daten über Ihr Fahrzeug gesendet; der Abgleich erfolgt auf dem Handy.</li>
+        <li><strong>Wikipedia</strong>: Marke und Modell, für Modellbeschreibung und Bild.</li>
+        <li><strong>Online-FIN-Decoder</strong> (vindecoder.pl, VINDecoderz, carVertical, Vincario): nur wenn Sie die Seite in der App selbst öffnen; die Seite erhält die FIN. Es gelten deren eigene Bedingungen und Datenschutzerklärungen.</li>
+        <li><strong>Anthropic (Claude) oder OpenAI (ChatGPT)</strong>: nur wenn Sie Ihren eigenen API-Schlüssel eingeben und auf einen Knopf zum Lesen oder Recherchieren mit KI tippen. Gesendet werden die von Ihnen gewählten Dokumentbilder oder Fahrzeugdaten: beim Lesen einer Versicherungspolice mit KI oder der Frage, ob ein Schaden gedeckt ist, auch die Seiten der Police, die daraus gelesenen Daten und Ihre Beschreibung des Schadens. Für die Verarbeitung gelten die Bedingungen des gewählten Anbieters.</li>
+      </ul>
+      <p>Die Texterkennung auf Fotos (ohne KI) läuft auf dem Handy; die Bilder werden dafür nirgendwohin gesendet. Auch der Dokumentenscanner läuft auf dem Handy; für ihn gelten die Bedingungen der Google-Play-Dienste.</p>
+      <p>Der OBD-Adapter verbindet sich direkt mit dem Handy (über Bluetooth oder das WLAN des Adapters). Die gelesenen Daten (Fehlercodes, FIN, Kilometerstand,
+        Motordaten) bleiben auf dem Handy und werden an keinen Online-Dienst gesendet. Die Beschreibungen der Fehlercodes sind in der App enthalten.</p>
+
+      <h2>Kinder</h2>
+      <p>Die App ist nicht für Kinder bestimmt und erhebt keine Daten über sie.</p>
+
+      <h2>Änderungen und Kontakt</h2>
+      <p>Änderungen dieser Erklärung werden auf dieser Seite veröffentlicht. Fragen können Sie als
+        <a href="https://github.com/muri26-prog/AutoDiary/issues">Issue auf GitHub</a> senden.</p>
+
+      <a class="back" href="./">← Zurück zu AutoDiary</a>
+    </article>
+  </div>
+</body>
+</html>

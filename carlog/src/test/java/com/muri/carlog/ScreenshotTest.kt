@@ -6,6 +6,11 @@ import androidx.test.core.app.ApplicationProvider
 import com.github.takahirom.roborazzi.captureRoboImage
 import com.muri.carlog.core.AppData
 import com.muri.carlog.core.CarPicture
+import com.muri.carlog.core.Cover
+import com.muri.carlog.core.Damage
+import com.muri.carlog.core.InsurancePolicy
+import com.muri.carlog.core.PolicyCover
+import com.muri.carlog.ui.InsuranceScreen
 import com.muri.carlog.core.Category
 import com.muri.carlog.core.DemoObdTransport
 import com.muri.carlog.core.ObdAnalysis
@@ -162,6 +167,37 @@ class ScreenshotTest {
         )
     }
 
+    /** A made-up policy (insurer and numbers are invented), read in English. */
+    private val policy by lazy {
+        InsurancePolicy(
+            insurer = "Northway Insurance", product = "Car Comfort", policyNumber = "AV-2026-0418377",
+            validFrom = today.minusDays(225), validTo = today.plusDays(140), premium = 684.20,
+            plate = octavia.plate, vin = octavia.vin, bonus = "-45 %",
+            claimsPhone = "080 12 34", assistancePhone = "+386 1 530 70 00",
+            covers = listOf(
+                PolicyCover(Cover.LIABILITY, "Motor third-party liability", sumInsured = "€6,450,000"),
+                PolicyCover(Cover.LIABILITY_PLUS, "Liability plus"),
+                PolicyCover(Cover.FULL_CASCO, "Comprehensive", deductible = "1 %, min. €200"),
+                PolicyCover(Cover.GLASS, "Glass", deductible = "€0", notes = "all windows"),
+                PolicyCover(Cover.ASSISTANCE, "Assistance Europe", notes = "towing up to 150 km"),
+            ),
+            exclusions = listOf(
+                "Driving under the influence of alcohol or drugs (Art. 12)",
+                "Theft when the keys were left in or on the car",
+                "Report a claim within 3 working days",
+            ),
+            text = """
+                COMPREHENSIVE COVER - SPECIAL TERMS
+                Article 9: Damage caused by hail, storm, flood or a falling tree is covered.
+                Hail damage is paid without the excess when the car was parked.
+                Article 12: Exclusions. No cover when the driver was under the influence of alcohol.
+            """.trimIndent(),
+            readBy = "Claude", updated = today,
+        )
+    }
+
+    private val insured by lazy { AppData(vehicles = listOf(octavia.searched().copy(insurance = policy))) }
+
     private val sample by lazy { AppData(vehicles = listOf(octavia.searched(), golf.searched()), records = records, obdReports = readings) }
 
     private fun connected(vm: AppViewModel) {
@@ -200,6 +236,10 @@ class ScreenshotTest {
     @Test fun obdOverview() = shoot("11_obd_pregled", sample, ::connected) { ObdScreen(it, octavia, initialTab = 0) }
 
     @Test fun obdLive() = shoot("12_obd_v_zivo", sample, ::connected) { ObdScreen(it, octavia, initialTab = 1) }
+
+    @Test fun insurance() = shoot("14_zavarovanje", insured) { InsuranceScreen(it, insured.vehicles.first()) }
+
+    @Test fun insuranceCheck() = shoot("15_kritje", insured) { InsuranceScreen(it, insured.vehicles.first(), initialDamage = Damage.NATURAL) }
 
     @Test fun obdHistory() = shoot("13_obd_zgodovina", sample, ::connected) { ObdScreen(it, octavia, initialTab = 2) }
 }

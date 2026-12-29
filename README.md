@@ -5,6 +5,7 @@
 A car maintenance log. Add a vehicle by its VIN, with a photo of the registration certificate, or by hand.
 Photograph service orders and invoices, and the app builds the history from them (what was replaced, when and at what mileage),
 reminds you of the next service, tyres, registration and insurance, and finds recalls and known issues for your model.
+Scan your insurance policy, and after an accident or damage check whether it covers you.
 With an OBD adapter (ELM327, Carly, Vgate, OBDLink ...) it reads trouble codes, readiness for the roadworthiness test and live engine data.
 
 Most features are **free and need no API key**. A Claude or ChatGPT key is optional and improves document reading.
@@ -28,6 +29,11 @@ The app is available in English, German, Spanish and Slovenian (Settings → Lan
 <td align="center" width="33%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/obd-overview-dark.webp"><img src="docs/screenshots/obd-overview.webp" width="240" alt="OBD diagnostics: trouble codes"></picture><br><sub>OBD diagnostics: trouble codes</sub></td>
 <td align="center" width="33%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/obd-live-dark.webp"><img src="docs/screenshots/obd-live.webp" width="240" alt="OBD live"></picture><br><sub>OBD live</sub></td>
 <td align="center" width="33%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/obd-history-dark.webp"><img src="docs/screenshots/obd-history.webp" width="240" alt="OBD reading history"></picture><br><sub>OBD reading history</sub></td>
+</tr>
+<tr>
+<td align="center" width="33%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/insurance-dark.webp"><img src="docs/screenshots/insurance.webp" width="240" alt="Insurance policy"></picture><br><sub>Insurance policy</sub></td>
+<td align="center" width="33%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/insurance-check-dark.webp"><img src="docs/screenshots/insurance-check.webp" width="240" alt="Am I covered?"></picture><br><sub>Am I covered?</sub></td>
+<td></td>
 </tr>
 </table>
 
@@ -61,7 +67,8 @@ All releases: https://github.com/muri26-prog/AutoDiary/releases/tag/latest
 
 | Feature | Source | Key |
 |---|---|---|
-| Scanning a service order, invoice, tyre shop receipt or roadworthiness test report (photo or PDF, several pages): date, mileage, amount, work done | On the phone (ML Kit) | No |
+| Scanning a service order, invoice, tyre shop receipt or roadworthiness test report (photo or PDF, several pages): date, mileage, document number, total, **every line** with quantity and amount (also unknown parts, consumables and handwritten labour), warning when the lines do not add up | On the phone (ML Kit) | No |
+| Document scanner: finds the page edges, straightens the page and removes shadows before reading (falls back to the camera app) | Google Play services, on the phone | No |
 | Accurate reading: individual work items, prices, workshop recommendations | Claude or ChatGPT | Yes |
 | History per vehicle, filter by type of work, costs, saved document images | On the phone | No |
 
@@ -97,6 +104,16 @@ All releases: https://github.com/muri26-prog/AutoDiary/releases/tag/latest
 | Control unit software (CAL ID, CVN), OBD standard, fuel; reading history and recurring faults | Adapter | No |
 | Test without an adapter (made-up data) | On the phone | No |
 
+### Insurance policy
+
+| Feature | Source | Key |
+|---|---|---|
+| Scanning the policy and terms (photos or the PDF from the insurer): insurer, policy number, period, premium, bonus, plate, VIN, claims and assistance phone numbers, covers with excess | On the phone (ML Kit) | No |
+| **Am I covered?**: choose what happened (own fault, other driver at fault, unknown culprit or car park, vandalism, hail and storm, glass, theft, fire, wildlife, marten, injuries, breakdown, tyres) and see which cover pays, the excess and the passages in the terms | On the phone | No |
+| Search the policy and terms (accents and word endings do not matter) | On the phone | No |
+| Call buttons for assistance and claims, steps after an accident (European accident statement) | On the phone | No |
+| Exclusions and obligations from the terms; a free-text question ("a branch fell on the bonnet while parked") answered from your policy with the deciding clause and what to do now | Claude or ChatGPT | Yes |
+
 ### Other
 
 - Backup: JSON export and import (Settings).
@@ -118,7 +135,11 @@ All releases: https://github.com/muri26-prog/AutoDiary/releases/tag/latest
    The first check downloads the European database (about 5 MB, up to 1 minute); later checks fetch only new weeks.
 5. The **Data** tab shows all collected vehicle data by source. **Service intervals** can be changed by hand
    or researched with AI. Intervals set by hand always take precedence.
-6. **OBD diagnostics**:
+6. **Insurance**: on the vehicle tap the **Insurance** card, then **Scan policy**. Photograph the policy page with the covers
+   and, if you have them, the terms, or choose the PDF. Check the covers and the excess and tap **Save policy**.
+   After an accident open the card again: **Am I covered?** shows which cover pays, and the buttons call assistance or report the claim.
+   The check is for information only; the insurer decides.
+7. **OBD diagnostics**:
    - In **Settings → OBD adapter** choose the adapter model, then **Choose** and the Bluetooth device (or enter the Wi-Fi address).
      Pair classic Bluetooth adapters in the phone's settings first; the app finds Bluetooth LE adapters itself.
    - Plug the adapter into the OBD socket (usually under the steering wheel) and switch on the ignition.
@@ -140,6 +161,7 @@ Privacy policy: https://muri26-prog.github.io/AutoDiary/en/privacy.html
 - All data and scanned pages stay on the phone, in the app's private storage.
 - The free sources (NHTSA, EU Safety Gate, Wikipedia, online decoders) receive only the VIN, or the make, model and year.
 - Document images are sent to the AI provider (Anthropic or OpenAI) only when you tap the AI reading button.
+  For an insurance policy also when you ask whether a damage is covered: then the policy pages and your description are sent.
 - AI costs go to your account with the provider. Use a separate key and set a spending limit.
 - The API key is stored only on the phone and is not part of the APK.
 - Data from the OBD adapter goes straight to the phone (over Bluetooth or the adapter's Wi-Fi) and is not sent anywhere.
@@ -202,6 +224,7 @@ carcore/   Plain Kotlin/JVM, tests without Android
   ObdDiagnosis.kt  Reading the full report and the analysis
   ObdAdapters.kt List of supported adapters and the demo adapter
   I18n.kt        Languages: tr() looks up the translation of a Slovenian text in resources/i18n/strings.tsv
+  Insurance.kt   Insurance policy: covers, reading on the phone, coverage check by damage type, search
   resources/obd/dtc.tsv.gz  Code descriptions from OBDex (CC0), built with tools/build_dtc.py
   CarAi.kt, LlmBackend.kt  Claude and ChatGPT: documents, VIN, intervals, issues
 carlog/    Android app (Jetpack Compose)

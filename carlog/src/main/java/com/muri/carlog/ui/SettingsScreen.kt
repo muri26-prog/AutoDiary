@@ -171,7 +171,7 @@ fun SettingsScreen(vm: AppViewModel) {
             FormSection(tr("O aplikaciji"), Icons.Default.Info) {
                 Hint(tr("Avto Dnevnik je brezplačen in odprtokoden. Podatki o vozilih prihajajo iz javnih baz (NHTSA, EU Safety Gate, Wikipedia)."))
                 val uri = androidx.compose.ui.platform.LocalUriHandler.current
-                TextButton(onClick = { runCatching { uri.openUri("https://muri26-prog.github.io/AutoDiary/" + if (vm.lang == Lang.SL) "" else "en/") } }) { Text(tr("Spletna stran in posodobitve")) }
+                TextButton(onClick = { runCatching { uri.openUri("https://muri26-prog.github.io/AutoDiary/" + if (vm.lang == Lang.SL) "" else "${vm.lang.code}/") } }) { Text(tr("Spletna stran in posodobitve")) }
             }
             Spacer(Modifier.size(8.dp))
         }

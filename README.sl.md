@@ -5,6 +5,7 @@
 Dnevnik vzdrževanja avtomobila. Vozilo dodate z VIN številko, s fotografijo prometnega dovoljenja ali ročno.
 Servisne naloge in račune slikate, aplikacija pa iz njih sestavi zgodovino (kaj je bilo zamenjano, kdaj in pri koliko km),
 vas opomni na naslednji servis, pnevmatike, registracijo in zavarovanje ter poišče odpoklice in znane težave vašega modela.
+Skenirate lahko zavarovalno polico in ob nesreči ali škodi preverite, ali vas krije.
 Z vmesnikom OBD (ELM327, Carly, Vgate, OBDLink ...) prebere kode napak, pripravljenost za tehnični pregled in podatke motorja v živo.
 
 Večina funkcij je **brezplačna in brez API ključa**. Ključ za Claude ali ChatGPT je neobvezen in izboljša branje dokumentov.
@@ -28,6 +29,11 @@ Jeziki aplikacije: slovenščina, angleščina, nemščina in španščina (Nast
 <td align="center" width="33%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/obd-overview-dark.webp"><img src="docs/screenshots/obd-overview.webp" width="240" alt="Diagnostika OBD: kode napak"></picture><br><sub>Diagnostika OBD: kode napak</sub></td>
 <td align="center" width="33%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/obd-live-dark.webp"><img src="docs/screenshots/obd-live.webp" width="240" alt="OBD v živo"></picture><br><sub>OBD v živo</sub></td>
 <td align="center" width="33%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/obd-history-dark.webp"><img src="docs/screenshots/obd-history.webp" width="240" alt="Zgodovina meritev OBD"></picture><br><sub>Zgodovina meritev OBD</sub></td>
+</tr>
+<tr>
+<td align="center" width="33%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/insurance-dark.webp"><img src="docs/screenshots/insurance.webp" width="240" alt="Zavarovalna polica"></picture><br><sub>Zavarovalna polica</sub></td>
+<td align="center" width="33%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/insurance-check-dark.webp"><img src="docs/screenshots/insurance-check.webp" width="240" alt="Ali me polica krije?"></picture><br><sub>Ali me polica krije?</sub></td>
+<td></td>
 </tr>
 </table>
 
@@ -61,7 +67,8 @@ Vse izdaje: https://github.com/muri26-prog/AutoDiary/releases/tag/latest
 
 | Funkcija | Vir | Ključ |
 |---|---|---|
-| Skeniranje servisnega naloga, računa, potrdila vulkanizerja ali zapisnika tehničnega pregleda (foto ali PDF, več strani): datum, km, znesek, opravljena dela | Na telefonu (ML Kit) | Ne |
+| Skeniranje servisnega naloga, računa, potrdila vulkanizerja ali zapisnika tehničnega pregleda (foto ali PDF, več strani): datum, km, številka dokumenta, skupni znesek, **vsaka vrstica** s količino in zneskom (tudi neznani deli, potrošni material in ročno dopisano delo), opozorilo, ko se vrstice ne seštejejo | Na telefonu (ML Kit) | Ne |
+| Skener dokumentov: najde robove strani, jo poravna in odstrani sence pred branjem (sicer aplikacija za kamero) | Storitve Google Play, na telefonu | Ne |
 | Natančno branje: posamezna dela, cene, priporočila servisa | Claude ali ChatGPT | Da |
 | Zgodovina po vozilu, filter po vrsti dela, stroški, shranjene slike dokumentov | Na telefonu | Ne |
 
@@ -97,6 +104,16 @@ Vse izdaje: https://github.com/muri26-prog/AutoDiary/releases/tag/latest
 | Programska oprema krmilne enote (CAL ID, CVN), standard OBD, gorivo; zgodovina meritev in ponavljajoče se napake | Vmesnik | Ne |
 | Preizkus brez vmesnika (izmišljeni podatki) | Na telefonu | Ne |
 
+### Zavarovalna polica
+
+| Funkcija | Vir | Ključ |
+|---|---|---|
+| Skeniranje police in pogojev (fotografije ali PDF zavarovalnice): zavarovalnica, številka police, trajanje, premija, bonus, registrska številka, VIN, telefon za prijavo škode in asistenco, kritja s franšizo | Na telefonu (ML Kit) | Ne |
+| **Ali me polica krije?**: izberete, kaj se je zgodilo (sam kriv, kriv drug voznik, neznan povzročitelj ali parkirišče, vandalizem, toča in vihar, steklo, kraja, požar, divjad, kuna, poškodbe, okvara, pnevmatike), in vidite, katero kritje plača, franšizo in odlomke iz pogojev | Na telefonu | Ne |
+| Iskanje po polici in pogojih (šumniki in končnice niso pomembni) | Na telefonu | Ne |
+| Gumba za klic asistence in prijavo škode, koraki po nesreči (evropsko poročilo) | Na telefonu | Ne |
+| Izključitve in obveznosti iz pogojev; vprašanje s svojimi besedami ("na parkirišču je na pokrov motorja padla veja") z odgovorom iz vaše police, odločilnim členom in navodili | Claude ali ChatGPT | Da |
+
 ### Drugo
 
 - Varnostna kopija: izvoz in uvoz JSON (Nastavitve).
@@ -118,7 +135,11 @@ Vse izdaje: https://github.com/muri26-prog/AutoDiary/releases/tag/latest
    Prvo preverjanje prenese evropsko bazo (približno 5 MB, do 1 minute), naslednja prenesejo le nove tedne.
 5. Zavihek **Podatki** prikaže vse zbrane podatke o vozilu po virih. **Servisni intervali** se lahko spremenijo ročno
    ali poiščejo z AI. Ročno nastavljeni intervali imajo vedno prednost.
-6. **Diagnostika OBD**:
+6. **Zavarovanje**: na vozilu tapnite kartico **Zavarovanje**, nato **Skeniraj polico**. Slikajte stran police s kritji
+   in, če jih imate, pogoje, ali izberite PDF. Preverite kritja in franšizo ter tapnite **Shrani polico**.
+   Ob nesreči kartico odprite znova: **Ali me polica krije?** pokaže, katero kritje plača, gumba pa pokličeta asistenco ali prijavo škode.
+   Preverjanje je informativno; odloči zavarovalnica.
+7. **Diagnostika OBD**:
    - V **Nastavitve → Vmesnik OBD** izberite model vmesnika, nato **Izberi** in napravo Bluetooth (ali vpišite naslov Wi-Fi).
      Klasične vmesnike Bluetooth najprej seznanite v nastavitvah telefona, vmesnike Bluetooth LE aplikacija poišče sama.
    - Vmesnik vtaknite v vtičnico OBD (običajno pod volanom) in vklopite kontakt.
@@ -140,6 +161,7 @@ Pravilnik o zasebnosti: https://muri26-prog.github.io/AutoDiary/zasebnost.html
 - Vsi podatki in skenirane strani so samo na telefonu, v zasebnem prostoru aplikacije.
 - Brezplačni viri (NHTSA, EU Safety Gate, Wikipedia, spletni dekoderji) prejmejo le VIN ali znamko, model in letnik.
 - Slike dokumentov se pošljejo ponudniku AI (Anthropic ali OpenAI) samo, ko tapnete gumb za branje z AI.
+  Pri zavarovalni polici tudi, ko vprašate, ali je škoda krita: takrat se pošljejo strani police in vaš opis.
 - Stroški AI gredo na vaš račun pri ponudniku. Uporabite ločen ključ in nastavite omejitev porabe.
 - API ključ je shranjen samo na telefonu in ni del APK.
 - Podatki iz vmesnika OBD gredo neposredno na telefon (Bluetooth ali Wi-Fi vmesnika) in se ne pošljejo nikamor.
@@ -196,6 +218,7 @@ carcore/   Čisti Kotlin/JVM, testi brez Androida
   resources/obd/dtc.tsv.gz  Opisi kod iz OBDex (CC0), zgrajeni s tools/build_dtc.py
   CarAi.kt, LlmBackend.kt  Claude in ChatGPT: dokumenti, VIN, intervali, težave
   I18n.kt        Jeziki: tr() poišče prevod slovenskega besedila v resources/i18n/strings.tsv
+  Insurance.kt   Zavarovalna polica: kritja, branje na telefonu, preverjanje kritja po vrsti škode, iskanje
 carlog/    Android aplikacija (Jetpack Compose)
   obd/           Povezava z vmesnikom: Bluetooth, Bluetooth LE, Wi-Fi
   ocr/           Prepoznava besedila (ML Kit), PDF

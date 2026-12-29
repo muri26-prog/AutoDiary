@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AutoDiary: Wartungsheft fürs Auto</title>
+  <meta name="description" content="Kostenlose Android-App für die Fahrzeugwartung: FIN-Auswertung, Scannen von Werkstattaufträgen, Erinnerungen an Inspektion, Reifen und Zulassung, Versicherungspolice mit Deckungsprüfung, europäische Rückrufe, bekannte Probleme und OBD-Diagnose mit ELM327-Adapter.">
+  <link rel="icon" href="../icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../style.css">
+  <link rel="alternate" hreflang="en" href="https://muri26-prog.github.io/AutoDiary/en/">
+  <link rel="alternate" hreflang="de" href="https://muri26-prog.github.io/AutoDiary/de/">
+  <link rel="alternate" hreflang="es" href="https://muri26-prog.github.io/AutoDiary/es/">
+  <link rel="alternate" hreflang="sl" href="https://muri26-prog.github.io/AutoDiary/">
+</head>
+<body>
+  <div class="wrap">
+    <nav class="langs" aria-label="Sprache"><a href="../en/" hreflang="en" lang="en">English</a><strong>Deutsch</strong><a href="../es/" hreflang="es" lang="es">Español</a><a href="../" hreflang="sl" lang="sl">Slovenščina</a></nav>
+    <header class="hero">
+      <img src="../icon.svg" alt="">
+      <h1>AutoDiary</h1>
+      <p class="lead">Ein Wartungsheft fürs Auto. Geben Sie die FIN ein oder fotografieren Sie den Fahrzeugschein, scannen Sie Werkstattaufträge,
+        und die App erinnert Sie an Inspektion, Reifen und Zulassung und findet Rückrufe für Ihr Modell.
+        Scannen Sie Ihre Versicherungspolice und prüfen Sie nach einem Unfall, ob sie den Schaden deckt.
+        Mit einem OBD-Adapter liest sie Fehlercodes und Motordaten live.</p>
+      <div class="download">
+        <a class="btn" id="apk" href="https://github.com/muri26-prog/AutoDiary/releases/download/latest/AvtoDnevnik.apk">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 16l-5-5h3V4h4v7h3l-5 5zm-7 2h14v2H5z"/></svg>
+          Für Android herunterladen
+        </a>
+        <span class="meta" id="meta">Kostenlos · Android 8.0 oder neuer</span>
+      </div>
+    </header>
+
+    <section>
+      <h2>Bildschirmfotos</h2>
+      <div class="shots">
+        <figure>
+          <picture>
+            <source media="(prefers-color-scheme: dark)" srcset="../screenshots/vehicles-dark.webp">
+            <img src="../screenshots/vehicles.webp" width="480" height="1051" loading="lazy" alt="Meine Fahrzeuge">
+          </picture>
+          <figcaption>Meine Fahrzeuge</figcaption>
+        </figure>
+        <figure>
+          <picture>
+            <source media="(prefers-color-scheme: dark)" srcset="../screenshots/reminders-dark.webp">
+            <img src="../screenshots/reminders.webp" width="480" height="1051" loading="lazy" alt="Erinnerungen und Kilometerstand">
+          </picture>
+          <figcaption>Erinnerungen und Kilometerstand</figcaption>
+        </figure>
+        <figure>
+          <picture>
+            <source media="(prefers-color-scheme: dark)" srcset="../screenshots/history-dark.webp">
+            <img src="../screenshots/history.webp" width="480" height="1051" loading="lazy" alt="Wartungshistorie">
+          </picture>
+          <figcaption>Wartungshistorie</figcaption>
+        </figure>
+        <figure>
+          <picture>
+            <source media="(prefers-color-scheme: dark)" srcset="../screenshots/issues-dark.webp">
+            <img src="../screenshots/issues.webp" width="480" height="1051" loading="lazy" alt="Rückrufe und bekannte Probleme">
+          </picture>
+          <figcaption>Rückrufe und bekannte Probleme</figcaption>
+        </figure>
+        <figure>
+          <picture>
+            <source media="(prefers-color-scheme: dark)" srcset="../screenshots/data-dark.webp">
+            <img src="../screenshots/data.webp" width="480" height="1051" loading="lazy" alt="Fahrzeugdaten">
+          </picture>
+          <figcaption>Fahrzeugdaten</figcaption>
+        </figure>
+        <figure>
+          <picture>
+            <source media="(prefers-color-scheme: dark)" srcset="../screenshots/new-vehicle-dark.webp">
+            <img src="../screenshots/new-vehicle.webp" width="480" height="1051" loading="lazy" alt="Neues Fahrzeug: FIN oder Foto">
+          </picture>
+          <figcaption>Neues Fahrzeug: FIN oder Foto</figcaption>
+        </figure>
+        <figure>
+          <picture>
+            <source media="(prefers-color-scheme: dark)" srcset="../screenshots/obd-overview-dark.webp">
+            <img src="../screenshots/obd-overview.webp" width="480" height="1051" loading="lazy" alt="OBD-Diagnose">
+          </picture>
+          <figcaption>OBD-Diagnose</figcaption>
+        </figure>
+        <figure>
+          <picture>
+            <source media="(prefers-color-scheme: dark)" srcset="../screenshots/obd-live-dark.webp">
+            <img src="../screenshots/obd-live.webp" width="480" height="1051" loading="lazy" alt="OBD live">
+          </picture>
+          <figcaption>OBD live</figcaption>
+        </figure>
+        <figure>
+          <picture>
+            <source media="(prefers-color-scheme: dark)" srcset="../screenshots/obd-history-dark.webp">
+            <img src="../screenshots/obd-history.webp" width="480" height="1051" loading="lazy" alt="OBD-Messverlauf">
+          </picture>
+          <figcaption>OBD-Messverlauf</figcaption>
+        </figure>
+      </div>
+      <p class="note" style="margin-top:12px">Die Bildschirmfotos zeigen Beispieldaten aus der englischen Version der App.</p>
+    </section>
+
+    <section>
+      <h2>Funktionen</h2>
+      <div class="grid">
+        <div class="card">
+          <h3>Fahrzeug aus der FIN</h3>
+          <p>Hersteller, Modelljahr, Modell und Motor aus der FIN, Sicherheitsbewertungen und eine Modellbeschreibung. Sie kann auch Daten aus Online-FIN-Decodern übernehmen.</p>
+          <span class="tag">kostenlos</span>
+        </div>
+        <div class="card">
+          <h3>Dokumente lesen</h3>
+          <p>Scannen Sie Fahrzeugschein, Werkstattauftrag, Rechnung oder PDF. Jede Zeile, jedes Teil und jeder Betrag wird gelesen; die Seite wird automatisch zugeschnitten und begradigt. Das Handy liest den Text selbst, ohne ihn in die Cloud zu senden.</p>
+          <span class="tag">kostenlos</span>
+        </div>
+        <div class="card">
+          <h3>Wartungshistorie</h3>
+          <p>Was wann und bei welchem Kilometerstand getauscht wurde, mit Kosten und gespeicherten Bildern der Belege.</p>
+          <span class="tag">kostenlos</span>
+        </div>
+        <div class="card">
+          <h3>Erinnerungen</h3>
+          <p>Inspektion nach km und Zeit, Reifenwechsel, Zulassung und Versicherung. Eine Benachrichtigung auf dem Handy und ein Eintrag im Kalender.</p>
+          <span class="tag">kostenlos</span>
+        </div>
+        <div class="card">
+          <h3>Versicherungspolice</h3>
+          <p>Scannen Sie die Police und die Bedingungen. Prüfen Sie nach einem Unfall oder Schaden, ob er gedeckt ist und welche Selbstbeteiligung gilt, durchsuchen Sie die Bedingungen und rufen Sie die Pannenhilfe mit einem Tipp an.</p>
+          <span class="tag">kostenlos</span>
+        </div>
+        <div class="card">
+          <h3>Europäische Rückrufe</h3>
+          <p>Fahrzeugrückrufe aus der offiziellen EU-Datenbank Safety Gate (Europäische Kommission), mit Gefahr und Abhilfe.</p>
+          <span class="tag">kostenlos</span>
+        </div>
+        <div class="card">
+          <h3>Bekannte Probleme nach Kilometerstand</h3>
+          <p>Die Fehler, die Besitzer am häufigsten melden, und bei welchem Kilometerstand sie auftreten.</p>
+          <span class="tag">kostenlos</span>
+        </div>
+        <div class="card">
+          <h3>OBD-Diagnose</h3>
+          <p>Fehlercodes mit Beschreibung, Ursachen und ungefähren Reparaturkosten, Bereitschaft für die Hauptuntersuchung, Batteriezustand und kürzlich gelöschte Codes.</p>
+          <span class="tag">mit OBD-Adapter</span>
+        </div>
+        <div class="card">
+          <h3>Motordaten live</h3>
+          <p>Drehzahl, Geschwindigkeit, Temperaturen, Verbrauch, Turbo, Gemischkorrektur und alles, was das Auto meldet, mit niedrigstem und höchstem Wert.</p>
+          <span class="tag">mit OBD-Adapter</span>
+        </div>
+        <div class="card">
+          <h3>Unterstützte Adapter</h3>
+          <p>ELM327 über Bluetooth, Bluetooth LE oder WLAN: Carly, Vgate iCar Pro, vLinker, OBDLink, Veepeak, Konnwei, Carista und andere.</p>
+          <span class="tag">Auswahl in den Einstellungen</span>
+        </div>
+        <div class="card">
+          <h3>Vier Sprachen</h3>
+          <p>Deutsch, English, Español und Slovenščina. Standardmäßig wird die Sprache des Handys verwendet; Sie können sie in den Einstellungen ändern.</p>
+          <span class="tag">DE · EN · ES · SL</span>
+        </div>
+      </div>
+      <p class="note" style="margin-top:16px">Optional: Mit Ihrem eigenen Schlüssel für Claude oder ChatGPT liest die App Dokumente
+        und Versicherungspolicen genauer, beantwortet in Ihren eigenen Worten, ob ein Schaden gedeckt ist, und findet die Wartungsintervalle des Herstellers für Ihren Motor.</p>
+    </section>
+
+    <section>
+      <h2>Installation</h2>
+      <ol class="steps">
+        <li>Tippen Sie auf dem Handy auf <strong>Für Android herunterladen</strong>.</li>
+        <li>Öffnen Sie die heruntergeladene Datei <strong>AvtoDnevnik.apk</strong>.</li>
+        <li>Wenn das Handy fragt, erlauben Sie <strong>Unbekannte Apps installieren</strong> für den Browser und tippen Sie auf <strong>Installieren</strong>.</li>
+      </ol>
+      <p class="note">Die Warnung erscheint, weil die App nicht aus Google Play installiert wird. Neue Versionen werden über die alte installiert, Ihre Daten bleiben erhalten.</p>
+      <p class="note" style="margin-top:12px"><strong>OBD-Adapter:</strong> Wählen Sie unter Einstellungen → OBD-Adapter das Modell und das Gerät,
+        stecken Sie den Adapter in die OBD-Buchse unter dem Lenkrad, schalten Sie die Zündung ein und tippen Sie beim Fahrzeug auf <strong>OBD-Diagnose → Verbinden</strong>.
+        Die App liest nur: Sie löscht keine Codes und ändert nichts am Auto. Carly funktioniert, wenn er wie ein ELM327 antwortet.</p>
+    </section>
+
+    <section>
+      <h2>Datenschutz</h2>
+      <p>Fahrzeuge, Einträge, Policen und Dokumentbilder bleiben <strong>nur auf Ihrem Handy</strong>. Kein Konto, keine Werbung und kein Tracking.
+        Im Detail: <a href="datenschutz.html">Datenschutzerklärung</a>.</p>
+    </section>
+
+    <footer>
+      <a href="datenschutz.html">Datenschutz</a>
+      <a href="../en/" hreflang="en" lang="en">English</a>
+      <a href="../es/" hreflang="es" lang="es">Español</a>
+      <a href="../" hreflang="sl" lang="sl">Slovenščina</a>
+      <a href="https://github.com/muri26-prog/AutoDiary">Quellcode</a>
+      <a href="https://github.com/muri26-prog/AutoDiary/releases/tag/latest">Alle Versionen</a>
+    </footer>
+  </div>
+
+  <script>
+    // Zeigt Datum und Größe der aktuellen Version; der Knopf funktioniert auch ohne.
+    fetch("https://api.github.com/repos/muri26-prog/AutoDiary/releases/tags/latest")
+      .then(r => r.ok ? r.json() : Promise.reject())
+      .then(rel => {
+        const apk = (rel.assets || []).find(a => a.name === "AvtoDnevnik.apk");
+        if (!apk) return;
+        const date = new Date(apk.updated_at || rel.published_at).toLocaleDateString("de-DE", { day: "numeric", month: "short", year: "numeric" });
+        const mb = (apk.size / 1048576).toFixed(0);
+        document.getElementById("meta").textContent = `Kostenlos · Android 8.0+ · ${mb} MB · aktualisiert am ${date}`;
+      })
+      .catch(() => {});
+  </script>
+</body>
+</html>

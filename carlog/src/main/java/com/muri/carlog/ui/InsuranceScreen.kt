@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -112,7 +113,7 @@ private fun policyStatus(validTo: LocalDate?, today: LocalDate): Pair<Status, St
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun InsuranceScreen(vm: AppViewModel, vehicle: Vehicle) {
+fun InsuranceScreen(vm: AppViewModel, vehicle: Vehicle, initialDamage: Damage? = null) {
     val policy = vehicle.insurance
     var confirmDelete by remember { mutableStateOf(false) }
     Scaffold(
@@ -153,14 +154,17 @@ fun InsuranceScreen(vm: AppViewModel, vehicle: Vehicle) {
             }
             return@Scaffold
         }
+        // Screenshots open the list at the coverage check.
+        val listState = rememberLazyListState(initialFirstVisibleItemIndex = if (initialDamage != null) 2 else 0)
         LazyColumn(
             Modifier.fillMaxSize().padding(padding),
+            state = listState,
             contentPadding = PaddingValues(16.dp, 12.dp, 16.dp, 32.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             item { PolicyCard(vm, vehicle, policy) }
             item { CallCard(policy) }
-            item { CoverageCard(vm, vehicle, policy) }
+            item { CoverageCard(vm, vehicle, policy, initialDamage) }
             if (policy.text.isNotBlank()) item { SearchCard(policy) }
             item { CoversCard(policy) }
             if (policy.exclusions.isNotEmpty()) item {
@@ -256,8 +260,8 @@ private fun Verdict.status(): Status = when (this) {
 
 @OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3Api::class)
 @Composable
-private fun CoverageCard(vm: AppViewModel, vehicle: Vehicle, policy: InsurancePolicy) {
-    var selected by rememberSaveable { mutableStateOf<String?>(null) }
+private fun CoverageCard(vm: AppViewModel, vehicle: Vehicle, policy: InsurancePolicy, initialDamage: Damage?) {
+    var selected by rememberSaveable { mutableStateOf(initialDamage?.name) }
     var question by rememberSaveable { mutableStateOf("") }
     TitledCard(tr("Ali me polica krije?"), Icons.Default.Search) {
         Text(tr("Izberite, kaj se je zgodilo:"), style = MaterialTheme.typography.bodyMedium)

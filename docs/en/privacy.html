@@ -6,11 +6,13 @@
   <title>Privacy policy: AutoDiary</title>
   <link rel="icon" href="../icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="../style.css">
+  <link rel="alternate" hreflang="de" href="https://muri26-prog.github.io/AutoDiary/de/datenschutz.html">
+  <link rel="alternate" hreflang="es" href="https://muri26-prog.github.io/AutoDiary/es/privacidad.html">
   <link rel="alternate" hreflang="sl" href="https://muri26-prog.github.io/AutoDiary/zasebnost.html">
 </head>
 <body>
   <div class="wrap">
-    <nav class="langs" aria-label="Language"><strong>English</strong><a href="../zasebnost.html" hreflang="sl" lang="sl">Slovenščina</a></nav>
+    <nav class="langs" aria-label="Language"><strong>English</strong><a href="../de/datenschutz.html" hreflang="de" lang="de">Deutsch</a><a href="../es/privacidad.html" hreflang="es" lang="es">Español</a><a href="../zasebnost.html" hreflang="sl" lang="sl">Slovenščina</a></nav>
     <article class="doc">
       <h1>Privacy policy</h1>
       <p>AutoDiary app (Android), called Avto Dnevnik in Slovenian · effective from 29 December 2026</p>
@@ -27,6 +29,9 @@
       <p>Vehicles, service records, reminders, OBD readings, settings, the API key (if you enter one) and images of scanned documents are stored
         in the app's private storage on the phone. They are not included in the Android cloud backup.
         You delete them by deleting the vehicle, the record or the app. A JSON export saves a copy wherever you choose.</p>
+      <p>An <strong>insurance policy</strong> you scan is stored the same way: the data read from it, the images of its pages and the recognised text
+        for searching. A policy contains personal data (for example the policyholder's name and address); it stays on the phone.
+        You delete it on the policy screen or with the vehicle.</p>
 
       <h2>Permissions</h2>
       <ul>
@@ -35,7 +40,8 @@
         <li><strong>Nearby devices (Bluetooth)</strong>: to find and connect to the OBD adapter once you choose one. The app does not derive your location from the scan.
           On Android 11 and older the system requires the <strong>location</strong> permission to scan for Bluetooth devices; the app does not read your location.</li>
         <li><strong>Network state</strong>: to connect to an OBD adapter over Wi-Fi.</li>
-        <li><strong>Camera</strong>: the app does not request the camera permission. The system camera app takes the photo when you choose to.</li>
+        <li><strong>Camera</strong>: the app does not request the camera permission. Google's document scanner (part of Google Play services) or the system camera app takes the photo when you choose to.</li>
+        <li><strong>Phone calls</strong>: the app does not request a calls permission. The call buttons for assistance and claims open the phone app with the number filled in.</li>
       </ul>
 
       <h2>Online services</h2>
@@ -45,9 +51,9 @@
         <li><strong>EU Safety Gate</strong> (European Commission): download of the public weekly reports on vehicle recalls. No data about your vehicle is sent; matching is done on the phone.</li>
         <li><strong>Wikipedia</strong>: the make and model, for the model description and picture.</li>
         <li><strong>Online VIN decoders</strong> (vindecoder.pl, VINDecoderz, carVertical, Vincario): only when you open the page in the app yourself; the page receives the VIN. Their own terms and privacy policies apply.</li>
-        <li><strong>Anthropic (Claude) or OpenAI (ChatGPT)</strong>: only if you enter your own API key and tap a button to read or research with AI. The document images or vehicle data you choose are sent. The chosen provider's terms apply to the processing.</li>
+        <li><strong>Anthropic (Claude) or OpenAI (ChatGPT)</strong>: only if you enter your own API key and tap a button to read or research with AI. The document images or vehicle data you choose are sent: when you read an insurance policy with AI or ask whether a damage is covered, also the policy pages, the data read from it and your description of the damage. The chosen provider's terms apply to the processing.</li>
       </ul>
-      <p>Text recognition on photos (without AI) runs on the phone; the images are not sent anywhere for it.</p>
+      <p>Text recognition on photos (without AI) runs on the phone; the images are not sent anywhere for it. The document scanner also runs on the phone; the terms of Google Play services apply to it.</p>
       <p>The OBD adapter connects directly to the phone (over Bluetooth or the adapter's Wi-Fi). The data read (trouble codes, VIN, mileage,
         engine data) stays on the phone and is not sent to any online service. The trouble code descriptions are included in the app.</p>
 

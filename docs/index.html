@@ -4,20 +4,23 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Avto Dnevnik: dnevnik vzdrževanja avtomobila</title>
-  <meta name="description" content="Brezplačna Android aplikacija za vzdrževanje avtomobila: VIN, skeniranje servisnih nalogov, opomniki za servis, pnevmatike in registracijo, evropski odpoklici, znane težave in diagnostika OBD z vmesnikom ELM327.">
+  <meta name="description" content="Brezplačna Android aplikacija za vzdrževanje avtomobila: VIN, skeniranje servisnih nalogov, opomniki za servis, pnevmatike in registracijo, zavarovalna polica s preverjanjem kritja, evropski odpoklici, znane težave in diagnostika OBD z vmesnikom ELM327.">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="style.css">
   <link rel="alternate" hreflang="en" href="https://muri26-prog.github.io/AutoDiary/en/">
+  <link rel="alternate" hreflang="de" href="https://muri26-prog.github.io/AutoDiary/de/">
+  <link rel="alternate" hreflang="es" href="https://muri26-prog.github.io/AutoDiary/es/">
   <link rel="alternate" hreflang="sl" href="https://muri26-prog.github.io/AutoDiary/">
 </head>
 <body>
   <div class="wrap">
-    <nav class="langs" aria-label="Jezik"><a href="en/" hreflang="en" lang="en">English</a><strong>Slovenščina</strong></nav>
+    <nav class="langs" aria-label="Jezik"><a href="en/" hreflang="en" lang="en">English</a><a href="de/" hreflang="de" lang="de">Deutsch</a><a href="es/" hreflang="es" lang="es">Español</a><strong>Slovenščina</strong></nav>
     <header class="hero">
       <img src="icon.svg" alt="">
       <h1>Avto Dnevnik</h1>
       <p class="lead">Dnevnik vzdrževanja avtomobila. Vnesite VIN ali slikajte prometno dovoljenje, skenirajte servisne naloge,
         aplikacija pa vas opomni na servis, pnevmatike in registracijo ter poišče odpoklice za vaš model.
+        Skenirajte zavarovalno polico in ob nesreči preverite, ali krije škodo.
         Z vmesnikom OBD prebere kode napak in podatke motorja v živo.</p>
       <div class="download">
         <a class="btn" id="apk" href="https://github.com/muri26-prog/AutoDiary/releases/download/latest/AvtoDnevnik.apk">
@@ -108,7 +111,7 @@
         </div>
         <div class="card">
           <h3>Branje dokumentov</h3>
-          <p>Slikajte prometno dovoljenje, servisni nalog ali račun. Besedilo prebere telefon sam, brez pošiljanja v oblak.</p>
+          <p>Skenirajte prometno dovoljenje, servisni nalog, račun ali PDF. Prebere se vsaka vrstica, del in znesek; stran se samodejno obreže in poravna. Besedilo prebere telefon sam, brez pošiljanja v oblak.</p>
           <span class="tag">brezplačno</span>
         </div>
         <div class="card">
@@ -119,6 +122,11 @@
         <div class="card">
           <h3>Opomniki</h3>
           <p>Servis po km in času, menjava pnevmatik, registracija in zavarovanje. Obvestilo na telefonu in vnos v koledar.</p>
+          <span class="tag">brezplačno</span>
+        </div>
+        <div class="card">
+          <h3>Zavarovalna polica</h3>
+          <p>Skenirajte polico in pogoje. Ob nesreči ali škodi preverite, ali je krita in kakšna je franšiza, iščite po pogojih in z enim dotikom pokličite asistenco.</p>
           <span class="tag">brezplačno</span>
         </div>
         <div class="card">
@@ -153,7 +161,7 @@
         </div>
       </div>
       <p class="note" style="margin-top:16px">Neobvezno: z lastnim ključem za Claude ali ChatGPT aplikacija natančneje prebere dokumente
-        in poišče servisne intervale proizvajalca za vaš motor.</p>
+        in zavarovalne police, s svojimi besedami pove, ali je škoda krita, in poišče servisne intervale proizvajalca za vaš motor.</p>
     </section>
 
     <section>
@@ -178,6 +186,8 @@
     <footer>
       <a href="zasebnost.html">Zasebnost</a>
       <a href="en/" hreflang="en" lang="en">English</a>
+      <a href="de/" hreflang="de" lang="de">Deutsch</a>
+      <a href="es/" hreflang="es" lang="es">Español</a>
       <a href="https://github.com/muri26-prog/AutoDiary">Izvorna koda</a>
       <a href="https://github.com/muri26-prog/AutoDiary/releases/tag/latest">Vse izdaje</a>
     </footer>

@@ -4,20 +4,23 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>AutoDiary: car maintenance log</title>
-  <meta name="description" content="Free Android app for car maintenance: VIN decoding, scanning service orders, reminders for service, tyres and registration, European recalls, known issues and OBD diagnostics with an ELM327 adapter.">
+  <meta name="description" content="Free Android app for car maintenance: VIN decoding, scanning service orders, reminders for service, tyres and registration, insurance policy with a coverage check, European recalls, known issues and OBD diagnostics with an ELM327 adapter.">
   <link rel="icon" href="../icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="../style.css">
   <link rel="alternate" hreflang="en" href="https://muri26-prog.github.io/AutoDiary/en/">
+  <link rel="alternate" hreflang="de" href="https://muri26-prog.github.io/AutoDiary/de/">
+  <link rel="alternate" hreflang="es" href="https://muri26-prog.github.io/AutoDiary/es/">
   <link rel="alternate" hreflang="sl" href="https://muri26-prog.github.io/AutoDiary/">
 </head>
 <body>
   <div class="wrap">
-    <nav class="langs" aria-label="Language"><strong>English</strong><a href="../" hreflang="sl" lang="sl">Slovenščina</a></nav>
+    <nav class="langs" aria-label="Language"><strong>English</strong><a href="../de/" hreflang="de" lang="de">Deutsch</a><a href="../es/" hreflang="es" lang="es">Español</a><a href="../" hreflang="sl" lang="sl">Slovenščina</a></nav>
     <header class="hero">
       <img src="../icon.svg" alt="">
       <h1>AutoDiary</h1>
       <p class="lead">A car maintenance log. Enter the VIN or photograph the registration certificate, scan service orders,
         and the app reminds you of service, tyres and registration and finds recalls for your model.
+        Scan your insurance policy and after an accident check whether it covers the damage.
         With an OBD adapter it reads trouble codes and live engine data.</p>
       <div class="download">
         <a class="btn" id="apk" href="https://github.com/muri26-prog/AutoDiary/releases/download/latest/AvtoDnevnik.apk">
@@ -108,7 +111,7 @@
         </div>
         <div class="card">
           <h3>Reading documents</h3>
-          <p>Photograph the registration certificate, a service order or an invoice. The phone reads the text itself, without sending it to the cloud.</p>
+          <p>Scan the registration certificate, a service order, an invoice or a PDF. Every line, part and amount is read; the page is cropped and straightened automatically. The phone reads the text itself, without sending it to the cloud.</p>
           <span class="tag">free</span>
         </div>
         <div class="card">
@@ -119,6 +122,11 @@
         <div class="card">
           <h3>Reminders</h3>
           <p>Service by km and time, tyre changes, registration and insurance. A notification on the phone and an entry in the calendar.</p>
+          <span class="tag">free</span>
+        </div>
+        <div class="card">
+          <h3>Insurance policy</h3>
+          <p>Scan the policy and its terms. After an accident or damage check whether it is covered and which excess applies, search the terms and call assistance with one tap.</p>
           <span class="tag">free</span>
         </div>
         <div class="card">
@@ -153,7 +161,7 @@
         </div>
       </div>
       <p class="note" style="margin-top:16px">Optional: with your own Claude or ChatGPT key the app reads documents more accurately
-        and finds the manufacturer's service intervals for your engine.</p>
+        and insurance policies more accurately, answers in your own words whether a damage is covered, and finds the manufacturer's service intervals for your engine.</p>
     </section>
 
     <section>
@@ -177,6 +185,8 @@
 
     <footer>
       <a href="privacy.html">Privacy</a>
+      <a href="../de/" hreflang="de" lang="de">Deutsch</a>
+      <a href="../es/" hreflang="es" lang="es">Español</a>
       <a href="../" hreflang="sl" lang="sl">Slovenščina</a>
       <a href="https://github.com/muri26-prog/AutoDiary">Source code</a>
       <a href="https://github.com/muri26-prog/AutoDiary/releases/tag/latest">All releases</a>

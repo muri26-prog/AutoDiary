@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AutoDiary: diario de mantenimiento del coche</title>
+  <meta name="description" content="Aplicación Android gratuita para el mantenimiento del coche: lectura del VIN, escaneo de órdenes de taller, recordatorios de revisión, neumáticos y matriculación, póliza de seguro con comprobación de cobertura, llamadas a revisión europeas, problemas conocidos y diagnóstico OBD con adaptador ELM327.">
+  <link rel="icon" href="../icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../style.css">
+  <link rel="alternate" hreflang="en" href="https://muri26-prog.github.io/AutoDiary/en/">
+  <link rel="alternate" hreflang="de" href="https://muri26-prog.github.io/AutoDiary/de/">
+  <link rel="alternate" hreflang="es" href="https://muri26-prog.github.io/AutoDiary/es/">
+  <link rel="alternate" hreflang="sl" href="https://muri26-prog.github.io/AutoDiary/">
+</head>
+<body>
+  <div class="wrap">
+    <nav class="langs" aria-label="Idioma"><a href="../en/" hreflang="en" lang="en">English</a><a href="../de/" hreflang="de" lang="de">Deutsch</a><strong>Español</strong><a href="../" hreflang="sl" lang="sl">Slovenščina</a></nav>
+    <header class="hero">
+      <img src="../icon.svg" alt="">
+      <h1>AutoDiary</h1>
+      <p class="lead">Un diario de mantenimiento del coche. Introduzca el VIN o fotografíe el permiso de circulación, escanee las órdenes de taller,
+        y la aplicación le recuerda la revisión, los neumáticos y la matriculación y busca llamadas a revisión para su modelo.
+        Escanee su póliza de seguro y tras un accidente compruebe si cubre los daños.
+        Con un adaptador OBD lee los códigos de avería y los datos del motor en directo.</p>
+      <div class="download">
+        <a class="btn" id="apk" href="https://github.com/muri26-prog/AutoDiary/releases/download/latest/AvtoDnevnik.apk">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 16l-5-5h3V4h4v7h3l-5 5zm-7 2h14v2H5z"/></svg>
+          Descargar para Android
+        </a>
+        <span class="meta" id="meta">Gratis · Android 8.0 o posterior</span>
+      </div>
+    </header>
+
+    <section>
+      <h2>Capturas de pantalla</h2>
+      <div class="shots">
+        <figure>
+          <picture>
+            <source media="(prefers-color-scheme: dark)" srcset="../screenshots/vehicles-dark.webp">
+            <img src="../screenshots/vehicles.webp" width="480" height="1051" loading="lazy" alt="Mis vehículos">
+          </picture>
+          <figcaption>Mis vehículos</figcaption>
+        </figure>
+        <figure>
+          <picture>
+            <source media="(prefers-color-scheme: dark)" srcset="../screenshots/reminders-dark.webp">
+            <img src="../screenshots/reminders.webp" width="480" height="1051" loading="lazy" alt="Recordatorios y kilometraje">
+          </picture>
+          <figcaption>Recordatorios y kilometraje</figcaption>
+        </figure>
+        <figure>
+          <picture>
+            <source media="(prefers-color-scheme: dark)" srcset="../screenshots/history-dark.webp">
+            <img src="../screenshots/history.webp" width="480" height="1051" loading="lazy" alt="Historial de mantenimiento">
+          </picture>
+          <figcaption>Historial de mantenimiento</figcaption>
+        </figure>
+        <figure>
+          <picture>
+            <source media="(prefers-color-scheme: dark)" srcset="../screenshots/issues-dark.webp">
+            <img src="../screenshots/issues.webp" width="480" height="1051" loading="lazy" alt="Llamadas a revisión y problemas conocidos">
+          </picture>
+          <figcaption>Llamadas a revisión y problemas conocidos</figcaption>
+        </figure>
+        <figure>
+          <picture>
+            <source media="(prefers-color-scheme: dark)" srcset="../screenshots/data-dark.webp">
+            <img src="../screenshots/data.webp" width="480" height="1051" loading="lazy" alt="Datos del vehículo">
+          </picture>
+          <figcaption>Datos del vehículo</figcaption>
+        </figure>
+        <figure>
+          <picture>
+            <source media="(prefers-color-scheme: dark)" srcset="../screenshots/new-vehicle-dark.webp">
+            <img src="../screenshots/new-vehicle.webp" width="480" height="1051" loading="lazy" alt="Vehículo nuevo: VIN o foto">
+          </picture>
+          <figcaption>Vehículo nuevo: VIN o foto</figcaption>
+        </figure>
+        <figure>
+          <picture>
+            <source media="(prefers-color-scheme: dark)" srcset="../screenshots/obd-overview-dark.webp">
+            <img src="../screenshots/obd-overview.webp" width="480" height="1051" loading="lazy" alt="Diagnóstico OBD">
+          </picture>
+          <figcaption>Diagnóstico OBD</figcaption>
+        </figure>
+        <figure>
+          <picture>
+            <source media="(prefers-color-scheme: dark)" srcset="../screenshots/obd-live-dark.webp">
+            <img src="../screenshots/obd-live.webp" width="480" height="1051" loading="lazy" alt="OBD en directo">
+          </picture>
+          <figcaption>OBD en directo</figcaption>
+        </figure>
+        <figure>
+          <picture>
+            <source media="(prefers-color-scheme: dark)" srcset="../screenshots/obd-history-dark.webp">
+            <img src="../screenshots/obd-history.webp" width="480" height="1051" loading="lazy" alt="Historial de lecturas OBD">
+          </picture>
+          <figcaption>Historial de lecturas OBD</figcaption>
+        </figure>
+      </div>
+      <p class="note" style="margin-top:12px">Las capturas muestran datos de ejemplo de la versión inglesa de la aplicación.</p>
+    </section>
+
+    <section>
+      <h2>Funciones</h2>
+      <div class="grid">
+        <div class="card">
+          <h3>Vehículo a partir del VIN</h3>
+          <p>Fabricante, año del modelo, modelo y motor a partir del VIN, valoraciones de seguridad y una descripción del modelo. También puede tomar datos de decodificadores de VIN en línea.</p>
+          <span class="tag">gratis</span>
+        </div>
+        <div class="card">
+          <h3>Lectura de documentos</h3>
+          <p>Escanee el permiso de circulación, una orden de taller, una factura o un PDF. Se lee cada línea, pieza e importe; la página se recorta y endereza automáticamente. El teléfono lee el texto él mismo, sin enviarlo a la nube.</p>
+          <span class="tag">gratis</span>
+        </div>
+        <div class="card">
+          <h3>Historial de mantenimiento</h3>
+          <p>Qué se cambió, cuándo y con qué kilometraje, con los costes y las imágenes guardadas de los documentos.</p>
+          <span class="tag">gratis</span>
+        </div>
+        <div class="card">
+          <h3>Recordatorios</h3>
+          <p>Revisión por km y tiempo, cambio de neumáticos, matriculación y seguro. Un aviso en el teléfono y una entrada en el calendario.</p>
+          <span class="tag">gratis</span>
+        </div>
+        <div class="card">
+          <h3>Póliza de seguro</h3>
+          <p>Escanee la póliza y sus condiciones. Tras un accidente o daño compruebe si está cubierto y qué franquicia se aplica, busque en las condiciones y llame a la asistencia con un toque.</p>
+          <span class="tag">gratis</span>
+        </div>
+        <div class="card">
+          <h3>Llamadas a revisión europeas</h3>
+          <p>Llamadas a revisión de la base oficial EU Safety Gate (Comisión Europea), con el riesgo y la solución.</p>
+          <span class="tag">gratis</span>
+        </div>
+        <div class="card">
+          <h3>Problemas conocidos por kilometraje</h3>
+          <p>Las averías que más comunican los propietarios y con qué kilometraje aparecen.</p>
+          <span class="tag">gratis</span>
+        </div>
+        <div class="card">
+          <h3>Diagnóstico OBD</h3>
+          <p>Códigos de avería con descripción, causas y un coste aproximado de reparación, preparación para la ITV, estado de la batería y códigos borrados hace poco.</p>
+          <span class="tag">con adaptador OBD</span>
+        </div>
+        <div class="card">
+          <h3>Datos del motor en directo</h3>
+          <p>Revoluciones, velocidad, temperaturas, consumo, turbo, corrección de mezcla y todo lo que informa el coche, con el valor mínimo y máximo.</p>
+          <span class="tag">con adaptador OBD</span>
+        </div>
+        <div class="card">
+          <h3>Adaptadores compatibles</h3>
+          <p>ELM327 por Bluetooth, Bluetooth LE o wifi: Carly, Vgate iCar Pro, vLinker, OBDLink, Veepeak, Konnwei, Carista y otros.</p>
+          <span class="tag">se elige en Ajustes</span>
+        </div>
+        <div class="card">
+          <h3>Cuatro idiomas</h3>
+          <p>Español, English, Deutsch y Slovenščina. Por defecto se usa el idioma del teléfono; puede cambiarlo en Ajustes.</p>
+          <span class="tag">ES · EN · DE · SL</span>
+        </div>
+      </div>
+      <p class="note" style="margin-top:16px">Opcional: con su propia clave de Claude o ChatGPT la aplicación lee los documentos
+        y las pólizas con más precisión, responde con sus propias palabras si un daño está cubierto y busca los intervalos de mantenimiento del fabricante para su motor.</p>
+    </section>
+
+    <section>
+      <h2>Instalación</h2>
+      <ol class="steps">
+        <li>En el teléfono toque <strong>Descargar para Android</strong>.</li>
+        <li>Abra el archivo descargado <strong>AvtoDnevnik.apk</strong>.</li>
+        <li>Cuando el teléfono lo pida, permita <strong>Instalar aplicaciones desconocidas</strong> para el navegador y toque <strong>Instalar</strong>.</li>
+      </ol>
+      <p class="note">El aviso aparece porque la aplicación no se instala desde Google Play. Las versiones nuevas se instalan sobre la anterior y sus datos se conservan.</p>
+      <p class="note" style="margin-top:12px"><strong>Adaptador OBD:</strong> en Ajustes → Adaptador OBD elija el modelo y el dispositivo,
+        enchufe el adaptador en la toma OBD bajo el volante, dé el contacto y en el vehículo toque <strong>Diagnóstico OBD → Conectar</strong>.
+        La aplicación solo lee: no borra códigos ni cambia nada en el coche. Carly funciona si responde como un ELM327.</p>
+    </section>
+
+    <section>
+      <h2>Privacidad</h2>
+      <p>Vehículos, registros, pólizas e imágenes de documentos se quedan <strong>solo en su teléfono</strong>. Sin cuenta, sin anuncios y sin seguimiento.
+        En detalle: <a href="privacidad.html">política de privacidad</a>.</p>
+    </section>
+
+    <footer>
+      <a href="privacidad.html">Privacidad</a>
+      <a href="../en/" hreflang="en" lang="en">English</a>
+      <a href="../de/" hreflang="de" lang="de">Deutsch</a>
+      <a href="../" hreflang="sl" lang="sl">Slovenščina</a>
+      <a href="https://github.com/muri26-prog/AutoDiary">Código fuente</a>
+      <a href="https://github.com/muri26-prog/AutoDiary/releases/tag/latest">Todas las versiones</a>
+    </footer>
+  </div>
+
+  <script>
+    // Muestra la fecha y el tamaño de la versión actual; el botón funciona sin ello.
+    fetch("https://api.github.com/repos/muri26-prog/AutoDiary/releases/tags/latest")
+      .then(r => r.ok ? r.json() : Promise.reject())
+      .then(rel => {
+        const apk = (rel.assets || []).find(a => a.name === "AvtoDnevnik.apk");
+        if (!apk) return;
+        const date = new Date(apk.updated_at || rel.published_at).toLocaleDateString("es-ES", { day: "numeric", month: "short", year: "numeric" });
+        const mb = (apk.size / 1048576).toFixed(0);
+        document.getElementById("meta").textContent = `Gratis · Android 8.0+ · ${mb} MB · actualizada el ${date}`;
+      })
+      .catch(() => {});
+  </script>
+</body>
+</html>

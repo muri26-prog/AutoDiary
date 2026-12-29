@@ -7,10 +7,12 @@
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="style.css">
   <link rel="alternate" hreflang="en" href="https://muri26-prog.github.io/AutoDiary/en/privacy.html">
+  <link rel="alternate" hreflang="de" href="https://muri26-prog.github.io/AutoDiary/de/datenschutz.html">
+  <link rel="alternate" hreflang="es" href="https://muri26-prog.github.io/AutoDiary/es/privacidad.html">
 </head>
 <body>
   <div class="wrap">
-    <nav class="langs" aria-label="Jezik"><a href="en/privacy.html" hreflang="en" lang="en">English</a><strong>Slovenščina</strong></nav>
+    <nav class="langs" aria-label="Jezik"><a href="en/privacy.html" hreflang="en" lang="en">English</a><a href="de/datenschutz.html" hreflang="de" lang="de">Deutsch</a><a href="es/privacidad.html" hreflang="es" lang="es">Español</a><strong>Slovenščina</strong></nav>
     <article class="doc">
       <h1>Pravilnik o zasebnosti</h1>
       <p>Aplikacija Avto Dnevnik (Android) · velja od 29. 12. 2026</p>
@@ -26,6 +28,9 @@
       <p>Vozila, servisni zapisi, opomniki, meritve OBD, nastavitve, API ključ (če ga vnesete) in slike skeniranih dokumentov se shranijo
         v zasebni prostor aplikacije na telefonu. Niso vključeni v varnostno kopijo Android v oblaku.
         Izbrišete jih z brisanjem vozila, zapisa ali aplikacije. Izvoz JSON shrani kopijo tja, kamor jo izberete sami.</p>
+      <p><strong>Zavarovalna polica</strong>, ki jo skenirate, je shranjena enako: prebrani podatki, slike strani in prepoznano besedilo
+        za iskanje. Polica vsebuje osebne podatke (na primer ime in naslov zavarovalca); ostane na telefonu.
+        Izbrišete jo na zaslonu police ali skupaj z vozilom.</p>
 
       <h2>Dovoljenja</h2>
       <ul>
@@ -34,7 +39,8 @@
         <li><strong>Naprave v bližini (Bluetooth)</strong>: za iskanje in povezavo z vmesnikom OBD, ko ga izberete. Aplikacija iz iskanja ne določa lokacije.
           Na Androidu 11 in starejših sistem za iskanje naprav Bluetooth zahteva dovoljenje za <strong>lokacijo</strong>; aplikacija lokacije ne bere.</li>
         <li><strong>Stanje omrežja</strong>: za povezavo z vmesnikom OBD prek Wi-Fi.</li>
-        <li><strong>Kamera</strong>: aplikacija ne zahteva dovoljenja za kamero. Fotografijo naredi sistemska aplikacija za kamero, ko to izberete.</li>
+        <li><strong>Kamera</strong>: aplikacija ne zahteva dovoljenja za kamero. Fotografijo naredi Googlov skener dokumentov (del storitev Google Play) ali sistemska aplikacija za kamero, ko to izberete.</li>
+        <li><strong>Klici</strong>: aplikacija ne zahteva dovoljenja za klice. Gumba za asistenco in prijavo škode odpreta aplikacijo Telefon z vpisano številko.</li>
       </ul>
 
       <h2>Spletne storitve</h2>
@@ -44,9 +50,9 @@
         <li><strong>EU Safety Gate</strong> (Evropska komisija): prenos javnih tedenskih poročil o odpoklicih vozil. Podatki o vašem vozilu se ne pošljejo; ujemanje se izvede na telefonu.</li>
         <li><strong>Wikipedia</strong>: znamka in model, za opis in sliko modela.</li>
         <li><strong>Spletni dekoderji VIN</strong> (vindecoder.pl, VINDecoderz, carVertical, Vincario): le kadar sami odprete stran v aplikaciji; stran prejme VIN. Za te strani veljajo njihovi pogoji in pravilniki o zasebnosti.</li>
-        <li><strong>Anthropic (Claude) ali OpenAI (ChatGPT)</strong>: le če vnesete svoj API ključ in tapnete gumb za branje ali raziskavo z AI. Pošljejo se slike dokumentov ali podatki o vozilu, ki jih izberete. Za obdelavo veljajo pogoji izbranega ponudnika.</li>
+        <li><strong>Anthropic (Claude) ali OpenAI (ChatGPT)</strong>: le če vnesete svoj API ključ in tapnete gumb za branje ali raziskavo z AI. Pošljejo se slike dokumentov ali podatki o vozilu, ki jih izberete: pri branju zavarovalne police z AI ali vprašanju, ali je škoda krita, tudi strani police, iz nje prebrani podatki in vaš opis škode. Za obdelavo veljajo pogoji izbranega ponudnika.</li>
       </ul>
-      <p>Prepoznava besedila na fotografijah (brez AI) teče na telefonu; slike se pri tem ne pošljejo nikamor.</p>
+      <p>Prepoznava besedila na fotografijah (brez AI) teče na telefonu; slike se pri tem ne pošljejo nikamor. Tudi skener dokumentov teče na telefonu; zanj veljajo pogoji storitev Google Play.</p>
       <p>Vmesnik OBD je povezan neposredno s telefonom (Bluetooth ali Wi-Fi vmesnika). Prebrani podatki (kode napak, VIN, km,
         podatki motorja) ostanejo na telefonu in se ne pošljejo nobeni spletni storitvi. Opisi kod napak so vključeni v aplikacijo.</p>
 
