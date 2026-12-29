@@ -844,6 +844,15 @@ Zavržem vnos?	Discard the entry?	Eingabe verwerfen?	¿Descartar la entrada?
 Če je na dokumentu naveden, ima prednost pred splošnim intervalom.	If stated on the document, it takes precedence over the general interval.	Wenn auf dem Dokument angegeben, hat es Vorrang vor dem allgemeinen Intervall.	Si figura en el documento, tiene prioridad sobre el intervalo general.
 Št. dela	Part no.	Teilenr.	Ref.
 Št. dokumenta	Document no.	Belegnr.	N.º de documento
+Prometno dovoljenje vsebuje osebne podatke lastnika. Slike ostanejo le na tem telefonu; pri branju z AI se pošljejo izbranemu ponudniku samo za branje.	The registration certificate contains the owner's personal data. The pictures stay on this phone only; when read with AI they are sent to the chosen provider just for reading.	Der Fahrzeugschein enthält persönliche Daten des Halters. Die Bilder bleiben nur auf diesem Telefon; beim Lesen mit KI werden sie nur zum Lesen an den gewählten Anbieter gesendet.	El permiso de circulación contiene datos personales del titular. Las imágenes se quedan solo en este teléfono; al leerlas con IA se envían al proveedor elegido solo para leerlas.
+Prva registracija	First registration	Erstzulassung	Primera matriculación
+Registracija do	Registration until	Zulassung bis	Matriculación hasta
+Registrska oznaka	Registration plate	Kennzeichen	Matrícula
+Skeniraj prometno dovoljenje	Scan the registration certificate	Fahrzeugschein scannen	Escanear el permiso de circulación
+Skeniraj znova	Scan again	Erneut scannen	Escanear de nuevo
+Skenirano {0}	Scanned {0}	Gescannt am {0}	Escaneado el {0}
+Slikajte obe strani prometnega dovoljenja ali izberite sliko ali PDF. Prebrani podatki se odprejo v urejanju vozila, kjer jih preverite in shranite; prazna polja se dopolnijo, prebrane vrednosti nadomestijo stare.	Photograph both sides of the registration certificate or choose a picture or PDF. The data read opens in the vehicle editor, where you check and save it; empty fields are filled in and values read replace the old ones.	Fotografieren Sie beide Seiten des Fahrzeugscheins oder wählen Sie ein Bild oder PDF. Die gelesenen Daten öffnen sich in der Fahrzeugbearbeitung, wo Sie sie prüfen und speichern; leere Felder werden ergänzt, gelesene Werte ersetzen die alten.	Fotografíe las dos caras del permiso de circulación o elija una imagen o un PDF. Los datos leídos se abren en la edición del vehículo, donde los revisa y guarda; los campos vacíos se completan y los valores leídos sustituyen a los anteriores.
+Slikajte prometno dovoljenje (obe strani). Aplikacija prebere VIN, registrsko oznako, znamko, model, datume registracije, motor, moč, prostornino, gorivo, emisijski razred in mase ter z njimi dopolni podatke vozila. Pred shranjevanjem jih preverite.	Photograph the registration certificate (both sides). The app reads the VIN, plate, make, model, registration dates, engine, power, displacement, fuel, emission class and weights and updates the vehicle data with them. Check them before saving.	Fotografieren Sie den Fahrzeugschein (beide Seiten). Die App liest FIN, Kennzeichen, Marke, Modell, Zulassungsdaten, Motor, Leistung, Hubraum, Kraftstoff, Emissionsklasse und Massen und ergänzt damit die Fahrzeugdaten. Prüfen Sie sie vor dem Speichern.	Fotografíe el permiso de circulación (las dos caras). La app lee el VIN, la matrícula, la marca, el modelo, las fechas de matriculación, el motor, la potencia, la cilindrada, el combustible, la clase de emisiones y las masas, y actualiza con ellos los datos del vehículo. Revíselos antes de guardar.
 Opomniki za vzdrževanje	Maintenance reminders	Wartungserinnerungen	Recordatorios de mantenimiento
 Servis, menjave, pnevmatike, registracija in zavarovanje	Service, replacements, tyres, registration and insurance	Service, Wechsel, Reifen, Zulassung und Versicherung	Mantenimiento, cambios, neumáticos, matriculación y seguro
 {0} opomnik|{0} opomnika|{0} opomniki|{0} opomnikov	{0} reminder|{0} reminders	{0} Erinnerung|{0} Erinnerungen	{0} recordatorio|{0} recordatorios
@@ -1013,13 +1022,10 @@ Preverjeno, skrij	Checked, hide	Geprüft, ausblenden	Revisado, ocultar
 Prikaži samo opravila, ki zahtevajo pozornost	Show only items that need attention	Nur Punkte anzeigen, die Aufmerksamkeit brauchen	Mostrar solo lo que requiere atención
 Prikaži vse (tudi v redu in brez podatkov)	Show all (including OK and no data)	Alle anzeigen (auch in Ordnung und ohne Daten)	Mostrar todo (también correcto y sin datos)
 Prostornina	Displacement	Hubraum	Cilindrada
-Prva registracija	First registration	Erstzulassung	Primera matriculación
 Raziskaj s {0}	Research with {0}	Mit {0} recherchieren	Investigar con {0}
 Raziskaj znova	Research again	Erneut recherchieren	Investigar de nuevo
 Raziskano {0}	Researched {0}	Recherchiert {0}	Investigado {0}
 Različica	Variant	Variante	Versión
-Registracija do	Registration until	Zulassung bis	Matriculación hasta
-Registrska oznaka	Registration plate	Kennzeichen	Matrícula
 Ročni vnos	Manual entry	Manuelle Eingabe	Entrada manual
 Shrani	Save	Speichern	Guardar
 Skeniraj servisni nalog / račun	Scan service order / invoice	Werkstattauftrag / Rechnung scannen	Escanear orden de trabajo / factura

@@ -127,6 +127,7 @@ Vse izdaje: https://github.com/muri26-prog/AutoDiary/releases/tag/latest
    - slikajte prometno dovoljenje ali VIN tablico in tapnite **Preberi podatke na telefonu (brezplačno)**.
 
    Za več podatkov tapnite **Spletni dekoderji**. Preverite polja in tapnite **Shrani vozilo**.
+   Prometno dovoljenje lahko kasneje znova skenirate v zavihku **Podatki**: prebrani podatki se odprejo v urejanju, slike pa ostanejo shranjene pri vozilu.
 2. **Nov vnos → Skeniraj servisni nalog / račun**: slikajte vse strani ali izberite PDF, nato tapnite
    **Preberi na telefonu (brezplačno)** ali **Preberi s Claude/ChatGPT**. Preverite podatke in tapnite **Shrani v zgodovino**.
 3. Zavihek **Opomniki** pokaže, kaj je zapadlo ali bo kmalu na vrsti. Iz zapisov aplikacija oceni letno kilometrino

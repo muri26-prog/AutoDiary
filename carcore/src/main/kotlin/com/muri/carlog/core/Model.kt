@@ -91,6 +91,9 @@ data class Vehicle(
     /** In Slovenia registration validity follows the roadworthiness test (tehnični pregled). */
     val registrationExpiry: LocalDate? = null,
     val insuranceExpiry: LocalDate? = null,
+    /** Scanned pages of the registration certificate, stored by the app next to the data file. */
+    val registrationPages: List<String> = emptyList(),
+    val registrationScanned: LocalDate? = null,
     /** The current insurance policy, scanned or entered by hand. */
     val insurance: InsurancePolicy? = null,
     /** false for all-season tyres: no seasonal change reminders. */

@@ -411,6 +411,8 @@ private fun DataTab(vm: AppViewModel, vehicle: Vehicle) {
             InfoRow(tr("Opombe"), vehicle.notes)
         }
 
+        RegistrationCard(vm, vehicle)
+
         ProfileSection(vm, vehicle)
 
         TitledCard(tr("Zadnje menjave"), Icons.Default.Build) {

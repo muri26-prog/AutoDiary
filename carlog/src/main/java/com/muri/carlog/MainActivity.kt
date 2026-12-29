@@ -23,6 +23,7 @@ import com.muri.carlog.ui.IntervalsScreen
 import com.muri.carlog.ui.ObdScreen
 import com.muri.carlog.ui.RecordDetailScreen
 import com.muri.carlog.ui.RecordEditScreen
+import com.muri.carlog.ui.RegistrationScanScreen
 import com.muri.carlog.ui.ScanScreen
 import com.muri.carlog.ui.Screen
 import com.muri.carlog.ui.SettingsScreen
@@ -102,6 +103,10 @@ class MainActivity : ComponentActivity() {
                     is Screen.InsuranceEdit -> {
                         val draft = vm.insuranceDraft
                         if (draft != null) InsuranceEditScreen(vm, screen.vehicleId, draft) else LaunchedEffect(Unit) { vm.back() }
+                    }
+                    is Screen.RegistrationScan -> {
+                        val vehicle = vm.vehicle(screen.vehicleId)
+                        if (vehicle != null) RegistrationScanScreen(vm, vehicle) else LaunchedEffect(Unit) { vm.back() }
                     }
                     is Screen.WebDecoder -> {
                         val draft = vm.vehicleDraft

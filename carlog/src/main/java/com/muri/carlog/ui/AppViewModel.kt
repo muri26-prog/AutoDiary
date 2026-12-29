@@ -67,6 +67,8 @@ sealed interface Screen {
     data class Insurance(val vehicleId: String) : Screen
     data class InsuranceScan(val vehicleId: String) : Screen
     data class InsuranceEdit(val vehicleId: String) : Screen
+    /** Scanning the registration certificate of a saved vehicle (from the Data tab). */
+    data class RegistrationScan(val vehicleId: String) : Screen
 }
 
 /** A policy being reviewed after a scan or edited by hand. */
@@ -78,7 +80,13 @@ data class InsuranceDraft(
 )
 
 /** What the vehicle editor is working on, including Claude's read-out of a document or VIN. */
-data class VehicleDraft(val vehicle: Vehicle, val isNew: Boolean, val aiNote: String? = null)
+data class VehicleDraft(
+    val vehicle: Vehicle,
+    val isNew: Boolean,
+    val aiNote: String? = null,
+    /** Pages of the registration certificate to keep with the vehicle when it is saved. */
+    val pages: List<File> = emptyList(),
+)
 
 /** A service record being entered by hand or reviewed after a scan. */
 data class RecordDraft(
@@ -288,6 +296,11 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         var v = draft.vehicle.copy(vin = VinDecoder.normalize(draft.vehicle.vin).takeIf { draft.vehicle.vin.isNotBlank() }.orEmpty())
         if (v.currentKm != null && v.currentKmDate == null) v = v.copy(currentKmDate = LocalDate.now())
         val old = vehicle(v.id)
+        if (draft.pages.isNotEmpty()) {
+            // A new scan of the registration certificate replaces the stored one.
+            store.deleteAttachments(registrationFolder(v.id))
+            v = v.copy(registrationPages = store.keepPages(registrationFolder(v.id), draft.pages), registrationScanned = LocalDate.now())
+        }
         // A safety check may have finished while the editor was open: keep its result.
         v = v.copy(insights = old?.insights ?: v.insights)
         commit(data.copy(vehicles = data.vehicles.filterNot { it.id == v.id } + v))
@@ -310,6 +323,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     fun deleteVehicle(id: String) {
         data.records.filter { it.vehicleId == id }.forEach { store.deleteAttachments(it.id) }
         vehicle(id)?.insurance?.let { store.deleteAttachments(InsurancePolicy.pagesFolder(it.id)) }
+        store.deleteAttachments(registrationFolder(id))
         commit(
             data.copy(
                 vehicles = data.vehicles.filterNot { it.id == id }, records = data.records.filterNot { it.vehicleId == id },
@@ -328,11 +342,11 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     /** Reads the VIN plate / registration certificate on the collected pages into the vehicle draft. */
-    fun readVehicleFromPages(useAi: Boolean = hasAi) {
+    fun readVehicleFromPages(useAi: Boolean = hasAi, onDone: () -> Unit = {}) {
         val files = pages
         if (files.isEmpty()) return
         if (!useAi) {
-            readVehicleOnPhone(files)
+            readVehicleOnPhone(files, onDone)
             return
         }
         val vin = vehicleDraft?.vehicle?.vin?.takeIf { it.isNotBlank() }?.let { VinDecoder.decode(it) }
@@ -346,6 +360,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                 )
             }
             clearPages()
+            onDone()
         }
     }
 
@@ -353,7 +368,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
      * Free path: text recognition on the phone, rule-based reading of VIN and registration fields,
      * then the free NHTSA database for model and engine when a VIN was found.
      */
-    private fun readVehicleOnPhone(files: List<File>) {
+    private fun readVehicleOnPhone(files: List<File>, onDone: () -> Unit = {}) {
         runLocal(tr("Berem besedilo na telefonu …")) {
             val text = ocr.read(files)
             val info = OcrParser.parseVehicle(text, LocalDate.now())
@@ -383,9 +398,42 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                     }
                 }
             }
-            if (text.isBlank()) error = tr("Na sliki ni bilo prepoznanega besedila. Poskusite z ostrejšo, bolje osvetljeno fotografijo.")
+            if (text.isBlank()) {
+                error = tr("Na sliki ni bilo prepoznanega besedila. Poskusite z ostrejšo, bolje osvetljeno fotografijo.")
+                return@runLocal
+            }
             clearPages()
+            onDone()
         }
+    }
+
+    // --- Registration certificate of a saved vehicle (Data tab) -----------------------
+
+    private fun registrationFolder(vehicleId: String) = "registration-$vehicleId"
+
+    fun startRegistrationScan(vehicleId: String) {
+        clearPages()
+        open(Screen.RegistrationScan(vehicleId))
+    }
+
+    /**
+     * Reads the certificate into a copy of the vehicle and opens the editor to check it; the pages
+     * are kept with the vehicle when it is saved.
+     */
+    fun readRegistration(vehicleId: String, useAi: Boolean = hasAi) {
+        val v = vehicle(vehicleId) ?: return
+        if (pages.isEmpty()) return
+        vehicleDraft = VehicleDraft(v, isNew = false, pages = pages)
+        readVehicleFromPages(useAi) { replace(Screen.VehicleEdit(vehicleId)) }
+    }
+
+    /** Keeps the pages without reading them; the user checks the data by hand. */
+    fun keepRegistrationPages(vehicleId: String) {
+        val v = vehicle(vehicleId) ?: return
+        if (pages.isEmpty()) return
+        vehicleDraft = VehicleDraft(v, isNew = false, pages = pages)
+        clearPages()
+        replace(Screen.VehicleEdit(vehicleId))
     }
 
     // --- Recalls and known faults ------------------------------------------------------
