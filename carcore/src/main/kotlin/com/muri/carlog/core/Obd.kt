@@ -1,0 +1,505 @@
+@file:UseSerializers(LocalDateSerializer::class)
+
+package com.muri.carlog.core
+
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.UseSerializers
+import java.io.InputStream
+import java.io.OutputStream
+import java.net.InetSocketAddress
+import javax.net.SocketFactory
+import java.time.LocalDate
+import java.util.zip.GZIPInputStream
+
+// --- Data the app keeps ------------------------------------------------------------------
+
+/** One trouble code with its description from the OBDex database (English, CC0). */
+@Serializable
+data class ObdCode(
+    val code: String,
+    val title: String = "",
+    val description: String = "",
+    val causes: List<String> = emptyList(),
+    /** Turns on the engine warning light. */
+    val mil: Boolean = false,
+    /** Matters for the emissions part of the roadworthiness test. */
+    val emissions: Boolean = false,
+    val costFrom: Int? = null,
+    val costTo: Int? = null,
+) {
+    /** "Motor in menjalnik", "Karoserija", … from the first letter. */
+    val system: String
+        get() = when (code.firstOrNull()) {
+            'P' -> "Motor in menjalnik"
+            'B' -> "Karoserija"
+            'C' -> "Podvozje"
+            'U' -> "Komunikacija med enotami"
+            else -> ""
+        }
+}
+
+/** Readiness of one emission self-test: needed for the roadworthiness test (tehnični pregled). */
+@Serializable
+data class ObdMonitor(val name: String, val ready: Boolean)
+
+/** Everything read from the car in one session. */
+@Serializable
+data class ObdReport(
+    val id: String = newId(),
+    val vehicleId: String = "",
+    val date: LocalDate,
+    val adapter: String = "",
+    val protocol: String = "",
+    val vin: String = "",
+    val milOn: Boolean? = null,
+    val stored: List<ObdCode> = emptyList(),
+    val pending: List<ObdCode> = emptyList(),
+    val permanent: List<ObdCode> = emptyList(),
+    val monitors: List<ObdMonitor> = emptyList(),
+    val odometerKm: Int? = null,
+    val distanceSinceClearedKm: Int? = null,
+    val distanceWithMilKm: Int? = null,
+    val minutesSinceCleared: Int? = null,
+    val warmupsSinceCleared: Int? = null,
+    val batteryVolts: Double? = null,
+    val engineRunning: Boolean? = null,
+    val fuelType: String = "",
+    val obdStandard: String = "",
+    /** Software of the control units (mode 09): calibration IDs, check numbers, unit names. */
+    val calibrationIds: List<String> = emptyList(),
+    val calibrationNumbers: List<String> = emptyList(),
+    val ecuNames: List<String> = emptyList(),
+    /** Values the engine unit saved when the code in [freezeCode] was set. */
+    val freezeCode: String = "",
+    val freezeFrame: List<Spec> = emptyList(),
+    /** Live values at the time of reading ("Temperatura hladilne tekočine" to "88 °C"). */
+    val live: List<Spec> = emptyList(),
+    val supportedPids: Int = 0,
+    val notes: List<String> = emptyList(),
+) {
+    val allCodes: List<ObdCode> get() = (stored + pending + permanent).distinctBy { it.code }
+    val codeCount: Int get() = allCodes.size
+    val monitorsReady: Int get() = monitors.count { it.ready }
+
+    /** Short verdict for the roadworthiness test. */
+    val inspectionVerdict: String
+        get() = when {
+            milOn == true -> "Lučka motorja sveti: tehnični pregled ne bo uspešen."
+            stored.isNotEmpty() -> "Shranjene napake: priporočljivo jih je odpraviti pred tehničnim pregledom."
+            monitors.isNotEmpty() && monitorsReady < monitors.size ->
+                "Pripravljenih $monitorsReady od ${monitors.size} sistemov. Po brisanju napak ali odklopu akumulatorja " +
+                    "zapeljite nekaj deset km po mestu in avtocesti, da se testi zaključijo."
+            monitors.isNotEmpty() -> "Vsi sistemi so pripravljeni, napak ni."
+            else -> "Ni podatka o pripravljenosti."
+        }
+}
+
+// --- Byte pipe to the adapter --------------------------------------------------------------
+
+/** Connection to an adapter: Bluetooth Classic, Bluetooth LE or Wi-Fi. */
+interface ObdTransport {
+    suspend fun send(bytes: ByteArray)
+
+    /** Next chunk of bytes from the adapter, or null if nothing came within [timeoutMs] (0: do not wait). */
+    suspend fun receive(timeoutMs: Long): ByteArray?
+
+    fun close()
+}
+
+class ObdException(message: String) : Exception(message)
+
+/**
+ * A transport over a pair of streams (Bluetooth Classic RFCOMM socket, Wi-Fi TCP socket). A
+ * background thread reads the input, so [receive] can wait with a timeout.
+ */
+open class StreamObdTransport(
+    private val input: InputStream,
+    private val output: OutputStream,
+    private val onClose: () -> Unit,
+) : ObdTransport {
+    private val chunks = Channel<ByteArray>(Channel.UNLIMITED)
+
+    @Volatile private var closed = false
+
+    init {
+        Thread({
+            val buffer = ByteArray(512)
+            try {
+                while (!closed) {
+                    val n = input.read(buffer)
+                    if (n < 0) break
+                    if (n > 0) chunks.trySend(buffer.copyOf(n))
+                }
+            } catch (_: Exception) {
+                // Socket closed.
+            } finally {
+                chunks.close()
+            }
+        }, "obd-reader").apply { isDaemon = true; start() }
+    }
+
+    override suspend fun send(bytes: ByteArray) = withContext(Dispatchers.IO) {
+        if (closed) throw ObdException("Povezava z vmesnikom je prekinjena.")
+        try {
+            output.write(bytes)
+            output.flush()
+        } catch (e: Exception) {
+            throw ObdException("Povezava z vmesnikom je prekinjena.")
+        }
+    }
+
+    override suspend fun receive(timeoutMs: Long): ByteArray? {
+        if (timeoutMs <= 0) return chunks.tryReceive().getOrNull()
+        return withTimeoutOrNull(timeoutMs) { chunks.receiveCatching().getOrNull() }
+    }
+
+    override fun close() {
+        closed = true
+        runCatching { onClose() }
+    }
+}
+
+/** Wi-Fi adapters: a TCP socket, usually 192.168.0.10:35000. */
+object WifiObd {
+    const val DEFAULT_HOST = "192.168.0.10"
+    const val DEFAULT_PORT = 35000
+
+    /** [sockets] lets Android open the socket on the Wi-Fi network, which has no internet. */
+    suspend fun open(host: String = DEFAULT_HOST, port: Int = DEFAULT_PORT, sockets: SocketFactory = SocketFactory.getDefault()): ObdTransport = withContext(Dispatchers.IO) {
+        val socket = sockets.createSocket()
+        try {
+            socket.connect(InetSocketAddress(host, port), 6_000)
+            socket.tcpNoDelay = true
+        } catch (e: Exception) {
+            runCatching { socket.close() }
+            throw ObdException("Vmesnika na $host:$port ni mogoče doseči. Ali je telefon povezan v Wi-Fi omrežje vmesnika?")
+        }
+        StreamObdTransport(socket.getInputStream(), socket.getOutputStream()) { socket.close() }
+    }
+
+    /** "192.168.0.10:35000" or "192.168.0.10" to host and port. */
+    fun parse(text: String): Pair<String, Int> {
+        val t = text.trim().ifBlank { "$DEFAULT_HOST:$DEFAULT_PORT" }
+        val host = t.substringBefore(':').trim().ifBlank { DEFAULT_HOST }
+        val port = t.substringAfter(':', "").trim().toIntOrNull()?.takeIf { it in 1..65535 } ?: DEFAULT_PORT
+        return host to port
+    }
+}
+
+/**
+ * Talks to ELM327 compatible adapters (also STN chips in OBDLink, vLinker, and clones): sends an
+ * AT or OBD command and collects the reply up to the '>' prompt. Only reads; it never clears codes.
+ */
+class Elm327(private val transport: ObdTransport) {
+    var identity: String = ""
+        private set
+    var protocol: String = ""
+        private set
+
+    /** Sends one command and returns the reply lines, without echo and prompt. */
+    suspend fun command(cmd: String, timeoutMs: Long = 5_000): List<String> {
+        // Throw away anything left over from an earlier reply that came too late.
+        for (i in 0 until 20) transport.receive(0) ?: break
+        transport.send("$cmd\r".toByteArray(Charsets.US_ASCII))
+        val text = StringBuilder()
+        withTimeoutOrNull(timeoutMs) {
+            while (!text.contains('>')) {
+                val chunk = transport.receive(250) ?: continue
+                text.append(String(chunk, Charsets.US_ASCII))
+            }
+        }
+        if (text.isEmpty()) throw ObdException("Vmesnik ne odgovarja ($cmd).")
+        return ObdParse.lines(text.toString().substringBefore('>'), cmd)
+    }
+
+    /**
+     * Resets the adapter and finds the car's protocol. Throws [ObdException] with a message for the
+     * user when the device is not an ELM327 or the car does not answer.
+     */
+    suspend fun start(progress: (String) -> Unit = {}) {
+        progress("Ponastavljam vmesnik …")
+        // Some adapters ignore the first command after connecting.
+        val first = runCatching { command("ATZ", 4_000) }.getOrDefault(emptyList())
+        val reset = runCatching { command("ATZ", 4_000) }.getOrDefault(emptyList())
+        val id = (reset + first).firstOrNull { it.contains("ELM", true) || it.contains("STN", true) || it.contains("OBD", true) }
+            ?: runCatching { command("ATI", 3_000) }.getOrDefault(emptyList()).firstOrNull()
+        if (id.isNullOrBlank() || id == "?") {
+            throw ObdException(
+                "Naprava se ne odziva kot vmesnik ELM327. Nekateri vmesniki (npr. Carly) uradno delujejo samo v svoji " +
+                    "aplikaciji. Preverite, da je izbrana prava naprava in da je vmesnik vklopljen.",
+            )
+        }
+        identity = id.trim()
+        for (setup in listOf("ATE0", "ATL0", "ATS0", "ATH0", "ATAT1", "ATSP0")) runCatching { command(setup, 3_000) }
+        progress("Vmesnik: $identity. Iščem protokol avta …")
+        val probe = command("0100", 15_000)
+        if (ObdParse.pidData(probe, 0) == null) {
+            throw ObdException(
+                "Avto ne odgovarja (${probe.joinToString(" ").ifBlank { "ni odgovora" }}). Vžgite kontakt ali zaženite motor in poskusite znova.",
+            )
+        }
+        protocol = runCatching { command("ATDPN", 3_000) }.getOrDefault(emptyList()).firstOrNull()
+            ?.let { ObdParse.protocolName(it) }.orEmpty()
+    }
+
+    /** Raw data bytes of a mode 01 answer for [pid], or null if the car does not have it. */
+    suspend fun pid(pid: Int, timeoutMs: Long = 4_000): ByteArray? =
+        ObdParse.pidData(command("01%02X".format(pid), timeoutMs), pid)
+
+    /** Raw data of a mode 02 (freeze frame 0) answer for [pid]. */
+    suspend fun freeze(pid: Int, timeoutMs: Long = 4_000): ByteArray? =
+        ObdParse.freezeData(command("02%02X00".format(pid), timeoutMs), pid)
+}
+
+// --- Parsing the adapter's text -------------------------------------------------------------
+
+object ObdParse {
+    private val ERRORS = listOf("NO DATA", "UNABLE TO CONNECT", "CAN ERROR", "BUS ERROR", "BUS INIT", "BUFFER FULL", "STOPPED", "ERROR", "?")
+
+    /** Reply lines without echo, spaces, "SEARCHING..." and empty lines. */
+    fun lines(text: String, cmd: String = ""): List<String> =
+        text.split('\r', '\n').map { it.trim() }
+            .filter { it.isNotEmpty() && !it.equals(cmd, true) && !it.startsWith("SEARCHING", true) && it != "OK" }
+            .map { if (it.matches(Regex("[0-9A-Fa-f: ]+"))) it.replace(" ", "").uppercase() else it }
+
+    fun isError(lines: List<String>): Boolean = lines.isEmpty() || lines.all { l -> ERRORS.any { l.contains(it, true) } }
+
+    /**
+     * Joins the frames of each answer. CAN multi-frame answers come as a length line ("014") and
+     * numbered lines ("0:490201…"); other answers are one line each.
+     */
+    fun messages(lines: List<String>): List<String> {
+        val out = mutableListOf<String>()
+        var current: StringBuilder? = null
+        for (l in lines) {
+            when {
+                l.matches(Regex("[0-9A-F]{3}")) -> { current?.let { out += it.toString() }; current = StringBuilder() }
+                l.matches(Regex("[0-9A-F]:[0-9A-F]*")) -> {
+                    if (current == null || l.startsWith("0:")) { current?.let { out += it.toString() }; current = StringBuilder() }
+                    current!!.append(l.substringAfter(':'))
+                }
+                l.matches(Regex("[0-9A-F]+")) -> { current?.let { out += it.toString() }; current = null; out += l }
+            }
+        }
+        current?.let { out += it.toString() }
+        return out.filter { it.isNotEmpty() }
+    }
+
+    fun bytes(hex: String): ByteArray = ByteArray(hex.length / 2) { hex.substring(it * 2, it * 2 + 2).toInt(16).toByte() }
+
+    /** Data bytes of "41 <pid> …" from the first ECU that answered. */
+    fun pidData(lines: List<String>, pid: Int): ByteArray? {
+        if (isError(lines)) return null
+        val head = "41%02X".format(pid)
+        return messages(lines).firstOrNull { it.startsWith(head) && it.length % 2 == 0 }
+            ?.let { bytes(it.substring(4)) }?.takeIf { it.isNotEmpty() }
+    }
+
+    /** Data bytes of "42 <pid> 00 …" (freeze frame 0). */
+    fun freezeData(lines: List<String>, pid: Int): ByteArray? {
+        if (isError(lines)) return null
+        val head = "42%02X".format(pid)
+        return messages(lines).firstOrNull { it.startsWith(head) && it.length % 2 == 0 }
+            ?.let { bytes(it.substring(6)) }?.takeIf { it.isNotEmpty() }
+    }
+
+    fun word(data: ByteArray): Int? = if (data.size >= 2) ((data[0].toInt() and 0xFF) shl 8) or (data[1].toInt() and 0xFF) else null
+
+    /** PID A6: odometer in 0.1 km (cars from about 2019 on, not all). */
+    fun odometerKm(data: ByteArray): Int? {
+        if (data.size < 4) return null
+        val raw = data.take(4).fold(0L) { acc, b -> (acc shl 8) or (b.toLong() and 0xFF) }
+        return (raw / 10).toInt().takeIf { it in 1..3_000_000 }
+    }
+
+    fun supported(base: Int, data: ByteArray): Set<Int> = buildSet {
+        data.take(4).forEachIndexed { i, b -> for (bit in 0..7) if ((b.toInt() shr (7 - bit)) and 1 == 1) add(base + i * 8 + bit + 1) }
+    }
+
+    /** "12.6V" from ATRV. */
+    fun atrv(line: String): Double? = Regex("(\\d+[.,]\\d+)").find(line)?.value?.replace(',', '.')?.toDoubleOrNull()
+
+    /**
+     * Data of each mode 09 answer, without the "49 <pid>" head and the count byte. CAN answers
+     * are one message per ECU; older protocols send numbered lines of 4 bytes ("49 02 01 …").
+     */
+    private fun mode09Payloads(lines: List<String>, pid: Int, itemLength: Int): List<ByteArray> {
+        if (isError(lines)) return emptyList()
+        val head = "49%02X".format(pid)
+        val msgs = messages(lines).filter { it.startsWith(head) && it.length % 2 == 0 }
+        if (msgs.isEmpty()) return emptyList()
+        val payloads = if (msgs.size > 1 && msgs.all { it.length == 14 }) {
+            listOf(msgs.sortedBy { it.substring(4, 6) }.joinToString("") { it.substring(6) })
+        } else {
+            msgs.map { m -> m.substring(4).let { data -> if ((data.length / 2) % itemLength != 0) data.substring(2) else data } }
+        }
+        return payloads.map { bytes(it) }
+    }
+
+    /** Text items of a mode 09 answer (calibration IDs are 16 characters, ECU names 20). */
+    fun mode09Text(lines: List<String>, pid: Int, itemLength: Int): List<String> =
+        mode09Payloads(lines, pid, itemLength).flatMap { data ->
+            data.toList().chunked(itemLength).map { chunk ->
+                String(chunk.toByteArray(), Charsets.US_ASCII).filter { it.code in 32..126 }.trim()
+            }
+        }.filter { it.isNotBlank() }.distinct()
+
+    /** VIN from a mode 09 PID 02 answer; some cars pad it, so the last 17 letters and digits count. */
+    fun vin(lines: List<String>): String {
+        if (isError(lines)) return ""
+        val msgs = messages(lines).filter { it.startsWith("4902") && it.length % 2 == 0 }
+        val data = if (msgs.size > 1 && msgs.all { it.length == 14 }) {
+            msgs.sortedBy { it.substring(4, 6) }.joinToString("") { it.substring(6) }
+        } else {
+            msgs.firstOrNull()?.substring(4).orEmpty()
+        }
+        val text = String(bytes(data), Charsets.US_ASCII).filter { it.isLetterOrDigit() }.uppercase()
+        return text.takeLast(17).takeIf { it.length == 17 && VinDecoder.normalize(it).length == 17 }.orEmpty()
+    }
+
+    /** Calibration verification numbers (mode 09 PID 06): 4 bytes each, shown as hex. */
+    fun cvn(lines: List<String>): List<String> =
+        mode09Payloads(lines, 0x06, 4).flatMap { data ->
+            data.toList().chunked(4).filter { it.size == 4 }.map { c -> c.joinToString("") { "%02X".format(it) } }
+        }.distinct()
+
+    /** Trouble codes in a mode 03 / 07 / 0A answer; [service] is 0x43, 0x47 or 0x4A. */
+    fun dtcs(lines: List<String>, service: Int): List<String> {
+        if (isError(lines)) return emptyList()
+        val head = "%02X".format(service)
+        val out = linkedSetOf<String>()
+        for (m in messages(lines).filter { it.startsWith(head) }) {
+            var data = m.substring(2)
+            // CAN answers start with the number of codes, so the byte count is odd.
+            if ((data.length / 2) % 2 == 1) data = data.substring(2)
+            data.chunked(4).filter { it.length == 4 && it != "0000" }.forEach { out += dtc(it) }
+        }
+        return out.toList()
+    }
+
+    /** "0133" → "P0133", "C123" style per SAE J2012. */
+    fun dtc(hex: String): String {
+        val a = hex.substring(0, 2).toInt(16)
+        val letter = "PCBU"[(a shr 6) and 3]
+        return "$letter${(a shr 4) and 3}${"%X".format(a and 0xF)}${hex.substring(2, 4)}"
+    }
+
+    data class Status(val milOn: Boolean, val codeCount: Int, val monitors: List<ObdMonitor>)
+
+    /** PID 01: warning light, number of codes and the readiness of each supported self-test. */
+    fun monitorStatus(d: ByteArray): Status? {
+        if (d.size < 4) return null
+        val a = d[0].toInt() and 0xFF
+        val b = d[1].toInt() and 0xFF
+        val c = d[2].toInt() and 0xFF
+        val e = d[3].toInt() and 0xFF
+        val monitors = mutableListOf<ObdMonitor>()
+        listOf("Izpadi vžiga", "Sistem goriva", "Ostali sestavni deli").forEachIndexed { i, name ->
+            if ((b shr i) and 1 == 1) monitors += ObdMonitor(name, (b shr (i + 4)) and 1 == 0)
+        }
+        val diesel = (b shr 3) and 1 == 1
+        val names = if (diesel) {
+            listOf("Katalizator NMHC", "Katalizator NOx / SCR", "", "Tlak polnjenja", "", "Senzor izpušnih plinov", "Filter trdnih delcev (DPF)", "EGR / VVT")
+        } else {
+            listOf("Katalizator", "Ogrevani katalizator", "Sistem hlapov goriva (EVAP)", "Sekundarni zrak", "", "Lambda sonda", "Grelec lambda sonde", "EGR / VVT")
+        }
+        names.forEachIndexed { i, name ->
+            if (name.isNotEmpty() && (c shr i) and 1 == 1) monitors += ObdMonitor(name, (e shr i) and 1 == 0)
+        }
+        return Status(milOn = (a shr 7) and 1 == 1, codeCount = a and 0x7F, monitors = monitors)
+    }
+
+    fun protocolName(dpn: String): String = when (dpn.trim().removePrefix("A").takeLast(1)) {
+        "1" -> "SAE J1850 PWM"
+        "2" -> "SAE J1850 VPW"
+        "3" -> "ISO 9141-2"
+        "4" -> "ISO 14230-4 KWP (5 baud)"
+        "5" -> "ISO 14230-4 KWP (hitri)"
+        "6" -> "CAN 11 bit, 500 kbit/s"
+        "7" -> "CAN 29 bit, 500 kbit/s"
+        "8" -> "CAN 11 bit, 250 kbit/s"
+        "9" -> "CAN 29 bit, 250 kbit/s"
+        "A" -> "SAE J1939 CAN"
+        else -> dpn.trim()
+    }
+
+    /** PID 51. */
+    fun fuelType(value: Int): String = when (value) {
+        1 -> "Bencin"
+        2 -> "Metanol"
+        3 -> "Etanol"
+        4 -> "Dizel"
+        5 -> "Avtoplin (LPG)"
+        6 -> "Zemeljski plin (CNG)"
+        7 -> "Propan"
+        8 -> "Električni"
+        in 9..16, 23 -> "Dvogorivni"
+        17 -> "Hibrid: bencin"
+        18 -> "Hibrid: etanol"
+        19 -> "Hibrid: dizel"
+        20 -> "Hibrid: električni"
+        21 -> "Hibrid"
+        22 -> "Hibrid: regenerativni"
+        else -> ""
+    }
+
+    /** PID 1C. */
+    fun obdStandard(value: Int): String = when (value) {
+        1 -> "OBD-II (CARB, ZDA)"
+        2 -> "OBD (EPA, ZDA)"
+        3 -> "OBD in OBD-II"
+        4 -> "OBD-I"
+        6 -> "EOBD (Evropa)"
+        7 -> "EOBD in OBD-II"
+        8 -> "EOBD in OBD"
+        9 -> "EOBD, OBD in OBD-II"
+        10 -> "JOBD (Japonska)"
+        11 -> "JOBD in OBD-II"
+        12 -> "JOBD in EOBD"
+        13 -> "JOBD, EOBD in OBD-II"
+        17 -> "EMD"
+        18 -> "EMD+"
+        21 -> "WWH OBD"
+        in 19..33 -> "OBD za težka vozila"
+        else -> ""
+    }
+}
+
+// --- Descriptions of the codes ---------------------------------------------------------------
+
+/** The 9,533 generic codes of OBDex (CC0-1.0, https://github.com/foerbsnavi/OBDex), shipped with the app. */
+object DtcDatabase {
+    private val codes: Map<String, ObdCode> by lazy { load() }
+
+    fun describe(code: String): ObdCode = codes[code] ?: ObdCode(
+        code = code,
+        title = if (code.length == 5 && code[1] in "123") "Koda proizvajalca" else "Neznana koda",
+        description = if (code.length == 5 && code[1] in "123") {
+            "Kode s številko ${code[1]} na drugem mestu določi proizvajalec vozila. Pomen poiščite v servisni dokumentaciji ali pri servisu za to znamko."
+        } else {
+            ""
+        },
+    )
+
+    val size: Int get() = codes.size
+
+    private fun load(): Map<String, ObdCode> {
+        val stream = DtcDatabase::class.java.getResourceAsStream("/obd/dtc.tsv.gz") ?: return emptyMap()
+        return GZIPInputStream(stream).bufferedReader(Charsets.UTF_8).useLines { lines ->
+            lines.filter { it.isNotBlank() && !it.startsWith("#") }.mapNotNull { line ->
+                val c = line.split('\t')
+                if (c.size < 8) return@mapNotNull null
+                c[0] to ObdCode(
+                    code = c[0], title = c[1], description = c[2],
+                    causes = c[3].split(" | ").filter { it.isNotBlank() },
+                    mil = c[4] == "1", emissions = c[5] == "1",
+                    costFrom = c[6].toDoubleOrNull()?.toInt(), costTo = c[7].toDoubleOrNull()?.toInt(),
+                )
+            }.toMap()
+        }
+    }
+}

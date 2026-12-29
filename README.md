@@ -58,6 +58,18 @@ Vse izdaje: https://github.com/muri26-prog/AutoDiary/releases/tag/latest
 | Povezave na forume (slovenski, motor-talk, Reddit), TÜV, ADAC, KBA | Brskalnik | Ne |
 | Povzetek forumov in evropskih virov | Claude ali ChatGPT s spletnim iskanjem | Da |
 
+### Diagnostika OBD (vmesnik v vtičnici OBD)
+
+| Funkcija | Vir | Ključ |
+|---|---|---|
+| Povezava z vmesniki **ELM327** prek Bluetootha, Bluetootha LE in Wi-Fi; izbira modela v nastavitvah: Carly, Vgate iCar Pro / vLinker, OBDLink, Veepeak, Konnwei, Carista, splošni ELM327 | Vmesnik | Ne |
+| **Kode napak** (shranjene, čakajoče, trajne) z opisom, pogostimi vzroki in okvirno ceno popravila, posnetek stanja ob napaki | Vmesnik, zbirka OBDex (9.533 kod, v angleščini) | Ne |
+| **Pripravljenost za tehnični pregled** (samodiagnostični testi), lučka motorja, km in čas od brisanja napak | Vmesnik | Ne |
+| **Analiza**: akumulator in polnjenje, pregrevanje ali termostat, mešanica goriva, filter trdnih delcev, nedavno izbrisane napake (pri nakupu rabljenega vozila), neujemanje km in VIN, povezava kod z znanimi težavami modela | Na telefonu | Ne |
+| **Nadzorna plošča v živo**: vrtljaji, hitrost, temperature, poraba, turbo, akumulator, korekcije goriva, lambda, katalizator, DPF … (kolikor jih avto sporoča), z min. in maks. | Vmesnik | Ne |
+| Programska oprema krmilne enote (CAL ID, CVN), standard OBD, gorivo; zgodovina meritev in ponavljajoče se napake | Vmesnik | Ne |
+| Preizkus brez vmesnika (izmišljeni podatki) | Na telefonu | Ne |
+
 ### Drugo
 
 - Varnostna kopija: izvoz in uvoz JSON (Nastavitve).
@@ -109,6 +121,11 @@ Pravilnik o zasebnosti: https://muri26-prog.github.io/AutoDiary/zasebnost.html
 - Spletni dekoderji nimajo javnega API-ja. Če stran spremeni obrazec, VIN vpišite sami (je že kopiran).
   Preverite pogoje uporabe posamezne strani.
 - Splošni privzeti intervali niso podatki proizvajalca.
+- **OBD bere samo standardne podatke (SAE J1979)**: kode motorja in emisij ter podatke v živo. ABS, zračne blazine,
+  servisni interval, kode proizvajalca (P1xxx) in kodiranje niso del standarda; to ponujajo plačljive aplikacije s
+  tovarniškimi zbirkami (npr. Carly). Aplikacija napak ne briše in v avtu ničesar ne spreminja.
+- **Carly** uradno podpira samo svojo aplikacijo. Deluje le, če se vmesnik odzove kot ELM327; to pokaže prvi poskus povezave.
+- Stanje števca km prek OBD sporočajo predvsem vozila od leta 2019 naprej.
 - Izvoz JSON ne vsebuje skeniranih slik.
 
 ## Razvoj
@@ -136,8 +153,14 @@ carcore/   Čisti Kotlin/JVM, testi brez Androida
   SafetyGate.kt  Evropski odpoklici (EU Safety Gate), predpomnilnik in ujemanje
   SafetyLinks.kt Povezave na forume, KBA, TÜV, ADAC
   Reminders.kt   Opomniki in ocena kilometrov
+  Obd.kt         ELM327: ukazi, branje odgovorov (CAN in starejši protokoli), kode napak, VIN, opisi kod
+  ObdPids.kt     Podatki v živo (mode 01): formule, enote, meje, poraba in turbo
+  ObdDiagnosis.kt  Branje celotnega poročila in analiza
+  ObdAdapters.kt Seznam podprtih vmesnikov in preizkusni vmesnik
+  resources/obd/dtc.tsv.gz  Opisi kod iz OBDex (CC0), zgrajeni s tools/build_dtc.py
   CarAi.kt, LlmBackend.kt  Claude in ChatGPT: dokumenti, VIN, intervali, težave
 carlog/    Android aplikacija (Jetpack Compose)
+  obd/           Povezava z vmesnikom: Bluetooth, Bluetooth LE, Wi-Fi
   ocr/           Prepoznava besedila (ML Kit), PDF
   storage/       JSON datoteka, skenirane strani, nastavitve
   notify/        Dnevni pregled (WorkManager) in obvestila

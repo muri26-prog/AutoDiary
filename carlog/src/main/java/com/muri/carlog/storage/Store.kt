@@ -68,6 +68,31 @@ class Store(private val context: Context) {
         get() = prefs.getInt("soon_km", 1500)
         set(value) = prefs.edit().putInt("soon_km", value).apply()
 
+    // --- OBD adapter --------------------------------------------------------------------
+
+    /** Id from ObdAdapters (e.g. "carly"); empty until the user picks one. */
+    var obdAdapterId: String
+        get() = prefs.getString("obd_adapter", "").orEmpty()
+        set(value) = prefs.edit().putString("obd_adapter", value).apply()
+
+    var obdDeviceAddress: String
+        get() = prefs.getString("obd_device_address", "").orEmpty()
+        set(value) = prefs.edit().putString("obd_device_address", value).apply()
+
+    var obdDeviceName: String
+        get() = prefs.getString("obd_device_name", "").orEmpty()
+        set(value) = prefs.edit().putString("obd_device_name", value).apply()
+
+    /** True when the picked device talks Bluetooth LE, false for Bluetooth Classic. */
+    var obdDeviceBle: Boolean
+        get() = prefs.getBoolean("obd_device_ble", false)
+        set(value) = prefs.edit().putBoolean("obd_device_ble", value).apply()
+
+    /** "192.168.0.10:35000" for Wi-Fi adapters. */
+    var obdWifiAddress: String
+        get() = prefs.getString("obd_wifi", "").orEmpty()
+        set(value) = prefs.edit().putString("obd_wifi", value.trim()).apply()
+
     // --- Scanned pages ---------------------------------------------------------------
 
     /** A new empty file for the camera to write into. */

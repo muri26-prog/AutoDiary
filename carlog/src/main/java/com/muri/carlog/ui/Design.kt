@@ -249,6 +249,23 @@ val ReceiptIcon: ImageVector by lazy {
     )
 }
 
+/** Control unit chip, for OBD diagnosis. */
+val ChipIcon: ImageVector by lazy {
+    icon(
+        "Chip",
+        "M15,9H9v6h6V9zM13,13h-2v-2h2v2zM21,11V9h-2V7c0,-1.1 -0.9,-2 -2,-2h-2V3h-2v2h-2V3H9v2H7c-1.1,0 -2,0.9 -2,2v2H3v2h2v2H3v2h2v2" +
+            "c0,1.1 0.9,2 2,2h2v2h2v-2h2v2h2v-2h2c1.1,0 2,-0.9 2,-2v-2h2v-2h-2v-2h2zM17,17H7V7h10v10z",
+    )
+}
+
+val BluetoothIcon: ImageVector by lazy {
+    icon(
+        "Bluetooth",
+        "M17.71,7.71L12,2h-1v7.59L6.41,5 5,6.41 10.59,12 5,17.59 6.41,19 11,14.41V22h1l5.71,-5.71 -4.3,-4.29 4.3,-4.29z" +
+            "M13,5.83l1.88,1.88L13,9.59V5.83zM14.88,16.29L13,18.17v-3.76l1.88,1.88z",
+    )
+}
+
 /** One part of a form: a card with an icon, a title, an optional hint and the fields. */
 @Composable
 fun FormSection(

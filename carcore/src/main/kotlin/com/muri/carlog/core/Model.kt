@@ -273,7 +273,11 @@ data class AppData(
     val version: Int = 1,
     val vehicles: List<Vehicle> = emptyList(),
     val records: List<ServiceRecord> = emptyList(),
+    /** Readings through an OBD adapter, newest first. */
+    val obdReports: List<ObdReport> = emptyList(),
 ) {
+    fun obdFor(vehicleId: String): List<ObdReport> = obdReports.filter { it.vehicleId == vehicleId }.sortedByDescending { it.date }
+
     fun recordsFor(vehicleId: String): List<ServiceRecord> =
         records.filter { it.vehicleId == vehicleId }.sortedWith(compareByDescending<ServiceRecord> { it.date }.thenByDescending { it.km ?: 0 })
 

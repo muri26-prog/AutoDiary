@@ -14,6 +14,8 @@ import com.muri.carlog.core.VehicleProfile
 import com.muri.carlog.core.WikiCar
 import com.muri.carlog.core.Category
 import com.muri.carlog.core.IntervalSetting
+import com.muri.carlog.core.ObdAnalysis
+import com.muri.carlog.core.ObdReport
 import com.muri.carlog.core.ReminderEngine
 import com.muri.carlog.core.ReminderSettings
 import com.muri.carlog.core.ScanResult
@@ -54,6 +56,8 @@ sealed interface Screen {
     data object Settings : Screen
     /** A web VIN decoder in the in-app browser, read automatically into the vehicle draft. */
     data class WebDecoder(val name: String, val url: String) : Screen
+    /** Diagnosis and live dashboard through an OBD adapter. */
+    data class Obd(val vehicleId: String) : Screen
 }
 
 /** What the vehicle editor is working on, including Claude's read-out of a document or VIN. */
@@ -119,6 +123,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     fun back() {
         if (busy != null) cancelWork()
+        if (screen is Screen.Obd) obd.disconnect()
         screen = history.removeLastOrNull() ?: Screen.Vehicles
     }
 
@@ -187,6 +192,52 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         store.save(newData)
     }
 
+    // --- OBD adapter ----------------------------------------------------------------------
+
+    val obd = ObdController(
+        context = app,
+        store = store,
+        scope = viewModelScope,
+        vehicle = ::vehicle,
+        estimatedKm = { id -> vehicle(id)?.let { ReminderEngine.estimateKm(it, records(id), LocalDate.now())?.km } },
+        save = ::saveObdReport,
+    )
+
+    fun obdReports(vehicleId: String): List<ObdReport> = data.obdFor(vehicleId)
+
+    fun openObd(vehicleId: String) {
+        obd.prepare(vehicleId, obdReports(vehicleId).firstOrNull())
+        open(Screen.Obd(vehicleId))
+    }
+
+    /**
+     * Keeps a reading in the history (the last 50 per vehicle) and fills in what the car told:
+     * the VIN when the app has none, and the odometer when it is higher than the one entered.
+     */
+    private fun saveObdReport(report: ObdReport) {
+        val v = vehicle(report.vehicleId)
+        var vehicles = data.vehicles
+        if (v != null) {
+            var nv = v
+            if (nv.vin.isBlank() && report.vin.isNotBlank()) nv = nv.copy(vin = report.vin)
+            report.odometerKm?.let { km -> if ((nv.currentKm ?: 0) < km) nv = nv.copy(currentKm = km, currentKmDate = report.date) }
+            if (nv != v) vehicles = vehicles.map { if (it.id == v.id) nv else it }
+        }
+        val others = data.obdReports.filterNot { it.vehicleId == report.vehicleId }
+        commit(data.copy(vehicles = vehicles, obdReports = listOf(report) + data.obdFor(report.vehicleId).take(49) + others))
+        message = "Meritev shranjena: ${ObdAnalysis.summary(report)}."
+        ReminderWorker.runNow(getApplication())
+    }
+
+    fun deleteObdReport(id: String) {
+        commit(data.copy(obdReports = data.obdReports.filterNot { it.id == id }))
+    }
+
+    override fun onCleared() {
+        obd.disconnect()
+        super.onCleared()
+    }
+
     // --- Vehicles --------------------------------------------------------------------
 
     fun startVehicleEdit(vehicleId: String?) {
@@ -225,7 +276,12 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     fun deleteVehicle(id: String) {
         data.records.filter { it.vehicleId == id }.forEach { store.deleteAttachments(it.id) }
-        commit(data.copy(vehicles = data.vehicles.filterNot { it.id == id }, records = data.records.filterNot { it.vehicleId == id }))
+        commit(
+            data.copy(
+                vehicles = data.vehicles.filterNot { it.id == id }, records = data.records.filterNot { it.vehicleId == id },
+                obdReports = data.obdReports.filterNot { it.vehicleId == id },
+            ),
+        )
         history.clear()
         vehicleDraft = null
         screen = Screen.Vehicles

@@ -16,6 +16,7 @@ import com.muri.carlog.notify.ReminderWorker
 import com.muri.carlog.ui.AppTheme
 import com.muri.carlog.ui.AppViewModel
 import com.muri.carlog.ui.IntervalsScreen
+import com.muri.carlog.ui.ObdScreen
 import com.muri.carlog.ui.RecordDetailScreen
 import com.muri.carlog.ui.RecordEditScreen
 import com.muri.carlog.ui.ScanScreen
@@ -80,6 +81,10 @@ class MainActivity : ComponentActivity() {
                         if (vehicle != null) IntervalsScreen(vm, vehicle) else LaunchedEffect(Unit) { vm.back() }
                     }
                     Screen.Settings -> SettingsScreen(vm)
+                    is Screen.Obd -> {
+                        val vehicle = vm.vehicle(screen.vehicleId)
+                        if (vehicle != null) ObdScreen(vm, vehicle) else LaunchedEffect(Unit) { vm.back() }
+                    }
                     is Screen.WebDecoder -> {
                         val draft = vm.vehicleDraft
                         if (draft != null) WebDecoderScreen(vm, screen, draft.vehicle.vin) else LaunchedEffect(Unit) { vm.back() }

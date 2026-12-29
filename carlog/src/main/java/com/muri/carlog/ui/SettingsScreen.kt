@@ -141,6 +141,8 @@ fun SettingsScreen(vm: AppViewModel) {
                 }
             }
 
+            ObdSettingsSection(vm)
+
             FormSection("Opomniki", Icons.Default.Notifications, hint = "Kdaj naj opomnik preide v \"Kmalu\" in pošlje obvestilo.") {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     NumberField("Opozori dni prej", soonDays, { soonDays = it }, Modifier.weight(1f), suffix = "dni")

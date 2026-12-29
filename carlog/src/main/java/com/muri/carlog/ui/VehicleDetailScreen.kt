@@ -85,7 +85,10 @@ fun VehicleDetailScreen(vm: AppViewModel, vehicle: Vehicle, initialTab: Int = 0)
                 title = {},
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
                 navigationIcon = { IconButton(onClick = { vm.back() }) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Nazaj") } },
-                actions = { IconButton(onClick = { vm.startVehicleEdit(vehicle.id) }) { Icon(Icons.Default.Edit, "Uredi vozilo") } },
+                actions = {
+                    IconButton(onClick = { vm.openObd(vehicle.id) }) { Icon(ChipIcon, "Diagnostika OBD") }
+                    IconButton(onClick = { vm.startVehicleEdit(vehicle.id) }) { Icon(Icons.Default.Edit, "Uredi vozilo") }
+                },
             )
         },
         floatingActionButton = {
@@ -173,6 +176,7 @@ private fun RemindersTab(vm: AppViewModel, vehicle: Vehicle) {
     val shown = if (showAll) reminders else reminders.filter { it.status != Status.OK && it.status != Status.UNKNOWN }
     LazyColumn(contentPadding = PaddingValues(16.dp, 12.dp, 16.dp, 96.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         item { KmCard(vm, vehicle, km?.km, km?.kmPerDay) }
+        item { ObdEntryCard(vm.obdReports(vehicle.id).firstOrNull()) { vm.openObd(vehicle.id) } }
         if (records.isEmpty()) {
             item {
                 AppCard(color = MaterialTheme.colorScheme.tertiaryContainer) {

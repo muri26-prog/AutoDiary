@@ -7,6 +7,15 @@ import com.github.takahirom.roborazzi.captureRoboImage
 import com.muri.carlog.core.AppData
 import com.muri.carlog.core.CarPicture
 import com.muri.carlog.core.Category
+import com.muri.carlog.core.DemoObdTransport
+import com.muri.carlog.core.ObdAnalysis
+import com.muri.carlog.core.ObdReport
+import com.muri.carlog.core.ObdSession
+import com.muri.carlog.core.newId
+import com.muri.carlog.obd.ObdDevice
+import com.muri.carlog.ui.ObdScreen
+import com.muri.carlog.ui.ObdState
+import kotlinx.coroutines.runBlocking
 import com.muri.carlog.core.IssueExample
 import com.muri.carlog.core.KnownIssue
 import com.muri.carlog.core.Recall
@@ -130,7 +139,39 @@ class ScreenshotTest {
         }
     }
 
-    private val sample = AppData(vehicles = listOf(octavia.searched(), golf.searched()), records = records)
+    /** A reading from the demo adapter, as if it came from the Octavia, and live values after a few rounds. */
+    private val demo: Triple<ObdReport, Map<Int, Double>, ObdSession> by lazy {
+        runBlocking {
+            val session = ObdSession(DemoObdTransport(latencyMs = 0))
+            session.start()
+            val report = session.report("octavia", today).copy(vin = octavia.vin, odometerKm = 148_950)
+            var live = emptyMap<Int, Double>()
+            repeat(8) { live = session.liveRound() }
+            Triple(report, live, session)
+        }
+    }
+
+    private val readings: List<ObdReport> by lazy {
+        val now = demo.first
+        listOf(
+            now,
+            now.copy(id = newId(), date = today.minusMonths(2), pending = emptyList(), batteryVolts = 12.5, odometerKm = 146_800),
+            now.copy(id = newId(), date = today.minusMonths(7), stored = emptyList(), pending = emptyList(), freezeCode = "", freezeFrame = emptyList(), batteryVolts = 12.7, odometerKm = 139_400),
+        )
+    }
+
+    private val sample by lazy { AppData(vehicles = listOf(octavia.searched(), golf.searched()), records = records, obdReports = readings) }
+
+    private fun connected(vm: AppViewModel) {
+        vm.obd.chooseAdapter("vgate-ble")
+        vm.obd.chooseDevice(ObdDevice("8C:DE:52:11:22:33", "IOS-Vlink", ble = true, bonded = false))
+        val (report, live, session) = demo
+        vm.obd.state = ObdState(
+            vehicleId = "octavia", connected = true, report = report, available = session.available, live = live,
+            min = live.mapValues { it.value * 0.92 }, max = live.mapValues { it.value * 1.12 }, rate = 2.4,
+            findings = ObdAnalysis.findings(report, octavia, 148_200, live),
+        )
+    }
 
     @Test fun vehicles() = shoot("01_vozila", sample) { VehicleListScreen(it) }
 
@@ -150,5 +191,13 @@ class ScreenshotTest {
 
     @Test fun recordForm() = shoot("08_zapis", sample, { it.startRecordEdit("octavia", "r1") }) { RecordEditScreen(it, it.recordDraft!!) }
 
-    @Test fun settings() = shoot("09_nastavitve", sample) { SettingsScreen(it) }
+    @Test fun settings() = shoot("09_nastavitve", sample, { it.obd.chooseAdapter("carly") }) { SettingsScreen(it) }
+
+    @Test fun obdEmpty() = shoot("10_obd_zacetek", AppData(vehicles = listOf(octavia.searched()))) { ObdScreen(it, octavia) }
+
+    @Test fun obdOverview() = shoot("11_obd_pregled", sample, ::connected) { ObdScreen(it, octavia, initialTab = 0) }
+
+    @Test fun obdLive() = shoot("12_obd_v_zivo", sample, ::connected) { ObdScreen(it, octavia, initialTab = 1) }
+
+    @Test fun obdHistory() = shoot("13_obd_zgodovina", sample, ::connected) { ObdScreen(it, octavia, initialTab = 2) }
 }
