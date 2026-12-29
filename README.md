@@ -133,7 +133,7 @@ All releases: https://github.com/muri26-prog/AutoDiary/releases/tag/latest
    Later you can scan the registration certificate again in the **Data** tab: the data read opens in the editor and the pages are kept with the vehicle.
 2. **New entry → Scan service order / invoice**: photograph all pages or choose a PDF, then tap
    **Read on the phone (free)** or **Read with Claude/ChatGPT**. Check the data and tap **Save to history**.
-3. The **Reminders** tab shows what is overdue or due soon. From the records the app estimates the yearly mileage
+3. The **Status** tab shows what is overdue or due soon. From the records the app estimates the yearly mileage
    and predicts when a km interval will be reached. Enter the odometer reading by hand now and then.
 4. **Issues → Check for free** finds recalls and known issues. Tap a card for details.
    The first check downloads the European database (about 5 MB, up to 1 minute); later checks fetch only new weeks.

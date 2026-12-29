@@ -114,7 +114,7 @@ fun VehicleDetailScreen(vm: AppViewModel, vehicle: Vehicle, initialTab: Int = 0)
         Column(Modifier.fillMaxSize().padding(padding)) {
             VehicleHeader(vm, vehicle)
             TabRow(selectedTabIndex = tab, containerColor = MaterialTheme.colorScheme.surface) {
-                Tab(selected = tab == 0, onClick = { tab = 0 }, text = { Text(tr("Opomniki")) })
+                Tab(selected = tab == 0, onClick = { tab = 0 }, text = { Text(tr("Stanje")) })
                 Tab(selected = tab == 1, onClick = { tab = 1 }, text = { Text(tr("Zgodovina")) })
                 Tab(selected = tab == 2, onClick = { tab = 2 }, text = { Text(tr("Težave")) })
                 Tab(selected = tab == 3, onClick = { tab = 3 }, text = { Text(tr("Podatki")) })

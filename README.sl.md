@@ -133,7 +133,7 @@ Vse izdaje: https://github.com/muri26-prog/AutoDiary/releases/tag/latest
    Prometno dovoljenje lahko kasneje znova skenirate v zavihku **Podatki**: prebrani podatki se odprejo v urejanju, slike pa ostanejo shranjene pri vozilu.
 2. **Nov vnos → Skeniraj servisni nalog / račun**: slikajte vse strani ali izberite PDF, nato tapnite
    **Preberi na telefonu (brezplačno)** ali **Preberi s Claude/ChatGPT**. Preverite podatke in tapnite **Shrani v zgodovino**.
-3. Zavihek **Opomniki** pokaže, kaj je zapadlo ali bo kmalu na vrsti. Iz zapisov aplikacija oceni letno kilometrino
+3. Zavihek **Stanje** pokaže, kaj je zapadlo ali bo kmalu na vrsti. Iz zapisov aplikacija oceni letno kilometrino
    in napove, kdaj bo dosežen interval po km. Stanje števca občasno vpišite ročno.
 4. Zavihek **Težave → Preveri brezplačno** poišče odpoklice in znane težave. Kartico tapnite za podrobnosti.
    Prvo preverjanje prenese evropsko bazo (približno 5 MB, do 1 minute), naslednja prenesejo le nove tedne.

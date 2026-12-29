@@ -151,6 +151,57 @@ class OcrParserTest {
     }
 
     @Test
+    fun handWrittenWorkAndTotal() {
+        // Invoice 2026-1188 as the rows come from the photo: one part, then "DELO 20" and "180" by hand.
+        val text = """
+            Številka:   2026-1188
+            Datum:   02.11.2026
+            Vrsta blaga oz.storitev   Količina   Cena   DDV   Cena z DDV   Vrednost EUR
+            SENZOR TLAKA V PNEV.   4,00 KOM   32,786885   7,21 (22 %)   40,00   160,00
+            SMAX
+            DDV: 22,00%   od: 131,15   28,85
+            Skupaj EUR:   160,00
+            Za plačilo EUR:   160,00
+            DELO   20
+            180
+        """.trimIndent()
+        val r = OcrParser.parseService(text, "car", today).record
+        assertEquals(listOf("SENZOR TLAKA V PNEV. (SMAX)", "DELO"), r.items.map { it.description })
+        assertEquals(listOf(160.0, 20.0), r.items.map { it.cost })
+        assertEquals(180.0, r.totalCost!!, 0.001)
+    }
+
+    @Test
+    fun rowsFromATiltedPhotoReadColumnByColumn() {
+        // A table photographed 2.5° tilted; the recognizer returns the description column first,
+        // then the numbers, as separate lines with their corners.
+        val rows = listOf(
+            listOf("VILICA, D+L" to 70f, "2,00 KOM" to 430f, "183,59" to 640f, "403,16" to 1340f),
+            listOf("SMAX" to 70f),
+            listOf("ZAVORNE PLOŠČICE, ZAD." to 70f, "1,00 GRT" to 430f, "67,41" to 640f, "74,02" to 1340f),
+            listOf("KOLUT ZAVORNI, ZAD." to 70f, "2,00 KOM" to 430f, "86,37" to 640f, "189,67" to 1340f),
+            listOf("POTROŠNI MATERIAL 1" to 70f, "1,00 KOM" to 430f, "5,737705" to 640f, "7,00" to 1340f),
+        )
+        val angle = Math.toRadians(2.5)
+        fun rotate(x: Float, y: Float) = (x * kotlin.math.cos(angle) - y * kotlin.math.sin(angle)).toFloat() to (x * kotlin.math.sin(angle) + y * kotlin.math.cos(angle)).toFloat()
+        val lines = mutableListOf<OcrLayout.Line>()
+        val ys = listOf(800f, 840f, 870f, 910f, 948f)
+        for (column in 0 until 4) for ((r, row) in rows.withIndex()) {
+            val (text, x) = row.getOrNull(column) ?: continue
+            val h = if (text == "SMAX") 18f else 24f
+            val w = text.length * 14f
+            val y = ys[r]
+            lines += OcrLayout.Line(text, listOf(rotate(x, y), rotate(x + w, y), rotate(x + w, y + h), rotate(x, y + h)))
+        }
+        val out = OcrLayout.rows(lines).lines()
+        assertEquals("VILICA, D+L   2,00 KOM   183,59   403,16", out[0])
+        assertEquals("SMAX", out[1])
+        assertEquals("POTROŠNI MATERIAL 1   1,00 KOM   5,737705   7,00", out[4])
+        val record = OcrParser.parseService("Datum: 08.12.2026\n" + out.joinToString("\n"), "car", today).record
+        assertEquals(listOf(403.16, 74.02, 189.67, 7.00), record.items.map { it.cost })
+    }
+
+    @Test
     fun tyreChangeSeasonFromDate() {
         assertEquals(Category.TYRES_WINTER, OcrParser.categoryOf("menjava pnevmatik in centriranje", LocalDate.of(2025, 11, 3)))
         assertEquals(Category.TYRES_SUMMER, OcrParser.categoryOf("menjava pnevmatik", LocalDate.of(2025, 4, 3)))

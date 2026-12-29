@@ -825,6 +825,7 @@ Prostornina rezervoarja (W)	Tank capacity (W)	Tankinhalt (W)	Capacidad del depó
 Razmerje moč/masa (Q)	Power-to-weight ratio (Q)	Leistungsgewicht (Q)	Relación potencia/peso (Q)
 Stanje kilometrov ni bilo prepoznano.	The mileage was not recognised.	Der Kilometerstand wurde nicht erkannt.	No se reconoció el kilometraje.
 Tip / različica / izvedenka (D.2)	Type / variant / version (D.2)	Typ / Variante / Version (D.2)	Tipo / variante / versión (D.2)
+Upoštevan je ročno dopisan znesek {0} (natisnjeno {1}). Preverite.	The amount written by hand, {0}, is used (printed: {1}). Please check.	Der handschriftliche Betrag {0} wird verwendet (gedruckt: {1}). Bitte prüfen.	Se usa el importe escrito a mano, {0} (impreso: {1}). Revíselo.
 Vsota postavk ({0}) se ne ujema s skupnim zneskom ({1}). Preverite ročno dopisane ali prečrtane zneske.	Sum of the lines ({0}) does not match the total ({1}). Check amounts written by hand or crossed out.	Summe der Positionen ({0}) passt nicht zum Gesamtbetrag ({1}). Prüfen Sie handschriftliche oder durchgestrichene Beträge.	La suma de las líneas ({0}) no coincide con el total ({1}). Revise los importes escritos a mano o tachados.
 spredaj	front	vorne	delante
 zadaj	rear	hinten	detrás
@@ -1073,6 +1074,7 @@ Različica	Variant	Variante	Versión
 Ročni vnos	Manual entry	Manuelle Eingabe	Entrada manual
 Shrani	Save	Speichern	Guardar
 Skeniraj servisni nalog / račun	Scan service order / invoice	Werkstattauftrag / Rechnung scannen	Escanear orden de trabajo / factura
+Stanje	Status	Status	Estado
 Stroški skupaj	Total costs	Gesamtkosten	Costes totales
 Tapnite "Nov vnos" in slikajte servisni nalog, račun vulkanizerja ali zapisnik tehničnega pregleda.	Tap "New entry" and photograph a service order, a tyre shop invoice or a roadworthiness test report.	Tippen Sie auf „Neuer Eintrag“ und fotografieren Sie einen Werkstattauftrag, eine Reifenrechnung oder einen HU-Bericht.	Toque «Nueva entrada» y fotografíe una orden de trabajo, una factura del taller de neumáticos o un informe de la ITV.
 Težave	Issues	Probleme	Problemas

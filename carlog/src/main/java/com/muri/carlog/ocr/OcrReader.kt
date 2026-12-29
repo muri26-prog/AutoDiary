@@ -7,6 +7,7 @@ import android.graphics.pdf.PdfRenderer
 import android.net.Uri
 import android.os.ParcelFileDescriptor
 import com.google.mlkit.vision.common.InputImage
+import com.muri.carlog.core.OcrLayout
 import com.google.mlkit.vision.text.Text
 import com.google.mlkit.vision.text.TextRecognition
 import com.google.mlkit.vision.text.latin.TextRecognizerOptions
@@ -16,7 +17,6 @@ import kotlinx.coroutines.withContext
 import java.io.File
 import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
-import kotlin.math.abs
 import kotlin.math.min
 
 /**
@@ -43,23 +43,14 @@ class OcrReader(private val context: Context) {
         return rows(text)
     }
 
-    /** Groups recognised lines into visual rows (similar vertical centre), each row read left to right. */
+    /** Recognised lines put back into the rows of the page (see [OcrLayout]). */
     private fun rows(text: Text): String {
-        val lines = text.textBlocks.flatMap { it.lines }.filter { it.boundingBox != null }
-        if (lines.isEmpty()) return text.text
-        val sorted = lines.sortedBy { it.boundingBox!!.centerY() }
-        val rows = mutableListOf<MutableList<Text.Line>>()
-        for (line in sorted) {
-            val box = line.boundingBox!!
-            val row = rows.lastOrNull()
-            val rowBox = row?.last()?.boundingBox
-            if (row != null && rowBox != null && abs(rowBox.centerY() - box.centerY()) < min(rowBox.height(), box.height()) * 0.6) {
-                row += line
-            } else {
-                rows += mutableListOf(line)
-            }
+        val lines = text.textBlocks.flatMap { it.lines }.mapNotNull { line ->
+            val points = line.cornerPoints?.takeIf { it.size == 4 }?.map { it.x.toFloat() to it.y.toFloat() }
+                ?: line.boundingBox?.let { b -> listOf(b.left.toFloat() to b.top.toFloat(), b.right.toFloat() to b.top.toFloat(), b.right.toFloat() to b.bottom.toFloat(), b.left.toFloat() to b.bottom.toFloat()) }
+            points?.let { OcrLayout.Line(line.text, it) }
         }
-        return rows.joinToString("\n") { row -> row.sortedBy { it.boundingBox!!.left }.joinToString("   ") { it.text } }
+        return if (lines.isEmpty()) text.text else OcrLayout.rows(lines)
     }
 
     /** Renders up to 10 PDF pages at about 2000 px width on white, which ML Kit reads well. */

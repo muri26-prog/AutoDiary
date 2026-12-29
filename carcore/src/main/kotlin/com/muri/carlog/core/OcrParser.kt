@@ -167,7 +167,7 @@ object OcrParser {
                 continue
             }
             if (isSummaryLine(lower)) { lastWasItem = false; continue }
-            val item = lineItem(line, date)
+            val item = lineItem(line, date) ?: handwrittenWork(line)
             if (item != null) {
                 if (items.size < 60) items += item
                 lastWasItem = true
@@ -181,8 +181,15 @@ object OcrParser {
             lastWasItem = false
         }
         if (items.isEmpty()) warnings += tr("Na dokumentu ni bilo prepoznanih znanih del. Dodajte jih ročno.")
-        val totalCost = total(lines, items.mapNotNull { it.cost }.maxOrNull() ?: 0.0)
+        val printedTotal = total(lines, items.mapNotNull { it.cost }.maxOrNull() ?: 0.0)
         val sum = items.mapNotNull { it.cost }.sum()
+        // Work added by hand under the printed total ("DELO 20", then "180"): the hand-written amount
+        // that equals all the items is the new total, and a later one below it (a rounded price) is what was paid.
+        val written = writtenTotals(lines)
+        val matched = written.indexOfFirst { kotlin.math.abs(it - sum) < 0.5 }
+        val totalCost = if (matched >= 0 && printedTotal != null && sum > printedTotal + 0.5) written.last().also {
+            warnings += tr("Upoštevan je ročno dopisan znesek {0} (natisnjeno {1}). Preverite.", fmtNum(it, 2), fmtNum(printedTotal, 2))
+        } else printedTotal
         if (totalCost != null && items.count { it.cost != null } >= 2 && kotlin.math.abs(sum - totalCost) > 1.0) {
             warnings += tr("Vsota postavk ({0}) se ne ujema s skupnim zneskom ({1}). Preverite ročno dopisane ali prečrtane zneske.", fmtNum(sum, 2), fmtNum(totalCost, 2))
         }
@@ -370,6 +377,26 @@ object OcrParser {
             val s = m.value
             (if (',' in s) s.replace(".", "").replace(',', '.') else s).toDoubleOrNull()
         }.toList()
+
+    private val LABOUR_WRITTEN = Regex("(?iu)^(delo|dela|storitev|storitve|montaža|montaza|ura dela|labou?r|arbeit|arbeitszeit|lohn|mano de obra)\\b([^\\d]{0,30}(\\(\\s?\\d+[.,]?\\d*\\s?h\\s?\\))?[^\\d]{0,10})(\\d{1,4}(?:[.,]\\d{2})?)\\s*(€|eur|,-)?$")
+
+    /** Work written by hand without decimals or columns: "DELO   20", "delo (3h) 105,00". */
+    private fun handwrittenWork(line: String): ServiceItem? {
+        val m = LABOUR_WRITTEN.find(line.trim()) ?: return null
+        val cost = m.groupValues[4].replace(',', '.').toDoubleOrNull()?.takeIf { it > 0 } ?: return null
+        val description = (m.groupValues[1] + m.groupValues[2]).replace(Regex("\\s+"), " ").trim()
+        return ServiceItem(category = Category.OTHER, description = description, cost = cost)
+    }
+
+    /** Amounts alone on a line below the amount due, as written by hand ("180", "750 €"). */
+    private fun writtenTotals(lines: List<String>): List<Double> {
+        val due = lines.indexOfLast { Regex("(?iu)za pla[čc]ilo|zu zahlen|total due|a pagar|skupaj eur").containsMatchIn(it) }
+        if (due < 0) return emptyList()
+        return lines.drop(due + 1).mapNotNull { l ->
+            Regex("^(\\d{1,5}(?:[.,]\\d{2})?)\\s*(€|eur|,-)?$", RegexOption.IGNORE_CASE).find(l.trim())?.groupValues?.get(1)
+                ?.replace(',', '.')?.toDoubleOrNull()?.takeIf { it >= 1 }
+        }
+    }
 
     /** A discount or tax amount inside a line: "(Popust 60,73)", "DDV 121,51", "Rabatt: 12,00". */
     private val NOT_TOTAL = Regex("(?iu)\\(?\\s*(popust|rabat\\w*|discount|descuento|ddv|mwst|ust\\.?|iva|vat|osnova|netto|base imponible)\\b[^\\d\\n]{0,20}\\d[\\d.,]*\\s*(%|€|eur)?\\s*\\)?")
