@@ -38,6 +38,7 @@ class Store(private val context: Context) {
     private val dataFile = File(context.filesDir, "carlog.json")
     private val attachmentsDir = File(context.filesDir, "attachments").apply { mkdirs() }
     val scansDir = File(context.cacheDir, "scans").apply { mkdirs() }
+    private val pageSeq = java.util.concurrent.atomic.AtomicInteger()
     val cameraDir = File(context.cacheDir, "camera").apply { mkdirs() }
 
     fun load(): AppData = runCatching { AppData.decode(dataFile.takeIf { it.exists() }?.readText().orEmpty()) }
@@ -115,12 +116,12 @@ class Store(private val context: Context) {
 
     /**
      * Copies a picked or photographed page into the scan folder: images are rotated upright and
-     * scaled to at most [maxSide] px (enough for the AI to read small print), PDFs are copied as is.
+     * scaled to at most [maxSide] px (enough for on-device OCR and the AI to read small print), PDFs are copied as is.
      */
-    fun importPage(uri: Uri, maxSide: Int = 2000): File {
+    fun importPage(uri: Uri, maxSide: Int = 2600): File {
         val mime = context.contentResolver.getType(uri) ?: if (uri.toString().endsWith(".pdf", true)) "application/pdf" else "image/jpeg"
         return if (mime == "application/pdf") {
-            val out = File(scansDir, "page_${System.currentTimeMillis()}.pdf")
+            val out = File(scansDir, "page_${System.currentTimeMillis()}_${pageSeq.incrementAndGet()}.pdf")
             context.contentResolver.openInputStream(uri).use { input ->
                 requireNotNull(input) { tr("Datoteke ni mogoče odpreti.") }
                 out.outputStream().use { input.copyTo(it) }
@@ -128,7 +129,7 @@ class Store(private val context: Context) {
             require(out.length() < MAX_PDF_BYTES) { out.delete(); tr("PDF je prevelik (največ 20 MB).") }
             out
         } else {
-            val out = File(scansDir, "page_${System.currentTimeMillis()}.jpg")
+            val out = File(scansDir, "page_${System.currentTimeMillis()}_${pageSeq.incrementAndGet()}.jpg")
             writeScaledJpeg(uri, out, maxSide)
             out
         }

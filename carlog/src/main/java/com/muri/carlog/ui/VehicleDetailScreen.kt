@@ -179,6 +179,7 @@ private fun RemindersTab(vm: AppViewModel, vehicle: Vehicle) {
     LazyColumn(contentPadding = PaddingValues(16.dp, 12.dp, 16.dp, 96.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         item { KmCard(vm, vehicle, km?.km, km?.kmPerDay) }
         item { ObdEntryCard(vm.obdReports(vehicle.id).firstOrNull()) { vm.openObd(vehicle.id) } }
+        item { InsuranceEntryCard(vehicle) { vm.openInsurance(vehicle.id) } }
         if (records.isEmpty()) {
             item {
                 AppCard(color = MaterialTheme.colorScheme.tertiaryContainer) {

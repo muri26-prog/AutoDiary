@@ -112,6 +112,9 @@ dependencies {
     implementation("androidx.exifinterface:exifinterface:1.4.1")
     // On-device OCR, model bundled in the APK (~4 MB): works offline and without Google Play services.
     implementation("com.google.mlkit:text-recognition:16.0.1")
+    // Document scanner from Google Play services: page edges, straightening and shadow removal
+    // before OCR. Phones without Play services fall back to the camera app.
+    implementation("com.google.android.gms:play-services-mlkit-document-scanner:16.0.0-beta1")
 
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2")
     implementation("com.anthropic:anthropic-java:2.34.0")

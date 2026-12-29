@@ -69,11 +69,55 @@ class OcrParserTest {
         assertEquals(412.80, r.totalCost!!, 0.001)
         assertEquals("AVTOSERVIS NOVAK d.o.o.", r.workshop)
         assertEquals("2025-0412", r.documentNumber)
-        assertEquals(listOf(Category.OIL, Category.AIR_FILTER, Category.BRAKES_FRONT), r.items.map { it.category })
+        assertEquals(listOf(Category.OIL, Category.OIL, Category.AIR_FILTER, Category.BRAKES_FRONT, Category.OTHER), r.items.map { it.category })
+        assertEquals("Motorno olje 5W-30 4,5 l", r.items.first().description)
         assertEquals(62.10, r.items.first().cost!!, 0.001)
         assertEquals(1, r.recommendations.size)
         assertEquals(LocalDate.of(2026, 3, 12), r.nextServiceDate)
         assertEquals(113450, r.nextServiceKm)
+    }
+
+    /** A parts invoice as ML Kit returns it: table rows joined with wide gaps, a handwritten line at the end. */
+    @Test
+    fun readsEveryInvoiceRow() {
+        val text = """
+            *
+            Številka:   2026-1341
+            Kraj:   Markovci
+            Referenca:   SI00 20261341
+            Datum:   08.12.2026
+            Zapade:   08.12.2026
+            Osnova za predračun:
+            Vrsta blaga oz.storitev   Količina   Cena   DDV   Cena z DDV   Popust   Vrednost EUR
+            VILICA, D+L   2,00 KOM   183,59   40,39 (22 %)   223,9798   10,00 %   403,16
+            SMAX
+            ZAVORNE PLOŠČICE, ZAD.   1,00 GRT   67,41   14,83 (22 %)   82,2402   10,00 %   74,02
+            KOLUT ZAVORNI, ZAD.   2,00 KOM   86,37   19,00 (22 %)   105,3714   10,00 %   189,67
+            POTROŠNI MATERIAL 1   1,00 KOM   5,737705   1,26 (22 %)   7,00   7,00
+            Skupaj:   (Popust 60,73)
+            DDV: 22,00%   od: 552,34   121,51
+            Skupaj EUR:   673,85
+            Za plačilo EUR:   673,85
+            delo (3h) 105,00
+            750
+        """.trimIndent()
+        val scan = OcrParser.parseService(text, "car", today)
+        val r = scan.record
+        assertEquals("2026-1341", r.documentNumber)
+        assertEquals(LocalDate.of(2026, 12, 8), r.date)
+        assertEquals(673.85, r.totalCost!!, 0.001)
+        assertEquals(
+            listOf("VILICA, D+L (SMAX)", "ZAVORNE PLOŠČICE, ZAD.", "KOLUT ZAVORNI, ZAD.", "POTROŠNI MATERIAL 1", "delo (3h)"),
+            r.items.map { it.description },
+        )
+        assertEquals(listOf(403.16, 74.02, 189.67, 7.00, 105.00), r.items.map { it.cost })
+        assertEquals(listOf("2 kom", "1 grt", "2 kom", "1 kom", ""), r.items.map { it.quantity })
+        assertEquals(
+            listOf(Category.SUSPENSION, Category.BRAKES_REAR, Category.BRAKES_REAR, Category.OTHER, Category.OTHER),
+            r.items.map { it.category },
+        )
+        assertEquals(OcrParser.PHONE, scan.readBy)
+        assertTrue(scan.warnings.joinToString(), scan.warnings.any { "778" in it && "673" in it })
     }
 
     @Test

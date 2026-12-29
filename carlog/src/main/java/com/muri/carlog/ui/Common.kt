@@ -1,12 +1,18 @@
 package com.muri.carlog.ui
 
+import android.app.Activity
 import android.content.ActivityNotFoundException
+import android.content.ContextWrapper
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.IntentSenderRequest
 import androidx.activity.result.contract.ActivityResultContracts
+import com.google.mlkit.vision.documentscanner.GmsDocumentScannerOptions
+import com.google.mlkit.vision.documentscanner.GmsDocumentScanning
+import com.google.mlkit.vision.documentscanner.GmsDocumentScanningResult
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -206,8 +212,10 @@ fun TextInput(label: String, value: String, onChange: (String) -> Unit, modifier
 }
 
 /**
- * Camera and file buttons plus thumbnails of collected pages. Photos go through the system camera
- * app (no camera permission needed); files can be images or PDFs.
+ * Camera and file buttons plus thumbnails of collected pages. "Slikaj" opens Google's document
+ * scanner (finds the page edges, straightens the page and removes shadows, which OCR reads much
+ * better); without Google Play services it falls back to the system camera app. Neither needs the
+ * camera permission. Files can be images or PDFs.
  */
 @Composable
 fun PageCollector(vm: AppViewModel, cameraLabel: String = tr("Slikaj")) {
@@ -215,23 +223,41 @@ fun PageCollector(vm: AppViewModel, cameraLabel: String = tr("Slikaj")) {
     var pendingPhoto by rememberSaveable { mutableStateOf<String?>(null) }
     val camera = rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { ok ->
         val path = pendingPhoto
-        if (ok && path != null) vm.addPage(Uri.fromFile(File(path)))
+        if (ok && path != null) vm.addPages(listOf(Uri.fromFile(File(path))))
         pendingPhoto = null
     }
+    val scanner = rememberLauncherForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) { result ->
+        if (result.resultCode == Activity.RESULT_OK) {
+            GmsDocumentScanningResult.fromActivityResultIntent(result.data)?.pages?.map { it.imageUri }?.let(vm::addPages)
+        }
+    }
     val files = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
-        uris.forEach(vm::addPage)
+        vm.addPages(uris)
+    }
+    fun takePhoto() {
+        val file = vm.store.newCameraFile()
+        pendingPhoto = file.absolutePath
+        try {
+            camera.launch(fileUri(context, file))
+        } catch (e: ActivityNotFoundException) {
+            vm.error = tr("Na telefonu ni aplikacije za fotoaparat.")
+        }
     }
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
             Button(
                 onClick = {
-                    val file = vm.store.newCameraFile()
-                    pendingPhoto = file.absolutePath
-                    try {
-                        camera.launch(fileUri(context, file))
-                    } catch (e: ActivityNotFoundException) {
-                        vm.error = tr("Na telefonu ni aplikacije za fotoaparat.")
-                    }
+                    val activity = context.findActivity()
+                    if (activity == null) takePhoto()
+                    else GmsDocumentScanning.getClient(DOCUMENT_SCANNER).getStartScanIntent(activity)
+                        .addOnSuccessListener { sender ->
+                            try {
+                                scanner.launch(IntentSenderRequest.Builder(sender).build())
+                            } catch (e: Exception) {
+                                takePhoto()
+                            }
+                        }
+                        .addOnFailureListener { takePhoto() }
                 },
                 modifier = Modifier.weight(1f),
             ) { Text(cameraLabel) }
@@ -256,6 +282,21 @@ fun PageCollector(vm: AppViewModel, cameraLabel: String = tr("Slikaj")) {
             Text(trn(vm.pages.size, "{0} stran|{0} strani|{0} strani|{0} strani"), style = MaterialTheme.typography.bodySmall)
         }
     }
+}
+
+private val DOCUMENT_SCANNER: GmsDocumentScannerOptions by lazy {
+    GmsDocumentScannerOptions.Builder()
+        .setGalleryImportAllowed(false)
+        .setPageLimit(10)
+        .setResultFormats(GmsDocumentScannerOptions.RESULT_FORMAT_JPEG)
+        .setScannerMode(GmsDocumentScannerOptions.SCANNER_MODE_FULL)
+        .build()
+}
+
+private tailrec fun Context.findActivity(): Activity? = when (this) {
+    is Activity -> this
+    is ContextWrapper -> baseContext.findActivity()
+    else -> null
 }
 
 @Composable

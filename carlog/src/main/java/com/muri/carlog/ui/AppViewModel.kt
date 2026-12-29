@@ -1,5 +1,8 @@
 package com.muri.carlog.ui
 
+import com.muri.carlog.core.CoverageAnswer
+import com.muri.carlog.core.InsuranceParser
+import com.muri.carlog.core.InsurancePolicy
 import android.app.Application
 import android.net.Uri
 import androidx.compose.runtime.getValue
@@ -60,7 +63,19 @@ sealed interface Screen {
     data class WebDecoder(val name: String, val url: String) : Screen
     /** Diagnosis and live dashboard through an OBD adapter. */
     data class Obd(val vehicleId: String) : Screen
+    /** The vehicle's insurance policy, the coverage check and search. */
+    data class Insurance(val vehicleId: String) : Screen
+    data class InsuranceScan(val vehicleId: String) : Screen
+    data class InsuranceEdit(val vehicleId: String) : Screen
 }
+
+/** A policy being reviewed after a scan or edited by hand. */
+data class InsuranceDraft(
+    val policy: InsurancePolicy,
+    val isNew: Boolean,
+    val pages: List<File> = emptyList(),
+    val warnings: List<String> = emptyList(),
+)
 
 /** What the vehicle editor is working on, including Claude's read-out of a document or VIN. */
 data class VehicleDraft(val vehicle: Vehicle, val isNew: Boolean, val aiNote: String? = null)
@@ -294,6 +309,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     fun deleteVehicle(id: String) {
         data.records.filter { it.vehicleId == id }.forEach { store.deleteAttachments(it.id) }
+        vehicle(id)?.insurance?.let { store.deleteAttachments(InsurancePolicy.pagesFolder(it.id)) }
         commit(
             data.copy(
                 vehicles = data.vehicles.filterNot { it.id == id }, records = data.records.filterNot { it.vehicleId == id },
@@ -582,13 +598,19 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     // --- Scanned pages ---------------------------------------------------------------
 
-    fun addPage(uri: Uri) {
+    fun addPage(uri: Uri) = addPages(listOf(uri))
+
+    /** Imports pages one after another, so they keep the order they were scanned or picked in. */
+    fun addPages(uris: List<Uri>) {
+        if (uris.isEmpty()) return
         viewModelScope.launch {
-            try {
-                val file = withContext(Dispatchers.IO) { store.importPage(uri) }
-                pages = pages + file
-            } catch (e: Exception) {
-                error = tr("Strani ni bilo mogoče dodati: {0}", e.message ?: e.javaClass.simpleName)
+            for (uri in uris) {
+                try {
+                    val file = withContext(Dispatchers.IO) { store.importPage(uri) }
+                    pages = pages + file
+                } catch (e: Exception) {
+                    error = tr("Strani ni bilo mogoče dodati: {0}", e.message ?: e.javaClass.simpleName)
+                }
             }
         }
     }
@@ -753,6 +775,136 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         val v = vehicle(vehicleId) ?: return null
         val est = ReminderEngine.estimateKm(v, records(vehicleId), LocalDate.now()) ?: return null
         return est.kmPerDay?.let { (it * 365).toInt() }
+    }
+
+    // --- Insurance ------------------------------------------------------------------
+
+    var insuranceDraft by mutableStateOf<InsuranceDraft?>(null)
+        private set
+    /** The AI's answer to the last coverage question, for the policy on screen. */
+    var coverageAnswer by mutableStateOf<CoverageAnswer?>(null)
+
+    fun openInsurance(vehicleId: String) {
+        coverageAnswer = null
+        open(Screen.Insurance(vehicleId))
+    }
+
+    fun startInsuranceScan(vehicleId: String) {
+        clearPages()
+        open(Screen.InsuranceScan(vehicleId))
+    }
+
+    /** Reads the collected pages: on the phone, or with the AI (the phone's text is kept for search). */
+    fun readInsurance(vehicleId: String, useAi: Boolean = hasAi) {
+        val v = vehicle(vehicleId) ?: return
+        val files = pages
+        if (files.isEmpty()) return
+        val today = LocalDate.now()
+        val phoneWarning = tr("Prebrano brez AI: kritja, franšize in izključitve so približni. Preverite vse.")
+        if (!useAi) {
+            runLocal(tr("Berem besedilo na telefonu …")) {
+                val text = ocr.read(files)
+                if (text.isBlank()) {
+                    error = tr("Na dokumentu ni bilo prepoznanega besedila. Poskusite z ostrejšo, bolje osvetljeno fotografijo.")
+                    return@runLocal
+                }
+                val policy = InsuranceParser.parse(text, v, today)
+                insuranceDraft = InsuranceDraft(policy, isNew = true, pages = files, warnings = listOf(phoneWarning) + policyWarnings(policy, v))
+                pages = emptyList()
+                replace(Screen.InsuranceEdit(vehicleId))
+            }
+            return
+        }
+        runAi(tr("{0} bere zavarovalno polico …", aiName)) { ai ->
+            val text = runCatching { ocr.read(files) }.getOrDefault("")
+            val scan = ai.readInsurance(files.map(store::toAttachment), v, text, today)
+            // Fill what the AI left empty from the phone's reading.
+            val phone = if (text.isNotBlank()) InsuranceParser.parse(text, v, today) else null
+            var policy = scan.policy
+            if (phone != null) policy = policy.copy(
+                insurer = policy.insurer.ifBlank { phone.insurer },
+                policyNumber = policy.policyNumber.ifBlank { phone.policyNumber },
+                validFrom = policy.validFrom ?: phone.validFrom,
+                validTo = policy.validTo ?: phone.validTo,
+                plate = policy.plate.ifBlank { phone.plate },
+                vin = policy.vin.ifBlank { phone.vin },
+                claimsPhone = policy.claimsPhone.ifBlank { phone.claimsPhone },
+                assistancePhone = policy.assistancePhone.ifBlank { phone.assistancePhone },
+                covers = policy.covers.ifEmpty { phone.covers },
+            )
+            val warnings = buildList {
+                if (scan.documentType == "not_insurance") add(tr("{0} meni, da to ni zavarovalna polica.", aiName))
+                addAll(scan.warnings)
+                scan.rawText?.let { add(tr("{0} ni vrnil strukturiranih podatkov:\n{1}", aiName, it)) }
+                addAll(policyWarnings(policy, v))
+            }
+            insuranceDraft = InsuranceDraft(policy, isNew = true, pages = files, warnings = warnings)
+            pages = emptyList()
+            replace(Screen.InsuranceEdit(vehicleId))
+        }
+    }
+
+    private fun policyWarnings(policy: InsurancePolicy, v: Vehicle): List<String> = buildList {
+        if (policy.vin.isNotBlank() && v.vin.isNotBlank() && VinDecoder.normalize(v.vin) != VinDecoder.normalize(policy.vin)) {
+            add(tr("VIN na polici ({0}) se ne ujema z VIN vozila ({1}).", policy.vin, v.vin))
+        }
+        val plate = { s: String -> s.uppercase().filter { it.isLetterOrDigit() } }
+        if (policy.plate.isNotBlank() && v.plate.isNotBlank() && plate(policy.plate) != plate(v.plate)) {
+            add(tr("Registrska številka na polici ({0}) se ne ujema z vozilom ({1}).", policy.plate, v.plate))
+        }
+        if (policy.validTo == null) add(tr("Datum poteka police ni bil prepoznan."))
+        if (policy.covers.isEmpty()) add(tr("Kritja niso bila prepoznana. Označite jih ročno."))
+    }
+
+    /** Saves the collected pages without reading them, then the user types the policy. */
+    fun manualInsuranceFromPages(vehicleId: String) {
+        insuranceDraft = InsuranceDraft(InsurancePolicy(updated = LocalDate.now()), isNew = true, pages = pages)
+        pages = emptyList()
+        replace(Screen.InsuranceEdit(vehicleId))
+    }
+
+    fun editInsurance(vehicleId: String) {
+        val v = vehicle(vehicleId) ?: return
+        insuranceDraft = InsuranceDraft(v.insurance ?: InsurancePolicy(validTo = v.insuranceExpiry, plate = v.plate, updated = LocalDate.now()), isNew = v.insurance == null)
+        open(Screen.InsuranceEdit(vehicleId))
+    }
+
+    fun updateInsuranceDraft(change: (InsurancePolicy) -> InsurancePolicy) {
+        insuranceDraft = insuranceDraft?.let { it.copy(policy = change(it.policy)) }
+    }
+
+    fun saveInsurance(vehicleId: String) {
+        val draft = insuranceDraft ?: return
+        val v = vehicle(vehicleId) ?: return
+        val old = v.insurance
+        // A newly scanned policy replaces the old one and its pages.
+        if (old != null && old.id != draft.policy.id) store.deleteAttachments(InsurancePolicy.pagesFolder(old.id))
+        val kept = store.keepPages(InsurancePolicy.pagesFolder(draft.policy.id), draft.pages)
+        val policy = draft.policy.copy(attachments = draft.policy.attachments + kept, updated = LocalDate.now())
+        commit(data.copy(vehicles = data.vehicles.map {
+            if (it.id == vehicleId) it.copy(insurance = policy, insuranceExpiry = policy.validTo ?: it.insuranceExpiry) else it
+        }))
+        insuranceDraft = null
+        coverageAnswer = null
+        message = tr("Polica shranjena")
+        if (history.lastOrNull() is Screen.Insurance) back() else replace(Screen.Insurance(vehicleId))
+    }
+
+    fun deleteInsurance(vehicleId: String) {
+        val v = vehicle(vehicleId) ?: return
+        v.insurance?.let { store.deleteAttachments(InsurancePolicy.pagesFolder(it.id)) }
+        commit(data.copy(vehicles = data.vehicles.map { if (it.id == vehicleId) it.copy(insurance = null) else it }))
+        coverageAnswer = null
+    }
+
+    /** Asks the AI whether the policy pays for the described damage, with the policy pages. */
+    fun askCoverage(vehicleId: String, question: String) {
+        val policy = vehicle(vehicleId)?.insurance ?: return
+        if (question.isBlank()) return
+        runAi(tr("{0} preverja polico …", aiName)) { ai ->
+            val pages = policy.attachments.map(store::attachmentFile).filter { it.exists() }.take(12).map(store::toAttachment)
+            coverageAnswer = ai.askCoverage(policy, pages, question.trim(), LocalDate.now())
+        }
     }
 
     // --- AI plumbing ----------------------------------------------------------------

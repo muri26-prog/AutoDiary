@@ -65,7 +65,7 @@ fun RecordDetailScreen(vm: AppViewModel, record: ServiceRecord) {
             InfoRow(tr("Servis"), record.workshop)
             InfoRow(tr("Dokument"), record.documentNumber)
             InfoRow(tr("Skupaj"), formatMoney(record.totalCost, record.currency))
-            InfoRow(tr("Vir"), if (record.scanned) tr("skenirano, prebral AI") else tr("ročni vnos"))
+            InfoRow(tr("Vir"), if (record.scanned) tr("skenirano") else tr("ročni vnos"))
 
             if (record.attachments.isNotEmpty()) {
                 SectionTitle(tr("Skenirane strani"))

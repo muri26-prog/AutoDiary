@@ -91,6 +91,8 @@ data class Vehicle(
     /** In Slovenia registration validity follows the roadworthiness test (tehnični pregled). */
     val registrationExpiry: LocalDate? = null,
     val insuranceExpiry: LocalDate? = null,
+    /** The current insurance policy, scanned or entered by hand. */
+    val insurance: InsurancePolicy? = null,
     /** false for all-season tyres: no seasonal change reminders. */
     val seasonalTyres: Boolean = true,
     val intervals: Map<Category, IntervalSetting> = emptyMap(),

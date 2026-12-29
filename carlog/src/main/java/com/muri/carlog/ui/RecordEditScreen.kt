@@ -48,6 +48,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import com.muri.carlog.core.OcrParser
 import com.muri.carlog.core.Category
 import com.muri.carlog.core.ServiceItem
 import com.muri.carlog.core.VinDecoder
@@ -94,7 +95,7 @@ fun RecordEditScreen(vm: AppViewModel, draft: RecordDraft) {
                     if (scan.vin.isNotBlank() && vehicle != null && vehicle.vin.isNotBlank() &&
                         VinDecoder.normalize(vehicle.vin) != scan.vin
                     ) add(tr("VIN na dokumentu ({0}) se ne ujema z VIN vozila ({1}).", scan.vin, vehicle.vin))
-                    if (scan.confidence == "low") add(tr("Branje je negotovo: preverite vse podatke."))
+                    if (scan.confidence == "low" && scan.readBy != OcrParser.PHONE) add(tr("Branje je negotovo: preverite vse podatke."))
                     addAll(scan.warnings)
                     scan.rawText?.let { add(tr("{0} ni vrnil strukturiranih podatkov:\n{1}", vm.aiName, it)) }
                 }
@@ -106,7 +107,8 @@ fun RecordEditScreen(vm: AppViewModel, draft: RecordDraft) {
                             Text(tr("Dokument je prebran"), style = MaterialTheme.typography.titleSmall)
                         }
                         Text(
-                            tr("{0} je prebral dokument. Preverite in popravite podatke, nato shranite.", vm.aiName),
+                            if (scan.readBy == OcrParser.PHONE) tr("Telefon je prebral besedilo brez AI. Preverite in popravite podatke, nato shranite.")
+                            else tr("{0} je prebral dokument. Preverite in popravite podatke, nato shranite.", vm.aiName),
                             style = MaterialTheme.typography.bodyMedium,
                         )
                         warnings.forEach { w ->

@@ -16,6 +16,9 @@ import okhttp3.OkHttpClient
 import com.muri.carlog.notify.ReminderWorker
 import com.muri.carlog.ui.AppTheme
 import com.muri.carlog.ui.AppViewModel
+import com.muri.carlog.ui.InsuranceEditScreen
+import com.muri.carlog.ui.InsuranceScanScreen
+import com.muri.carlog.ui.InsuranceScreen
 import com.muri.carlog.ui.IntervalsScreen
 import com.muri.carlog.ui.ObdScreen
 import com.muri.carlog.ui.RecordDetailScreen
@@ -87,6 +90,18 @@ class MainActivity : ComponentActivity() {
                     is Screen.Obd -> {
                         val vehicle = vm.vehicle(screen.vehicleId)
                         if (vehicle != null) ObdScreen(vm, vehicle) else LaunchedEffect(Unit) { vm.back() }
+                    }
+                    is Screen.Insurance -> {
+                        val vehicle = vm.vehicle(screen.vehicleId)
+                        if (vehicle != null) InsuranceScreen(vm, vehicle) else LaunchedEffect(Unit) { vm.back() }
+                    }
+                    is Screen.InsuranceScan -> {
+                        val vehicle = vm.vehicle(screen.vehicleId)
+                        if (vehicle != null) InsuranceScanScreen(vm, vehicle) else LaunchedEffect(Unit) { vm.back() }
+                    }
+                    is Screen.InsuranceEdit -> {
+                        val draft = vm.insuranceDraft
+                        if (draft != null) InsuranceEditScreen(vm, screen.vehicleId, draft) else LaunchedEffect(Unit) { vm.back() }
                     }
                     is Screen.WebDecoder -> {
                         val draft = vm.vehicleDraft

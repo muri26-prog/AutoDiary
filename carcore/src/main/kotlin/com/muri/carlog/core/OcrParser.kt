@@ -147,9 +147,10 @@ object OcrParser {
         if (km == null) warnings += tr("Stanje kilometrov ni bilo prepoznano.")
 
         val recommendations = mutableListOf<String>()
-        val items = linkedMapOf<Category, ServiceItem>()
+        val items = mutableListOf<ServiceItem>()
         var nextDate: LocalDate? = null
         var nextKm: Int? = null
+        var lastWasItem = false
         for ((i, raw) in lines.withIndex()) {
             val line = raw.trim()
             val lower = line.lowercase()
@@ -157,27 +158,34 @@ object OcrParser {
                 val window = line + " " + lines.getOrElse(i + 1) { "" }
                 nextDate = findDates(window).firstOrNull { it.isAfter(date) }
                 nextKm = kmIn(window)
+                lastWasItem = false
                 continue
             }
             if (RECOMMEND.containsMatchIn(lower)) {
                 recommendations += line.take(160)
+                lastWasItem = false
                 continue
             }
-            val category = categoryOf(lower, date) ?: continue
-            if (category in items) continue // one item per kind of work
-            items[category] = ServiceItem(
-                category = category,
-                description = line.take(100),
-                partNumber = partNumber(line).orEmpty(),
-                cost = amounts(line).lastOrNull(),
-                position = when (category) {
-                    Category.BRAKES_FRONT -> tr("spredaj")
-                    Category.BRAKES_REAR -> tr("zadaj")
-                    else -> ""
-                },
-            )
+            if (isSummaryLine(lower)) { lastWasItem = false; continue }
+            val item = lineItem(line, date)
+            if (item != null) {
+                if (items.size < 60) items += item
+                lastWasItem = true
+                continue
+            }
+            // A short line under an item without numbers is usually its brand or detail ("SMAX").
+            if (lastWasItem && items.isNotEmpty() && line.length <= 24 && line.none(Char::isDigit) && line.count(Char::isLetter) >= 2) {
+                val last = items.last()
+                items[items.lastIndex] = last.copy(description = "${last.description} ($line)".take(100))
+            }
+            lastWasItem = false
         }
         if (items.isEmpty()) warnings += tr("Na dokumentu ni bilo prepoznanih znanih del. Dodajte jih ročno.")
+        val totalCost = total(lines)
+        val sum = items.mapNotNull { it.cost }.sum()
+        if (totalCost != null && items.count { it.cost != null } >= 2 && kotlin.math.abs(sum - totalCost) > 1.0) {
+            warnings += tr("Vsota postavk ({0}) se ne ujema s skupnim zneskom ({1}). Preverite ročno dopisane ali prečrtane zneske.", fmtNum(sum, 2), fmtNum(totalCost, 2))
+        }
 
         return ScanResult(
             record = ServiceRecord(
@@ -186,8 +194,8 @@ object OcrParser {
                 km = km,
                 workshop = workshop(lines).orEmpty(),
                 documentNumber = documentNumber(text).orEmpty(),
-                totalCost = total(lines),
-                items = items.values.toList(),
+                totalCost = totalCost,
+                items = items,
                 recommendations = recommendations,
                 nextServiceDate = nextDate,
                 nextServiceKm = nextKm,
@@ -199,8 +207,70 @@ object OcrParser {
             plate = "",
             confidence = "low",
             warnings = warnings,
+            readBy = PHONE,
         )
     }
+
+    /** [ScanResult.readBy] of a document read on the phone without AI. */
+    const val PHONE = "phone"
+
+    private val SUMMARY = Regex(
+        "^(skupaj|za pla[cč]ilo|znesek|osnova|ddv|pdv|mwst|ust\\.|vat|iva|popust|rabat|od:|neto|netto|brutto|gesamt|summe|zu zahlen|total|subtotal|importe|base imponible|" +
+            "datum|date|zapade|rok pla[cč]ila|valuta|f[aä]llig|[sš]tevilka|referenca|sklic|kraj|iban|trr|swift|bic|ra[cč]un [sš]t|id za ddv|dav[cč]na|mati[cč]na|tel|fax|e-?mail|www|" +
+            "gotovina|kartica|pla[cč]ano|pla[cč]ilo|stran|page|seite)\\b",
+    )
+
+    /** Totals, VAT and header fields, which carry amounts but are not work done. */
+    private fun isSummaryLine(lower: String): Boolean =
+        SUMMARY.containsMatchIn(lower) || Regex("\\b(skupaj|za pla[cč]ilo|gesamtbetrag|total due|zu zahlen|ddv|mwst)\\b").containsMatchIn(lower)
+
+    private val QUANTITY = Regex("(?iu)(?<=^|\\s)(\\d+(?:[.,]\\d+)?)\\s?(kom|kos|grt|gar|kpl|set|stk|st[uü]ck|pcs|pc|x|l|lit|ltr|h|ur|ure)\\b\\.?")
+
+    /**
+     * One row of an invoice table: description, quantity and the row's amount (the last money
+     * column, usually the value after discount with VAT). Rows that name a known job get its
+     * category; other parts are repairs, labour and consumables are "Drugo".
+     */
+    fun lineItem(line: String, date: LocalDate? = null): ServiceItem? {
+        val lower = line.lowercase()
+        val segments = line.split(Regex("\\s{3,}|\\t")).map { it.trim() }.filter { it.isNotEmpty() }
+        val first = segments.firstOrNull().orEmpty()
+        var description = if (segments.size > 1 && first.count(Char::isLetter) >= 3) first else {
+            val cut = listOfNotNull(QUANTITY.find(line)?.range?.first, moneyRanges(line).firstOrNull()?.first).minOrNull() ?: line.length
+            line.substring(0, cut)
+        }
+        description = description.trim().trimEnd(',', ';', ':', '-').trim().replace(Regex("\\s+"), " ")
+        if (description.count(Char::isLetter) < 3) return null
+        val rest = line.substring(minOf(line.length, line.indexOf(description.take(8)).coerceAtLeast(0) + description.length))
+        val cost = moneyRanges(rest).lastOrNull()?.let { rest.substring(it) }?.let { amounts(it).firstOrNull() }
+        val category = categoryOf(lower, date)
+        if (cost == null && (category == null || line.length > 90)) return null
+        val quantity = QUANTITY.find(rest)?.let { m ->
+            val n = m.groupValues[1].replace(Regex("[.,]0+$"), "")
+            "$n ${m.groupValues[2].lowercase()}"
+        }.orEmpty()
+        val folded = InsuranceCheck.fold(lower)
+        return ServiceItem(
+            category = category ?: when {
+                Regex("\\b(delo|dela|ur[ae]? dela|storitev|storitve|montaz\\w*|arbeit\\w*|lohn|labou?r|mano de obra|work)\\b").containsMatchIn(folded) -> Category.OTHER
+                Regex("potrosn|drobni material|material|verbrauch|kleinteil|consumable|ekolog|odpad|taksa|gebuhr|fee").containsMatchIn(folded) -> Category.OTHER
+                else -> Category.REPAIR
+            },
+            description = description.take(100),
+            partNumber = partNumber(description).orEmpty(),
+            quantity = quantity,
+            cost = cost,
+            position = when (category) {
+                Category.BRAKES_FRONT -> tr("spredaj")
+                Category.BRAKES_REAR -> tr("zadaj")
+                else -> ""
+            },
+        )
+    }
+
+    /** Money amounts on a line, without percentages ("10,00 %") and VAT rates. */
+    private fun moneyRanges(line: String): List<IntRange> =
+        Regex("(?<![\\d.,])(\\d{1,3}(?:\\.\\d{3})+,\\d{2}|\\d+,\\d{2}|\\d+\\.\\d{2})(?![\\d])(?!\\s?%)").findAll(line).map { it.range }.toList()
 
     /** Keyword rules in Slovenian, German and English. Order matters: specific before generic. */
     fun categoryOf(lower: String, date: LocalDate? = null): Category? {
@@ -228,7 +298,7 @@ object OcrParser {
             has("letn", "sommerreifen", "summer tyre", "summer tire") && has("pnevmat", "gum", "reifen", "tyre", "tire") -> Category.TYRES_SUMMER
             Regex("\\b\\d{3}/\\d{2}\\s?z?r\\s?\\d{2}\\b").containsMatchIn(lower) || has("nova pnevmatik", "nove pnevmatik", "neue reifen", "new tyre", "new tire") -> Category.TYRES_NEW
             has("menjava pnevmatik", "montaža pnevmatik", "montaza pnevmatik", "menjava gum", "reifenwechsel", "tyre change") -> seasonFor(date)
-            has("amortizer", "blažilnik", "blazilnik", "vzmet", "stoßdämpfer", "stossdampfer", "shock absorber", "homokinet", "silent", "ležaj kolesa", "lezaj kolesa") -> Category.SUSPENSION
+            has("amortizer", "blažilnik", "blazilnik", "vzmet", "vilic", "querlenker", "control arm", "spona", "končnik", "koncnik", "stabilizator", "uležaj", "ulezaj", "spurstange", "brazo de suspension", "amortiguador", "stoßdämpfer", "stossdampfer", "shock absorber", "homokinet", "silent", "ležaj kolesa", "lezaj kolesa") -> Category.SUSPENSION
             has("izpuh", "katalizator", "dpf", "filter trdih delcev", "auspuff", "exhaust") -> Category.EXHAUST
             has("tehnični pregled", "tehnicni pregled", "hauptuntersuchung", "tüv", "roadworthiness") -> Category.INSPECTION
             has("redni servis", "mali servis", "veliki servis", "servisni pregled", "inšpekcij", "inspekcij", "inspektion", "longlife", "service package") -> Category.SERVICE
@@ -312,8 +382,10 @@ object OcrParser {
     }
 
     private fun documentNumber(text: String): String? =
-        Regex("(?iu)(račun|racun|delovni nalog|nalog|invoice|rechnung)\\s*(št\\.?|st\\.?|nr\\.?|no\\.?|#)?\\s*[:.]?\\s*([A-Z0-9][A-Z0-9/\\-]{2,20})")
-            .find(text)?.groupValues?.get(3)?.takeIf { it.any(Char::isDigit) }
+        Regex("(?iu)(?<!\\p{L})(račun|racun|delovni nalog|nalog|invoice|rechnung|factura)[ \\t]*(št\\.?|st\\.?|nr\\.?|no\\.?|#)?[ \\t]*[:.]?[ \\t]*([A-Z0-9][A-Z0-9/\\-]{2,20})")
+            .findAll(text).map { it.groupValues[3] }.firstOrNull { it.count(Char::isDigit) >= 2 }
+            ?: Regex("(?imu)^[ \\t]*(številka|stevilka|št\\.|nummer|nr\\.|number|n[º°o]\\.?|n[uú]mero)[ \\t]*(računa|racuna|dokumenta|naloga)?[ \\t]*[:.]?[ \\t]*([A-Z0-9][A-Z0-9/\\-]{2,20})")
+                .findAll(text).map { it.groupValues[3] }.firstOrNull { it.count(Char::isDigit) >= 3 }
 
     /** First line that looks like a company name (d.o.o., s.p., GmbH ...). */
     private fun workshop(lines: List<String>): String? =

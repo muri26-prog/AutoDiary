@@ -6,9 +6,11 @@
 \nPozor: VIN v besedilu ({0}) se razlikuje od vpisanega.	\nNote: the VIN in the text ({0}) differs from the one entered.	\nAchtung: Die FIN im Text ({0}) weicht von der eingegebenen ab.	\nAtención: el VIN del texto ({0}) es distinto del introducido.
 Berem besedilo na telefonu …	Reading the text on the phone …	Text wird auf dem Telefon gelesen …	Leyendo el texto en el teléfono …
 Datoteke ni bilo mogoče uvoziti: {0}	The file could not be imported: {0}	Die Datei konnte nicht importiert werden: {0}	No se pudo importar el archivo: {0}
+Datum poteka police ni bil prepoznan.	Policy expiry date was not recognised.	Ablaufdatum der Police wurde nicht erkannt.	No se ha reconocido la fecha de vencimiento de la póliza.
 Evropski odpoklici (Safety Gate): tedenska poročila {0}/{1} …	European recalls (Safety Gate): weekly reports {0}/{1} …	Europäische Rückrufe (Safety Gate): Wochenberichte {0}/{1} …	Llamadas a revisión europeas (Safety Gate): informes semanales {0}/{1} …
 Intervali posodobljeni za {0}.	Intervals updated for {0}.	Intervalle für {0} aktualisiert.	Intervalos actualizados para {0}.
 Iščem sliko …	Looking for a picture …	Bild wird gesucht …	Buscando una imagen …
+Kritja niso bila prepoznana. Označite jih ročno.	Covers were not recognised. Tick them by hand.	Deckungen wurden nicht erkannt. Kreuzen Sie sie von Hand an.	No se han reconocido las coberturas. Márquelas a mano.
 Meritev shranjena: {0}.	Reading saved: {0}.	Messung gespeichert: {0}.	Lectura guardada: {0}.
 NHTSA ni dosegljiva: {0}	NHTSA is not reachable: {0}	NHTSA ist nicht erreichbar: {0}	NHTSA no está disponible: {0}
 Na dokumentu ni bilo prepoznanega besedila. Poskusite z ostrejšo, bolje osvetljeno fotografijo.	No text was found on the document. Try a sharper, better lit photo.	Auf dem Dokument wurde kein Text erkannt. Versuchen Sie ein schärferes, besser beleuchtetes Foto.	No se reconoció texto en el documento. Pruebe con una foto más nítida y mejor iluminada.
@@ -17,14 +19,18 @@ Najdeno: {0} odpoklicev (EU {1}, ZDA {2}), {3} znanih težav.	Found: {0} recalls
 Najdeno: {0} znanih težav, {1} odpoklicev.	Found: {0} known issues, {1} recalls.	Gefunden: {0} bekannte Probleme, {1} Rückrufe.	Encontrado: {0} problemas conocidos, {1} llamadas a revisión.
 Napaka: {0}	Error: {0}	Fehler: {0}	Error: {0}
 Odložišče je prazno. Na strani dekoderja označite rezultat, ga kopirajte in tapnite znova.	The clipboard is empty. Select the result on the decoder page, copy it and tap again.	Die Zwischenablage ist leer. Markieren Sie das Ergebnis auf der Decoder-Seite, kopieren Sie es und tippen Sie erneut.	El portapapeles está vacío. Seleccione el resultado en la página del decodificador, cópielo y vuelva a tocar.
+Polica shranjena	Policy saved	Police gespeichert	Póliza guardada
+Prebrano brez AI: kritja, franšize in izključitve so približni. Preverite vse.	Read without AI: covers, excesses and exclusions are approximate. Check everything.	Ohne KI gelesen: Deckungen, Selbstbeteiligungen und Ausschlüsse sind ungefähr. Prüfen Sie alles.	Leído sin IA: coberturas, franquicias y exclusiones son aproximadas. Revíselo todo.
 Preverjam odpoklice in pritožbe lastnikov …	Checking recalls and owner complaints …	Rückrufe und Beschwerden von Haltern werden geprüft …	Comprobando llamadas a revisión y quejas de propietarios …
 Prvič prenašam evropsko bazo odpoklicev (nekaj MB, do 1 minute) …	Downloading the European recall database for the first time (a few MB, up to 1 minute) …	Die europäische Rückrufdatenbank wird zum ersten Mal geladen (einige MB, bis zu 1 Minute) …	Descargando por primera vez la base europea de llamadas a revisión (unos MB, hasta 1 minuto) …
+Registrska številka na polici ({0}) se ne ujema z vozilom ({1}).	Plate on the policy ({0}) does not match the vehicle ({1}).	Kennzeichen auf der Police ({0}) passt nicht zum Fahrzeug ({1}).	La matrícula de la póliza ({0}) no coincide con el vehículo ({1}).
 Slika: {0}	Picture: {0}	Bild: {0}	Imagen: {0}
 Slikajte prometno dovoljenje (polja P.5, V.9, F.1, G) in tapnite "Preberi podatke na telefonu".	Take a photo of the registration certificate (fields P.5, V.9, F.1, G) and tap "Read data on the phone".	Fotografieren Sie den Fahrzeugschein (Felder P.5, V.9, F.1, G) und tippen Sie auf „Daten auf dem Telefon lesen“.	Haga una foto del permiso de circulación (campos P.5, V.9, F.1, G) y toque «Leer datos en el teléfono».
 Spletni dekoder	Online decoder	Online-Decoder	Decodificador online
 Strani ni bilo mogoče dodati: {0}	The page could not be added: {0}	Die Seite konnte nicht hinzugefügt werden: {0}	No se pudo añadir la página: {0}
 Uvoženo: {0} vozil, {1} zapisov.	Imported: {0} vehicles, {1} records.	Importiert: {0} Fahrzeuge, {1} Einträge.	Importado: {0} vehículos, {1} registros.
 V kopiranem besedilu ni bilo podatkov oblike "Oznaka: vrednost". Kopirajte samo tabelo z rezultatom.	The copied text has no data in the form "Label: value". Copy only the result table.	Der kopierte Text enthält keine Angaben der Form „Bezeichnung: Wert“. Kopieren Sie nur die Ergebnistabelle.	El texto copiado no tiene datos con la forma «Etiqueta: valor». Copie solo la tabla del resultado.
+VIN na polici ({0}) se ne ujema z VIN vozila ({1}).	VIN on the policy ({0}) does not match the vehicle VIN ({1}).	FIN auf der Police ({0}) passt nicht zur FIN des Fahrzeugs ({1}).	El VIN de la póliza ({0}) no coincide con el VIN del vehículo ({1}).
 Vnesite VIN ali vsaj znamko in model.	Enter the VIN or at least the make and model.	Geben Sie die FIN oder mindestens Marke und Modell ein.	Introduzca el VIN o al menos la marca y el modelo.
 Wikipedia trenutno ni dosegljiva ({0}). Poskusite kasneje.	Wikipedia is not reachable right now ({0}). Try again later.	Wikipedia ist gerade nicht erreichbar ({0}). Versuchen Sie es später.	Wikipedia no está disponible ahora ({0}). Inténtelo más tarde.
 Za "{0}" na Wikipediji ni slike. Preverite znamko in model (npr. "Octavia", ne "Octavia Combi RS").	Wikipedia has no picture for "{0}". Check the make and model (e.g. "Octavia", not "Octavia Combi RS").	Wikipedia hat kein Bild für „{0}“. Prüfen Sie Marke und Modell (z. B. „Octavia“, nicht „Octavia Combi RS“).	Wikipedia no tiene imagen de «{0}». Compruebe la marca y el modelo (p. ej., «Octavia», no «Octavia Combi RS»).
@@ -37,10 +43,14 @@ Zbiram podatke o vozilu …	Collecting vehicle data …	Fahrzeugdaten werden ges
 napaka omrežja	network error	Netzwerkfehler	error de red
 {0} bere dokument …	{0} is reading the document …	{0} liest das Dokument …	{0} está leyendo el documento …
 {0} bere servisni dokument …	{0} is reading the service document …	{0} liest das Servicedokument …	{0} está leyendo el documento del taller …
+{0} bere zavarovalno polico …	{0} is reading the insurance policy …	{0} liest die Versicherungspolice …	{0} está leyendo la póliza de seguro …
 {0} išče dodatne podatke o VIN …	{0} is looking for more VIN data …	{0} sucht weitere Daten zur FIN …	{0} busca más datos del VIN …
 {0} išče znane težave in odpoklice za {1} …	{0} is looking for known issues and recalls for {1} …	{0} sucht bekannte Probleme und Rückrufe für {1} …	{0} busca problemas conocidos y llamadas a revisión para {1} …
+{0} meni, da to ni zavarovalna polica.	{0} thinks this is not an insurance policy.	{0} meint, dass dies keine Versicherungspolice ist.	{0} cree que esto no es una póliza de seguro.
 {0} ni vrnil berljivega odgovora.\n\n{1}	{0} did not return a readable answer.\n\n{1}	{0} hat keine lesbare Antwort geliefert.\n\n{1}	{0} no devolvió una respuesta legible.\n\n{1}
 {0} ni vrnil intervalov.	{0} returned no intervals.	{0} hat keine Intervalle geliefert.	{0} no devolvió intervalos.
+{0} ni vrnil strukturiranih podatkov:\n{1}	{0} returned no structured data:\n{1}	{0} hat keine strukturierten Daten geliefert:\n{1}	{0} no devolvió datos estructurados:\n{1}
+{0} preverja polico …	{0} is checking the policy …	{0} prüft die Police …	{0} está revisando la póliza …
 {0} raziskuje servisne intervale za {1} …	{0} is researching service intervals for {1} …	{0} recherchiert Wartungsintervalle für {1} …	{0} está investigando los intervalos de mantenimiento de {1} …
 {0}: prevzetih {1} podatkov; prazna polja izpolnjena.{2}	{0}: {1} details taken over; empty fields filled.{2}	{0}: {1} Angaben übernommen; leere Felder ausgefüllt.{2}	{0}: {1} datos importados; campos vacíos completados.{2}
 {0}: {1} znanih težav, {2} odpoklicev ({3}).	{0}: {1} known issues, {2} recalls ({3}).	{0}: {1} bekannte Probleme, {2} Rückrufe ({3}).	{0}: {1} problemas conocidos, {2} llamadas a revisión ({3}).
@@ -64,9 +74,158 @@ V redu	OK	OK	Aceptar
 Iz prilepljenega besedila: {0}.	From the pasted text: {0}.	Aus dem eingefügten Text: {0}.	Del texto pegado: {0}.
 Spletni dekoder (prilepljeno)	Online decoder (pasted)	Online-Decoder (eingefügt)	Decodificador online (pegado)
 {0} podatek|{0} podatka|{0} podatki|{0} podatkov	{0} detail|{0} details	{0} Angabe|{0} Angaben	{0} dato|{0} datos
+ ali 	 or 	 oder 	 o 
+AO plus	Liability plus	Haftpflicht plus	Responsabilidad civil plus
+Asistenca	Assistance	Pannenhilfe	Asistencia
+Bonus se po škodi ne zniža.	The no-claims bonus is not reduced after a claim.	Der Schadenfreiheitsrabatt sinkt nach einem Schaden nicht.	La bonificación no baja tras un siniestro.
+Delni kasko	Partial casco	Teilkasko	Terceros ampliado
+Delno krito	Partly covered	Teilweise gedeckt	Cubierto en parte
+Drug voznik je kriv za nesrečo	The other driver caused the accident	Der andere Fahrer hat den Unfall verursacht	El otro conductor causó el accidente
+Kasko (polni)	Fully comprehensive (casco)	Vollkasko	Todo riesgo
+Ko povzročitelj ni znan, škodo na vozilu krije le kasko ali parkirno kritje. Škodo takoj prijavite policiji.	When the culprit is unknown, damage to your car is covered only by comprehensive or parking cover. Report it to the police straight away.	Ist der Verursacher unbekannt, zahlt nur die Vollkasko oder eine Parkschadendeckung den Schaden an Ihrem Auto. Melden Sie ihn sofort der Polizei.	Si no se conoce al causante, los daños a su coche solo los cubre el todo riesgo o una cobertura de aparcamiento. Denúncielo a la policía de inmediato.
+Kraja	Theft	Diebstahl	Robo
+Kraja vozila ali delov in vlom.	Theft of the vehicle or its parts, and break-ins.	Diebstahl des Fahrzeugs oder von Teilen und Einbruch.	Robo del vehículo o de piezas y robo con fuerza.
+Kraja vozila ali vlom	Car stolen or broken into	Fahrzeugdiebstahl oder Einbruch	Robo del vehículo o robo con fuerza
+Kraja, požar, naravne nesreče, steklo in trk z živaljo; ne škoda, ki jo povzročite sami.	Theft, fire, natural events, glass and collision with animals; not damage you cause yourself.	Diebstahl, Brand, Naturgefahren, Glas und Zusammenstoß mit Tieren; nicht selbst verursachte Schäden.	Robo, incendio, fenómenos naturales, lunas y choque con animales; no los daños que cause usted.
+Krajo krijeta delni in polni kasko ali posebno kritje za krajo. Takoj obvestite policijo; ključi ne smejo ostati v vozilu.	Theft is covered by partial and full casco or a separate theft cover. Tell the police at once; the keys must not have been left in the car.	Diebstahl zahlen Teil- und Vollkasko oder eine eigene Diebstahldeckung. Informieren Sie sofort die Polizei; die Schlüssel dürfen nicht im Auto gelassen worden sein.	El robo lo cubren el terceros ampliado, el todo riesgo o una cobertura de robo propia. Avise enseguida a la policía; las llaves no deben haberse dejado en el coche.
+Kuna ali glodalci (pregrizeni kabli)	Marten or rodents (chewed cables)	Marder oder Nagetiere (zerbissene Kabel)	Garduña o roedores (cables mordidos)
+Lastno škodo, ko ste sami krivi (trk, zdrs s ceste, udarec v steber), krije le polni kasko, običajno z odbitno franšizo.	Damage to your own car when you are at fault (crash, leaving the road, hitting a post) is covered only by full casco, usually with an excess.	Eigene Schäden bei Selbstverschulden (Unfall, Abkommen von der Straße, Pfosten) zahlt nur die Vollkasko, meist mit Selbstbeteiligung.	Los daños propios cuando la culpa es suya (choque, salida de la vía, golpe contra un poste) solo los cubre el todo riesgo, normalmente con franquicia.
+Na polici ni prepoznanih kritij. Dodajte jih z Uredi ali preberite polico z AI.	No covers recognised on the policy. Add them with Edit or read the policy with AI.	Keine Deckungen auf der Police erkannt. Fügen Sie sie mit Bearbeiten hinzu oder lesen Sie die Police mit KI.	No se han reconocido coberturas en la póliza. Añádalas con Editar o lea la póliza con IA.
+Nadomestno vozilo	Replacement car	Ersatzfahrzeug	Vehículo de sustitución
+Namerne poškodbe krije polni kasko; delni kasko jih običajno ne. Škodo prijavite policiji.	Deliberate damage is covered by full casco; partial casco usually does not cover it. Report it to the police.	Mutwillige Beschädigung zahlt die Vollkasko; die Teilkasko meist nicht. Melden Sie sie der Polizei.	Los daños intencionados los cubre el todo riesgo; el terceros ampliado normalmente no. Denúncielos a la policía.
+Naravne nesreče	Natural events	Naturgefahren	Fenómenos naturales
+Naravne nesreče krijeta delni in polni kasko ali posebno kritje za točo in vihar.	Natural events are covered by partial and full casco or a separate hail and storm cover.	Naturgefahren zahlen Teil- und Vollkasko oder eine eigene Hagel- und Sturmdeckung.	Los fenómenos naturales los cubren el terceros ampliado, el todo riesgo o una cobertura propia de granizo y tormenta.
+Nezgodno zavarovanje voznika in potnikov	Personal accident cover for driver and passengers	Insassen-Unfallversicherung (Fahrer und Mitfahrer)	Seguro de accidentes del conductor y los ocupantes
+Neznan povzročitelj ali parkirišče	Unknown culprit or car park	Unbekannter Verursacher oder Parkplatz	Causante desconocido o aparcamiento
+Ni jasno	Unclear	Unklar	No está claro
+Ni police	No policy	Keine Police	Sin póliza
+Obvezno zavarovanje (AO)	Third-party liability (compulsory)	Kfz-Haftpflicht (Pflicht)	Responsabilidad civil obligatoria
+Okvara ali vleka	Breakdown or towing	Panne oder Abschleppen	Avería o grúa
+Parkirna škoda	Parking damage	Parkschaden	Daños en aparcamiento
+Plača zavarovalnica povzročitelja	The other driver's insurer pays	Versicherung des Verursachers zahlt	Paga la aseguradora del causante
+Pnevmatike in platišča	Tyres and wheels	Reifen und Felgen	Neumáticos y llantas
+Pnevmatike in platišča običajno krije le posebno kritje; kasko jih pogosto izključi, če ni poškodovano še kaj drugega.	Tyres and wheels are usually covered only by a separate cover; casco often excludes them unless something else is damaged too.	Reifen und Felgen deckt meist nur eine eigene Deckung; die Kasko schließt sie oft aus, wenn nicht noch etwas anderes beschädigt ist.	Los neumáticos y llantas suelen cubrirse solo con una cobertura propia; el seguro a menudo los excluye si no hay otros daños.
+Polica je potekla {0}. Preverite, ali imate novo.	The policy expired on {0}. Check whether you have a new one.	Die Police ist am {0} abgelaufen. Prüfen Sie, ob Sie eine neue haben.	La póliza venció el {0}. Compruebe si tiene una nueva.
+Potnike krije obvezno zavarovanje voznika, ki je kriv. Voznika, ki je sam kriv, krije le AO plus ali nezgodno zavarovanje.	Passengers are covered by the liability insurance of the driver at fault. A driver who caused the accident is covered only by liability plus or personal accident cover.	Mitfahrer zahlt die Haftpflicht des schuldigen Fahrers. Den Fahrer, der den Unfall selbst verursacht hat, deckt nur Haftpflicht plus oder eine Insassen-Unfallversicherung.	A los ocupantes los cubre la responsabilidad civil del conductor culpable. Al conductor que causó el accidente solo lo cubre la responsabilidad civil plus o un seguro de accidentes.
+Povzročil sem škodo drugemu vozilu ali osebi	I damaged another car or hurt someone	Ich habe ein anderes Fahrzeug oder eine Person geschädigt	He causado daños a otro vehículo o a una persona
+Poškodba na parkirišču, ko povzročitelj ni znan.	Damage in a car park when the culprit is unknown.	Schaden auf dem Parkplatz bei unbekanntem Verursacher.	Daños en un aparcamiento cuando no se conoce al causante.
+Poškodba pnevmatik ali platišč.	Damage to tyres or wheels.	Schaden an Reifen oder Felgen.	Daños en neumáticos o llantas.
+Poškodbe voznika ali potnikov	Driver or passengers injured	Fahrer oder Mitfahrer verletzt	Conductor u ocupantes heridos
+Poškodbe voznika, ko je sam kriv za nesrečo, in dodatne ugodnosti k obveznemu zavarovanju.	Injuries of the driver when they caused the accident, plus extra benefits on top of liability cover.	Verletzungen des Fahrers, wenn er den Unfall selbst verursacht hat, und Zusatzleistungen zur Haftpflicht.	Lesiones del conductor cuando él causó el accidente y ventajas extra sobre la responsabilidad civil.
+Poškodovana pnevmatika ali platišče	Damaged tyre or wheel	Beschädigter Reifen oder Felge	Neumático o llanta dañados
+Požar	Fire	Brand	Incendio
+Požar krijeta delni in polni kasko.	Fire is covered by partial and full casco.	Brand zahlen Teil- und Vollkasko.	El incendio lo cubren el terceros ampliado y el todo riesgo.
+Požar, eksplozija, udar strele.	Fire, explosion, lightning.	Brand, Explosion, Blitzschlag.	Incendio, explosión, rayo.
+Pravna zaščita	Legal protection	Verkehrsrechtsschutz	Defensa jurídica
+Razbito ali počeno steklo	Broken or cracked glass	Gebrochene oder gesprungene Scheibe	Luna rota o agrietada
+Smrt, invalidnost ali poškodbe voznika in potnikov.	Death, disability or injury of the driver and passengers.	Tod, Invalidität oder Verletzung von Fahrer und Mitfahrern.	Muerte, invalidez o lesiones del conductor y los ocupantes.
+Stekla	Glass	Glas	Lunas
+Steklo krije zavarovanje stekel ali kasko; pri nekaterih zavarovalnicah le vetrobransko steklo.	Glass is covered by glass insurance or casco; with some insurers only the windscreen.	Glas deckt eine Glasversicherung oder die Kasko; bei manchen Versicherern nur die Windschutzscheibe.	Las lunas las cubre un seguro de lunas o el seguro a todo riesgo; en algunas aseguradoras solo el parabrisas.
+Stroški odvetnika in sodišča po prometni nesreči.	Lawyer and court costs after a road accident.	Anwalts- und Gerichtskosten nach einem Verkehrsunfall.	Gastos de abogado y tribunales tras un accidente de tráfico.
+Toča, vihar, poplava, padlo drevo	Hail, storm, flood, fallen tree	Hagel, Sturm, Überschwemmung, umgestürzter Baum	Granizo, tormenta, inundación, árbol caído
+Toča, vihar, poplava, udar strele, padajoče drevo.	Hail, storm, flood, lightning, falling trees.	Hagel, Sturm, Überschwemmung, Blitzschlag, umstürzende Bäume.	Granizo, tormenta, inundación, rayo, caída de árboles.
+Trk z divjadjo	Collision with wildlife	Wildunfall	Choque con animales salvajes
+Trk z divjadjo krijeta kasko ali kritje za živali. Pokličite policijo ali lovsko družino, da izda potrdilo.	Collisions with wildlife are covered by casco or an animal cover. Call the police or the local hunters to get a certificate.	Wildunfälle zahlen Kasko oder eine Tierdeckung. Rufen Sie die Polizei oder den Jagdpächter, damit eine Bestätigung ausgestellt wird.	El choque con animales salvajes lo cubre el seguro a todo riesgo o una cobertura de animales. Llame a la policía o al coto de caza para obtener un certificado.
+Trk z divjadjo, poškodbe kun in glodalcev.	Collisions with wildlife, damage by martens and rodents.	Wildunfälle, Marder- und Nagetierbisse.	Choques con animales salvajes, daños de garduñas y roedores.
+Ugrize kun pogosto krije le dodatno kritje ali polni kasko, včasih brez posledične škode na motorju.	Marten bites are often covered only by an extra cover or full casco, sometimes without consequential engine damage.	Marderbisse deckt oft nur eine Zusatzdeckung oder die Vollkasko, manchmal ohne Folgeschäden am Motor.	Las mordeduras de garduña a menudo solo las cubre una cobertura extra o el todo riesgo, a veces sin los daños consecuentes al motor.
+Vandalizem (praske, razbito ogledalo)	Vandalism (scratches, broken mirror)	Vandalismus (Kratzer, abgebrochener Spiegel)	Vandalismo (arañazos, retrovisor roto)
+Verjetno krito	Probably covered	Wahrscheinlich gedeckt	Probablemente cubierto
+Verjetno ni krito	Probably not covered	Wahrscheinlich nicht gedeckt	Probablemente no cubierto
+Vetrobransko, stransko in zadnje steklo.	Windscreen, side and rear windows.	Windschutz-, Seiten- und Heckscheibe.	Parabrisas, lunas laterales y luneta trasera.
+Vleka, pomoč na cesti, prenočišče in vrnitev domov.	Towing, roadside help, overnight stay and getting home.	Abschleppen, Pannenhilfe, Übernachtung und Heimreise.	Grúa, ayuda en carretera, alojamiento y regreso a casa.
+Vleko in pomoč na cesti krije asistenca. Pokličite številko asistence, preden naročite vleko sami.	Towing and roadside help are covered by assistance. Call the assistance number before you order a tow truck yourself.	Abschleppen und Pannenhilfe deckt der Schutzbrief. Rufen Sie die Nummer der Pannenhilfe an, bevor Sie selbst einen Abschleppdienst bestellen.	La grúa y la ayuda en carretera las cubre la asistencia. Llame al número de asistencia antes de pedir usted una grúa.
+Vozilo za čas popravila ali po kraji.	A car while yours is repaired or after theft.	Ein Fahrzeug während der Reparatur oder nach Diebstahl.	Un vehículo durante la reparación o tras un robo.
+Za to škodo potrebujete: {0}.	For this damage you need: {0}.	Für diesen Schaden brauchen Sie: {0}.	Para estos daños necesita: {0}.
+Zaščita bonusa	Bonus protection	Rabattschutz	Protección de bonificación
+telefon	phone	Telefon	teléfono
+Škoda na mojem vozilu, ko sem sam kriv	Damage to my car when I am at fault	Schaden am eigenen Auto bei Selbstverschulden	Daños en mi coche cuando la culpa es mía
+Škoda na vašem vozilu, tudi ko ste sami krivi, ob vandalizmu ali neznanem povzročitelju.	Damage to your car, also when you are at fault, from vandalism or an unknown culprit.	Schäden am eigenen Auto, auch bei Selbstverschulden, durch Vandalismus oder unbekannte Verursacher.	Daños en su coche, también cuando la culpa es suya, por vandalismo o causante desconocido.
+Škoda, ki jo z vozilom povzročite drugim osebam in njihovemu premoženju.	Damage you cause with the car to other people and their property.	Schäden, die Sie mit dem Fahrzeug anderen Personen und deren Eigentum zufügen.	Daños que cause con el vehículo a otras personas y a sus bienes.
+Škodo drugim plača vaše obvezno zavarovanje (AO). Škodo na vašem vozilu krije le kasko.	Damage to others is paid by your liability insurance. Damage to your own car is covered only by casco.	Schäden anderer zahlt Ihre Haftpflicht. Den Schaden an Ihrem eigenen Auto zahlt nur die Kasko.	Los daños a otros los paga su responsabilidad civil. Los daños a su propio coche solo los cubre el seguro a todo riesgo.
+Škodo na vašem vozilu in vaše poškodbe plača zavarovalnica povzročitelja iz njegovega obveznega zavarovanja. Zapišite njegovo registrsko številko, zavarovalnico in številko police (evropsko poročilo o nesreči). S kaskom lahko škodo prijavite tudi svoji zavarovalnici, ki nato terja povzročitelja.	Damage to your car and your injuries are paid by the other driver's insurer from their liability cover. Write down their plate, insurer and policy number (European accident statement). With casco you can also report it to your own insurer, who then claims from the other driver.	Den Schaden an Ihrem Auto und Ihre Verletzungen zahlt die Haftpflicht des Verursachers. Notieren Sie Kennzeichen, Versicherer und Policennummer (Europäischer Unfallbericht). Mit Kasko können Sie den Schaden auch Ihrem Versicherer melden, der sich das Geld vom Verursacher zurückholt.	Los daños a su coche y sus lesiones los paga la aseguradora del causante con su responsabilidad civil. Anote su matrícula, aseguradora y número de póliza (parte amistoso europeo). Con todo riesgo también puede declararlo a su aseguradora, que luego reclama al causante.
+Živali in divjad	Animals and wildlife	Tiere und Wild	Animales y fauna
+Ali me polica krije?	Am I covered?	Bin ich versichert?	¿Me cubre la póliza?
+Ali opišite škodo s svojimi besedami, {0} pa jo preveri po vaši polici in pogojih:	Or describe the damage in your own words, and {0} checks it against your policy and terms:	Oder beschreiben Sie den Schaden mit eigenen Worten, und {0} prüft ihn anhand Ihrer Police und Bedingungen:	O describa los daños con sus palabras y {0} lo comprobará con su póliza y condiciones:
+Bonus / malus	Bonus / malus	Schadenfreiheitsklasse	Bonificación / malus
+Branje na telefonu najde zavarovalnico, datume, številke in običajna kritja; celotno besedilo ostane za iskanje. Z API ključem v Nastavitvah AI prebere še izključitve in franšize.	Reading on the phone finds the insurer, dates, numbers and common covers; the full text is kept for searching. With an API key in Settings, AI also reads exclusions and excesses.	Das Lesen auf dem Handy findet Versicherer, Daten, Nummern und übliche Deckungen; der ganze Text bleibt für die Suche. Mit API-Schlüssel in den Einstellungen liest die KI auch Ausschlüsse und Selbstbeteiligungen.	La lectura en el teléfono encuentra la aseguradora, fechas, números y coberturas habituales; el texto completo se guarda para buscar. Con una clave API en Ajustes, la IA lee también exclusiones y franquicias.
+Ena vrstica = ena točka, npr. "ključi v vozilu niso kriti".	One line = one point, e.g. "keys left in the car are not covered".	Eine Zeile = ein Punkt, z. B. "Schlüssel im Auto nicht versichert".	Una línea = un punto, p. ej. "llaves dentro del coche no cubiertas".
+Fotografirajte vozila, položaj na cesti, poškodbe in prometne znake. Zapišite priče.	Photograph the cars, their position on the road, the damage and road signs. Note down witnesses.	Fotografieren Sie die Fahrzeuge, ihre Lage auf der Straße, die Schäden und Verkehrszeichen. Notieren Sie Zeugen.	Fotografíe los vehículos, su posición en la vía, los daños y las señales. Anote los testigos.
+Franšiza	Excess	Selbstbeteiligung	Franquicia
+Franšiza: {0}	Excess: {0}	Selbstbeteiligung: {0}	Franquicia: {0}
+Izberite, kaj se je zgodilo:	Choose what happened:	Wählen Sie, was passiert ist:	Elija qué ha pasado:
+Izbrisani bodo podatki police in skenirane strani. Datum poteka zavarovanja ostane.	The policy data and scanned pages will be deleted. The insurance expiry date stays.	Policendaten und gescannte Seiten werden gelöscht. Das Ablaufdatum der Versicherung bleibt.	Se borrarán los datos de la póliza y las páginas escaneadas. La fecha de vencimiento del seguro se conserva.
+Izbrišem polico?	Delete the policy?	Police löschen?	¿Borrar la póliza?
+Izbriši	Delete	Löschen	Borrar
+Izključitve	Exclusions	Ausschlüsse	Exclusiones
+Izključitve in obveznosti	Exclusions and obligations	Ausschlüsse und Obliegenheiten	Exclusiones y obligaciones
+Izpolnite in podpišite Evropsko poročilo o prometni nesreči skupaj z drugim voznikom. Zapišite registrske številke, zavarovalnice in številke polic.	Fill in and sign the European accident statement together with the other driver. Write down the plates, insurers and policy numbers.	Füllen Sie den Europäischen Unfallbericht mit dem anderen Fahrer aus und unterschreiben Sie ihn. Notieren Sie Kennzeichen, Versicherer und Policennummern.	Rellene y firme el parte amistoso europeo con el otro conductor. Anote las matrículas, aseguradoras y números de póliza.
+Išči po polici in pogojih	Search the policy and terms	In Police und Bedingungen suchen	Buscar en la póliza y las condiciones
+Kaj se je zgodilo?	What happened?	Was ist passiert?	¿Qué ha pasado?
+Kaj storiti zdaj	What to do now	Was jetzt zu tun ist	Qué hacer ahora
+Kritja	Covers	Deckungen	Coberturas
+Kritja na polici	Covers on the policy	Deckungen der Police	Coberturas de la póliza
+Na polici ni: {0}	Not on the policy: {0}	Nicht in der Police: {0}	No incluido en la póliza: {0}
+Na telefonu ni aplikacije za klice.	There is no app for calls on this phone.	Auf dem Handy gibt es keine App für Anrufe.	No hay ninguna aplicación de llamadas en el teléfono.
+Nazaj	Back	Zurück	Atrás
+Ni prepoznanih kritij. Dodajte jih z Uredi.	No covers recognised. Add them with Edit.	Keine Deckungen erkannt. Fügen Sie sie mit Bearbeiten hinzu.	No se han reconocido coberturas. Añádalas con Editar.
+Ni shranjene police	No policy saved	Keine Police gespeichert	No hay ninguna póliza guardada
+Ob poškodovanih pokličite 112. Policijo (113) pokličite, ko je kdo poškodovan, ko se udeleženci ne strinjajo, ko povzročitelj pobegne ali ko je vpleteno tuje vozilo brez podatkov.	If anyone is injured, call 112. Call the police when someone is injured, when the parties disagree, when the culprit drives off or when a foreign vehicle without details is involved.	Bei Verletzten rufen Sie 112. Rufen Sie die Polizei, wenn jemand verletzt ist, die Beteiligten sich nicht einig sind, der Verursacher flüchtet oder ein ausländisches Fahrzeug ohne Angaben beteiligt ist.	Si hay heridos, llame al 112. Llame a la policía cuando haya heridos, los implicados no se pongan de acuerdo, el causante huya o haya un vehículo extranjero sin datos.
+Ob prometni nesreči	After a road accident	Bei einem Verkehrsunfall	En caso de accidente de tráfico
+Opomba	Note	Hinweis	Nota
+Opombe	Notes	Notizen	Notas
+Označite, kar vključuje vaša polica, in vpišite franšizo, kot je na polici.	Tick what your policy includes and enter the excess as printed on the policy.	Kreuzen Sie an, was Ihre Police enthält, und tragen Sie die Selbstbeteiligung wie in der Police ein.	Marque lo que incluye su póliza e introduzca la franquicia tal como figura en ella.
+Polica	Policy	Police	Póliza
+Polica brez podatkov	Policy without data	Police ohne Daten	Póliza sin datos
+Polica vsebuje osebne podatke. Shranjena ostane le na tem telefonu; pri branju z AI se strani pošljejo izbranemu ponudniku samo za branje.	The policy contains personal data. It stays only on this phone; when read with AI, the pages are sent to the chosen provider only for reading.	Die Police enthält personenbezogene Daten. Sie bleibt nur auf diesem Handy; beim Lesen mit KI werden die Seiten nur zum Lesen an den gewählten Anbieter gesendet.	La póliza contiene datos personales. Solo se guarda en este teléfono; al leerla con IA, las páginas se envían al proveedor elegido solo para leerlas.
+Preberi na telefonu (brezplačno)	Read on the phone (free)	Auf dem Telefon lesen (kostenlos)	Leer en el teléfono (gratis)
+Preberi na telefonu (brezplačno, brez AI)	Read on the phone (free, no AI)	Auf dem Telefon lesen (kostenlos, ohne KI)	Leer en el teléfono (gratis, sin IA)
+Preberi s {0}	Read with {0}	Mit {0} lesen	Leer con {0}
+Prebral	Read by	Gelesen von	Leída por
+Pred naročilom vleke pokličite asistenco svoje zavarovalnice{0}.	Call your insurer's assistance before ordering a tow{0}.	Rufen Sie vor dem Bestellen eines Abschleppdienstes die Pannenhilfe Ihres Versicherers an{0}.	Llame a la asistencia de su aseguradora antes de pedir una grúa{0}.
+Premija	Premium	Beitrag	Prima
+Preveri prebrano	Check what was read	Gelesenes prüfen	Revisar lo leído
+Preverite in popravite podatke, nato shranite.	Check and correct the data, then save.	Prüfen und korrigieren Sie die Daten, dann speichern.	Revise y corrija los datos y luego guarde.
+Preverjanje je informativno. O kritju odloči zavarovalnica po pogojih vaše police.	This check is for information only. Your insurer decides on cover under the terms of your policy.	Die Prüfung dient nur zur Information. Über die Deckung entscheidet Ihr Versicherer nach den Bedingungen Ihrer Police.	La comprobación es solo informativa. La aseguradora decide sobre la cobertura según las condiciones de su póliza.
+Prijava škode	Report a claim	Schaden melden	Declarar siniestro
+Produkt	Product	Tarif	Producto
+Registrska številka	Plate	Kennzeichen	Matrícula
+Shrani polico	Save policy	Police speichern	Guardar póliza
+Shrani slike in vpiši ročno	Save the pictures and enter by hand	Bilder speichern und von Hand eingeben	Guardar las imágenes e introducir a mano
+Skeniraj novo polico	Scan a new policy	Neue Police scannen	Escanear una póliza nueva
+Skeniraj polico	Scan policy	Police scannen	Escanear póliza
+Skenirajte polico: ob nesreči ali škodi preverite, ali vas krije, in pokličite asistenco.	Scan your policy: after an accident or damage, check whether it covers you and call assistance.	Scannen Sie Ihre Police: Prüfen Sie nach einem Unfall oder Schaden, ob sie zahlt, und rufen Sie die Pannenhilfe.	Escanee su póliza: tras un accidente o daño, compruebe si le cubre y llame a la asistencia.
+Slikaj naslednjo stran	Photograph the next page	Nächste Seite fotografieren	Fotografiar la página siguiente
+Slikajte polico (stran s kritji in zneski) in, če jih imate, še pogoje zavarovanja. Lahko izberete tudi PDF police, ki ste ga dobili po e-pošti.	Photograph the policy (the page with covers and amounts) and, if you have them, the terms. You can also pick the policy PDF you received by email.	Fotografieren Sie die Police (die Seite mit Deckungen und Beträgen) und, falls vorhanden, die Bedingungen. Sie können auch das Policen-PDF aus der E-Mail wählen.	Fotografíe la póliza (la página con coberturas e importes) y, si las tiene, las condiciones. También puede elegir el PDF de la póliza que recibió por correo.
+Slikajte zavarovalno polico in pogoje. Aplikacija prebere zavarovalnico, trajanje, kritja, franšize in telefonske številke, ob nesreči pa pove, ali vas polica krije.	Photograph your insurance policy and terms. The app reads the insurer, period, covers, excesses and phone numbers, and after an accident tells you whether the policy covers you.	Fotografieren Sie Ihre Versicherungspolice und die Bedingungen. Die App liest Versicherer, Laufzeit, Deckungen, Selbstbeteiligungen und Telefonnummern und sagt Ihnen nach einem Unfall, ob die Police zahlt.	Fotografíe su póliza de seguro y las condiciones. La aplicación lee la aseguradora, la vigencia, las coberturas, las franquicias y los teléfonos, y tras un accidente le dice si la póliza le cubre.
+Strani police se pošljejo ponudniku {0} samo za ta odgovor.	The policy pages are sent to {0} only for this answer.	Die Seiten der Police werden nur für diese Antwort an {0} gesendet.	Las páginas de la póliza se envían a {0} solo para esta respuesta.
+Telefonske številke	Phone numbers	Telefonnummern	Teléfonos
+Uredi	Edit	Bearbeiten	Editar
+Ustavite, prižgite varnostne utripalke, oblecite odsevni jopič in zavarujte mesto nesreče z varnostnim trikotnikom.	Stop, switch on the hazard lights, put on a reflective vest and secure the scene with a warning triangle.	Halten Sie an, schalten Sie die Warnblinkanlage ein, ziehen Sie die Warnweste an und sichern Sie die Unfallstelle mit dem Warndreieck.	Deténgase, encienda las luces de emergencia, póngase el chaleco reflectante y señalice el lugar con los triángulos.
+V polici in pogojih:	In the policy and terms:	In Police und Bedingungen:	En la póliza y las condiciones:
+VIN	VIN	FIN	VIN
+VIN na polici se ne ujema z VIN vozila.	The VIN on the policy does not match the vehicle VIN.	Die FIN auf der Police passt nicht zur FIN des Fahrzeugs.	El VIN de la póliza no coincide con el VIN del vehículo.
+Velja	Valid	Gültig	Vigencia
+Velja do	Valid until	Gültig bis	Válida hasta
+Velja od	Valid from	Gültig ab	Válida desde
+Vpiši ročno	Enter by hand	Von Hand eingeben	Introducir a mano
+Vprašaj {0}	Ask {0}	{0} fragen	Preguntar a {0}
+Vsota	Sum insured	Versicherungssumme	Suma asegurada
+Z API ključem (Claude ali ChatGPT) v Nastavitvah lahko škodo opišete s svojimi besedami in AI jo preveri po celotnih pogojih.	With an API key (Claude or ChatGPT) in Settings you can describe the damage in your own words, and AI checks it against the full terms.	Mit einem API-Schlüssel (Claude oder ChatGPT) in den Einstellungen können Sie den Schaden mit eigenen Worten beschreiben, und die KI prüft ihn anhand der vollständigen Bedingungen.	Con una clave API (Claude o ChatGPT) en Ajustes puede describir los daños con sus palabras y la IA los comprueba con las condiciones completas.
+Zavarovalna polica	Insurance policy	Versicherungspolice	Póliza de seguro
+Zavarovalnica	Insurer	Versicherer	Aseguradora
+Zavarovanje	Insurance	Versicherung	Seguro
+franšiza {0}	excess {0}	Selbstbeteiligung {0}	franquicia {0}
+npr. toča, steklo, alkohol, kuna	e.g. hail, glass, alcohol, marten	z. B. Hagel, Glas, Alkohol, Marder	p. ej. granizo, lunas, alcohol, garduña
+poteklo	expired	abgelaufen	vencida
+velja do {0}	valid until {0}	gültig bis {0}	válida hasta {0}
+vsota {0}	sum {0}	Summe {0}	suma {0}
+{0} prebere tudi izključitve in pogoje, ki odločajo ob škodi. Branje na telefonu najde zavarovalnico, datume, številke in običajna kritja; celotno besedilo ostane za iskanje.	{0} also reads the exclusions and terms that decide a claim. Reading on the phone finds the insurer, dates, numbers and common covers; the full text is kept for searching.	{0} liest auch die Ausschlüsse und Bedingungen, die im Schadenfall entscheiden. Das Lesen auf dem Handy findet Versicherer, Daten, Nummern und übliche Deckungen; der ganze Text bleibt für die Suche.	{0} lee también las exclusiones y condiciones que deciden en un siniestro. La lectura en el teléfono encuentra la aseguradora, fechas, números y coberturas habituales; el texto completo se guarda para buscar.
+{0} zadetek|{0} zadetka|{0} zadetki|{0} zadetkov	{0} match|{0} matches	{0} Treffer|{0} Treffer	{0} resultado|{0} resultados
+Škodo čim prej prijavite zavarovalnici{0}; rok je v pogojih police.	Report the claim to the insurer as soon as possible{0}; the deadline is in the policy terms.	Melden Sie den Schaden so bald wie möglich Ihrem Versicherer{0}; die Frist steht in den Bedingungen.	Declare el siniestro a la aseguradora lo antes posible{0}; el plazo figura en las condiciones de la póliza.
+Številka police	Policy number	Policennummer	Número de póliza
+še {0} dan|še {0} dni|še {0} dni|še {0} dni	{0} day left|{0} days left	noch {0} Tag|noch {0} Tage	queda {0} día|quedan {0} días
 Kilometri	Kilometres	Kilometer	Kilómetros
 Meseci	Months	Monate	Meses
-Nazaj	Back	Zurück	Atrás
 Poišči intervale proizvajalca ({0})	Find the manufacturer's intervals ({0})	Herstellerintervalle suchen ({0})	Buscar los intervalos del fabricante ({0})
 Ponastavi na privzeto	Reset to default	Auf Standard zurücksetzen	Restablecer valor predeterminado
 Servisni intervali	Service intervals	Wartungsintervalle	Intervalos de mantenimiento
@@ -508,7 +667,6 @@ Diagnostika OBD	OBD diagnostics	OBD-Diagnose	Diagnóstico OBD
 Izberi	Choose	Wählen	Elegir
 Izberite ga v nastavitvah.	Choose it in Settings.	Wählen Sie ihn in den Einstellungen.	Elíjalo en Ajustes.
 Izbrišem meritev?	Delete the reading?	Messung löschen?	¿Borrar la lectura?
-Izbriši	Delete	Löschen	Borrar
 Izbriši meritev	Delete reading	Messung löschen	Borrar lectura
 Kako začeti	Getting started	Erste Schritte	Cómo empezar
 Kode napak	Trouble codes	Fehlercodes	Códigos de avería
@@ -627,6 +785,7 @@ Prostornina rezervoarja (W)	Tank capacity (W)	Tankinhalt (W)	Capacidad del depó
 Razmerje moč/masa (Q)	Power-to-weight ratio (Q)	Leistungsgewicht (Q)	Relación potencia/peso (Q)
 Stanje kilometrov ni bilo prepoznano.	The mileage was not recognised.	Der Kilometerstand wurde nicht erkannt.	No se reconoció el kilometraje.
 Tip / različica / izvedenka (D.2)	Type / variant / version (D.2)	Typ / Variante / Version (D.2)	Tipo / variante / versión (D.2)
+Vsota postavk ({0}) se ne ujema s skupnim zneskom ({1}). Preverite ročno dopisane ali prečrtane zneske.	Sum of the lines ({0}) does not match the total ({1}). Check amounts written by hand or crossed out.	Summe der Positionen ({0}) passt nicht zum Gesamtbetrag ({1}). Prüfen Sie handschriftliche oder durchgestrichene Beträge.	La suma de las líneas ({0}) no coincide con el total ({1}). Revise los importes escritos a mano o tachados.
 spredaj	front	vorne	delante
 zadaj	rear	hinten	detrás
 Številka homologacije (K)	Type-approval number (K)	Typgenehmigungsnummer (K)	Número de homologación (K)
@@ -647,21 +806,18 @@ Wikipedia (angleško)	Wikipedia (English)	Wikipedia (Englisch)	Wikipedia (inglé
 Zberi podatke	Collect data	Daten sammeln	Reunir datos
 Čelni trk	Frontal impact	Frontalaufprall	Impacto frontal
 … še {0}	… {0} more	… noch {0}	… {0} más
- ali 	 or 	 oder 	 o 
 Datum	Date	Datum	Fecha
 Dokument	Document	Dokument	Documento
 Izbrišem zapis?	Delete the record?	Eintrag löschen?	¿Borrar el registro?
 Naslednji servis	Next service	Nächster Service	Próximo mantenimiento
 Ni vpisanih del.	No work entered.	Keine Arbeiten eingetragen.	No hay trabajos anotados.
-Opombe	Notes	Notizen	Notas
 Opravljena dela	Work done	Durchgeführte Arbeiten	Trabajos realizados
 Priporočila servisa	Workshop recommendations	Empfehlungen der Werkstatt	Recomendaciones del taller
 Servis	Service	Service	Mantenimiento
 Skenirane strani	Scanned pages	Gescannte Seiten	Páginas escaneadas
-Uredi	Edit	Bearbeiten	Editar
 Zapis z dne {0} in njegove skenirane strani bodo izbrisani. Tega ni mogoče razveljaviti.	The record of {0} and its scanned pages will be deleted. This cannot be undone.	Der Eintrag vom {0} und seine gescannten Seiten werden gelöscht. Das kann nicht rückgängig gemacht werden.	Se borrarán el registro del {0} y sus páginas escaneadas. No se puede deshacer.
 ročni vnos	entered by hand	von Hand eingegeben	introducido a mano
-skenirano, prebral AI	scanned, read by AI	gescannt, von KI gelesen	escaneado, leído por IA
+skenirano	scanned	gescannt	escaneado
 št. dela {0}	part no. {0}	Teilenr. {0}	ref. {0}
  Dodaj delo	 Add work	 Arbeit hinzufügen	 Añadir trabajo
 Branje je negotovo: preverite vse podatke.	The reading is uncertain: check all data.	Das Auslesen ist unsicher: Prüfen Sie alle Daten.	La lectura es dudosa: compruebe todos los datos.
@@ -674,18 +830,17 @@ Nov zapis	New record	Neuer Eintrag	Nuevo registro
 Odstrani delo	Remove work	Arbeit entfernen	Quitar trabajo
 Opis	Description	Beschreibung	Descripción
 Podatki in skenirane strani tega vnosa ne bodo shranjeni.	The data and scanned pages of this entry will not be saved.	Die Daten und gescannten Seiten dieses Eintrags werden nicht gespeichert.	No se guardarán los datos ni las páginas escaneadas de esta entrada.
-Preveri prebrano	Check what was read	Gelesenes prüfen	Revisar lo leído
 Pri km	At km	Bei km	A los km
 Priporočila	Recommendations	Empfehlungen	Recomendaciones
 Servis / delavnica	Service / workshop	Service / Werkstatt	Servicio / taller
 Shrani v zgodovino	Save to history	Im Verlauf speichern	Guardar en el historial
+Telefon je prebral besedilo brez AI. Preverite in popravite podatke, nato shranite.	The phone read the text without AI. Check and correct the data, then save.	Das Handy hat den Text ohne KI gelesen. Prüfen und korrigieren Sie die Daten, dann speichern.	El teléfono leyó el texto sin IA. Revise y corrija los datos y luego guarde.
 Uredi zapis	Edit record	Eintrag bearbeiten	Editar registro
 VIN na dokumentu ({0}) se ne ujema z VIN vozila ({1}).	The VIN on the document ({0}) does not match the vehicle's VIN ({1}).	Die FIN auf dem Dokument ({0}) stimmt nicht mit der FIN des Fahrzeugs ({1}) überein.	El VIN del documento ({0}) no coincide con el VIN del vehículo ({1}).
 Zavrzi	Discard	Verwerfen	Descartar
 Zavržem vnos?	Discard the entry?	Eingabe verwerfen?	¿Descartar la entrada?
 {0} je prebral dokument. Preverite in popravite podatke, nato shranite.	{0} has read the document. Check and correct the data, then save.	{0} hat das Dokument gelesen. Prüfen und korrigieren Sie die Daten, dann speichern Sie.	{0} ha leído el documento. Revise y corrija los datos y después guarde.
 {0} meni, da to ni servisni dokument.	{0} thinks this is not a service document.	{0} meint, dass dies kein Servicedokument ist.	{0} cree que no es un documento del taller.
-{0} ni vrnil strukturiranih podatkov:\n{1}	{0} returned no structured data:\n{1}	{0} hat keine strukturierten Daten geliefert:\n{1}	{0} no devolvió datos estructurados:\n{1}
 Če je na dokumentu naveden, ima prednost pred splošnim intervalom.	If stated on the document, it takes precedence over the general interval.	Wenn auf dem Dokument angegeben, hat es Vorrang vor dem allgemeinen Intervall.	Si figura en el documento, tiene prioridad sobre el intervalo general.
 Št. dela	Part no.	Teilenr.	Ref.
 Št. dokumenta	Document no.	Belegnr.	N.º de documento
@@ -779,13 +934,8 @@ Znane težave na forumih	Known issues on forums	Bekannte Probleme in Foren	Probl
 Branje na telefonu je brezplačno in deluje brez interneta: pri jasni sliki običajno najde datum, kilometre in VIN, dela in cene pa le približno. Za natančnejše branje vnesite API ključ (Claude ali ChatGPT) v Nastavitvah.	Reading on the phone is free and works offline: with a clear picture it usually finds the date, mileage and VIN, but work and prices only roughly. For more accurate reading enter an API key (Claude or ChatGPT) in Settings.	Das Lesen auf dem Telefon ist kostenlos und funktioniert offline: Bei einem klaren Bild findet es meist Datum, Kilometerstand und FIN, Arbeiten und Preise aber nur ungefähr. Für genaueres Lesen geben Sie in den Einstellungen einen API-Schlüssel (Claude oder ChatGPT) ein.	La lectura en el teléfono es gratuita y funciona sin internet: con una imagen clara suele encontrar la fecha, los kilómetros y el VIN, pero los trabajos y precios solo aproximadamente. Para una lectura más precisa, introduzca una clave API (Claude o ChatGPT) en Ajustes.
 Branje z AI je natančnejše. Branje na telefonu je brezplačno in deluje brez interneta, a dela, cene in priporočila prepozna le približno.	Reading with AI is more accurate. Reading on the phone is free and works offline, but it recognises work, prices and recommendations only roughly.	Das Lesen mit KI ist genauer. Das Lesen auf dem Telefon ist kostenlos und funktioniert offline, erkennt Arbeiten, Preise und Empfehlungen aber nur ungefähr.	La lectura con IA es más precisa. La lectura en el teléfono es gratuita y funciona sin internet, pero reconoce trabajos, precios y recomendaciones solo aproximadamente.
 Nasvet: dokument naj bo raven, dobro osvetljen in naj zapolni sliko.	Tip: the document should be flat, well lit and fill the picture.	Tipp: Das Dokument sollte flach liegen, gut beleuchtet sein und das Bild ausfüllen.	Consejo: el documento debe estar plano, bien iluminado y ocupar toda la imagen.
-Preberi na telefonu (brezplačno)	Read on the phone (free)	Auf dem Telefon lesen (kostenlos)	Leer en el teléfono (gratis)
-Preberi na telefonu (brezplačno, brez AI)	Read on the phone (free, no AI)	Auf dem Telefon lesen (kostenlos, ohne KI)	Leer en el teléfono (gratis, sin IA)
-Preberi s {0}	Read with {0}	Mit {0} lesen	Leer con {0}
 Pri branju z AI se slike pošljejo ponudniku {0} samo za branje tega dokumenta. Shranjene ostanejo le na tem telefonu.	When reading with AI, the pictures are sent to {0} only to read this document. They are stored only on this phone.	Beim Lesen mit KI werden die Bilder nur zum Lesen dieses Dokuments an {0} gesendet. Gespeichert bleiben sie nur auf diesem Telefon.	Al leer con IA, las imágenes se envían a {0} solo para leer este documento. Se guardan únicamente en este teléfono.
-Shrani slike in vpiši ročno	Save the pictures and enter by hand	Bilder speichern und von Hand eingeben	Guardar las imágenes e introducir a mano
 Skeniraj dokument	Scan document	Dokument scannen	Escanear documento
-Slikaj naslednjo stran	Photograph the next page	Nächste Seite fotografieren	Fotografiar la página siguiente
 Slikajte servisni nalog, račun, potrdilo vulkanizerja, zapisnik tehničnega pregleda ali žig v servisni knjižici. Večstranski dokument slikajte stran za stranjo. Lahko izberete tudi slike ali PDF iz telefona.	Photograph a service order, invoice, tyre shop receipt, roadworthiness test report or a stamp in the service book. Photograph a multi-page document page by page. You can also choose pictures or a PDF from the phone.	Fotografieren Sie einen Werkstattauftrag, eine Rechnung, einen Beleg vom Reifenservice, einen HU-Bericht oder einen Stempel im Serviceheft. Mehrseitige Dokumente Seite für Seite fotografieren. Sie können auch Bilder oder ein PDF vom Telefon wählen.	Fotografíe una orden de trabajo, una factura, un recibo del taller de neumáticos, un informe de la ITV o un sello del libro de mantenimiento. Fotografíe un documento de varias páginas página a página. También puede elegir imágenes o un PDF del teléfono.
 AI prebere prometno dovoljenje, VIN, servisne naloge in račune ter poišče servisne intervale proizvajalca. Brez ključa aplikacija deluje z branjem na telefonu, spletnim preverjanjem VIN in splošnimi intervali.	AI reads the registration certificate, VIN, service orders and invoices, and finds the manufacturer's service intervals. Without a key the app works with reading on the phone, online VIN checks and general intervals.	Die KI liest Fahrzeugschein, FIN, Werkstattaufträge und Rechnungen und sucht die Wartungsintervalle des Herstellers. Ohne Schlüssel arbeitet die App mit Lesen auf dem Telefon, Online-FIN-Prüfung und allgemeinen Intervallen.	La IA lee el permiso de circulación, el VIN, las órdenes de trabajo y las facturas, y busca los intervalos de mantenimiento del fabricante. Sin clave la aplicación funciona con lectura en el teléfono, comprobación del VIN en línea e intervalos generales.
 Anthropic API ključ	Anthropic API key	Anthropic-API-Schlüssel	Clave API de Anthropic
@@ -1018,7 +1168,6 @@ Nadzor tlaka v pnevmatikah	Tyre pressure monitoring	Reifendruckkontrolle	Control
 Nadzor zdrsa	Traction control	Traktionskontrolle	Control de tracción
 Najdeno v spletni bazi NHTSA.	Found in the NHTSA online database.	In der NHTSA-Onlinedatenbank gefunden.	Encontrado en la base online de NHTSA.
 Največja masa (razred ZDA)	Maximum mass (US class)	Höchstmasse (US-Klasse)	Masa máxima (clase EE. UU.)
-Opomba	Note	Hinweis	Nota
 Opozorilo pred trkom	Forward collision warning	Kollisionswarnung	Aviso de colisión frontal
 Opozorilo za prečni promet zadaj	Rear cross traffic alert	Querverkehrswarner hinten	Alerta de tráfico cruzado trasero
 Opozorilo za zapustitev pasu	Lane departure warning	Spurverlassenswarnung	Aviso de salida de carril
