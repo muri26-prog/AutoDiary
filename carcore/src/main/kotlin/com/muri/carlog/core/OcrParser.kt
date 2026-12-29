@@ -181,7 +181,7 @@ object OcrParser {
             lastWasItem = false
         }
         if (items.isEmpty()) warnings += tr("Na dokumentu ni bilo prepoznanih znanih del. Dodajte jih ročno.")
-        val totalCost = total(lines)
+        val totalCost = total(lines, items.mapNotNull { it.cost }.maxOrNull() ?: 0.0)
         val sum = items.mapNotNull { it.cost }.sum()
         if (totalCost != null && items.count { it.cost != null } >= 2 && kotlin.math.abs(sum - totalCost) > 1.0) {
             warnings += tr("Vsota postavk ({0}) se ne ujema s skupnim zneskom ({1}). Preverite ročno dopisane ali prečrtane zneske.", fmtNum(sum, 2), fmtNum(totalCost, 2))
@@ -215,7 +215,7 @@ object OcrParser {
     const val PHONE = "phone"
 
     private val SUMMARY = Regex(
-        "^(skupaj|za pla[cč]ilo|znesek|osnova|ddv|pdv|mwst|ust\\.|vat|iva|popust|rabat|od:|neto|netto|brutto|gesamt|summe|zu zahlen|total|subtotal|importe|base imponible|" +
+        "^[(\\[*\\s-]*(skupaj|za pla[cč]ilo|znesek|osnova|ddv|pdv|mwst|ust\\.|vat|iva|popust|rabat|od:|neto|netto|brutto|gesamt|summe|zu zahlen|total|subtotal|importe|base imponible|" +
             "datum|date|zapade|rok pla[cč]ila|valuta|f[aä]llig|[sš]tevilka|referenca|sklic|kraj|iban|trr|swift|bic|ra[cč]un [sš]t|id za ddv|dav[cč]na|mati[cč]na|tel|fax|e-?mail|www|" +
             "gotovina|kartica|pla[cč]ano|pla[cč]ilo|stran|page|seite)\\b",
     )
@@ -365,20 +365,39 @@ object OcrParser {
 
     /** Money amounts on a line: "1.234,56", "89,90", "89.90". */
     fun amounts(line: String): List<Double> =
-        Regex("(?<![\\d.,])(\\d{1,3}(?:\\.\\d{3})+,\\d{2}|\\d+,\\d{2}|\\d+\\.\\d{2})(?![\\d])").findAll(line).mapNotNull { m ->
+        // Not followed by another separator and digit: "19.11.2025" is a date, not 19.11.
+        Regex("(?<![\\d.,])(\\d{1,3}(?:\\.\\d{3})+,\\d{2}|\\d+,\\d{2}|\\d+\\.\\d{2})(?!\\d|[.,/-]\\d)").findAll(line).mapNotNull { m ->
             val s = m.value
             (if (',' in s) s.replace(".", "").replace(',', '.') else s).toDoubleOrNull()
         }.toList()
 
-    private fun total(lines: List<String>): Double? {
-        val priority = listOf("za plačilo", "za placilo", "skupaj za", "gesamtbetrag", "zu zahlen", "total due", "skupaj", "gesamt", "total", "znesek")
-        for (label in priority) {
+    /** A discount or tax amount inside a line: "(Popust 60,73)", "DDV 121,51", "Rabatt: 12,00". */
+    private val NOT_TOTAL = Regex("(?iu)\\(?\\s*(popust|rabat\\w*|discount|descuento|ddv|mwst|ust\\.?|iva|vat|osnova|netto|base imponible)\\b[^\\d\\n]{0,20}\\d[\\d.,]*\\s*(%|€|eur)?\\s*\\)?")
+
+    private fun moneyIn(line: String): List<Double> = amounts(NOT_TOTAL.replace(line, " "))
+
+    /**
+     * The amount due. Labels and values are often read as separate columns, so a label with no
+     * amount on its own line or the next is not trusted; then the largest amount on the page is
+     * taken, which on an invoice is the total. Discounts and tax lines never count.
+     */
+    private fun total(lines: List<String>, largestItem: Double): Double? {
+        val due = listOf("za plačilo", "za placilo", "skupaj za", "gesamtbetrag", "zu zahlen", "total due", "amount due", "a pagar", "importe total")
+        for (label in due) {
             for ((i, line) in lines.withIndex()) {
                 if (!line.lowercase().contains(label)) continue
-                (amounts(line).lastOrNull() ?: amounts(lines.getOrElse(i + 1) { "" }).firstOrNull())?.let { return it }
+                (moneyIn(line).lastOrNull() ?: moneyIn(lines.getOrElse(i + 1) { "" }).firstOrNull())
+                    ?.takeIf { it >= largestItem - 0.01 }?.let { return it }
             }
         }
-        return null
+        val labelled = listOf("skupaj", "gesamt", "total", "znesek").firstNotNullOfOrNull { label ->
+            lines.withIndex().firstNotNullOfOrNull { (i, line) ->
+                if (!line.lowercase().contains(label)) null
+                else (moneyIn(line).lastOrNull() ?: moneyIn(lines.getOrElse(i + 1) { "" }).firstOrNull())?.takeIf { it >= largestItem - 0.01 }
+            }
+        }
+        val largest = lines.flatMap(::moneyIn).maxOrNull()
+        return listOfNotNull(labelled, largest).maxOrNull()?.takeIf { it > 0 }
     }
 
     private fun documentNumber(text: String): String? =

@@ -340,7 +340,7 @@ object InsuranceParser {
 
     private val INSURERS = listOf(
         "zavarovalnica triglav" to "Zavarovalnica Triglav", "triglav" to "Zavarovalnica Triglav",
-        "zavarovalnica sava" to "Zavarovalnica Sava", "sava osiguranje" to "Sava osiguranje",
+        "zavarovalnica sava" to "Zavarovalnica Sava", "sava osiguranje" to "Sava osiguranje", "sava" to "Zavarovalnica Sava",
         "adriatic slovenica" to "Adriatic Slovenica", "generali" to "Generali", "grawe" to "Grawe",
         "allianz" to "Allianz", "wiener stadtische" to "Wiener Städtische", "merkur" to "Merkur", "uniqa" to "Uniqa",
         "croatia osiguranje" to "Croatia osiguranje", "huk-coburg" to "HUK-COBURG", "huk24" to "HUK24", "adac" to "ADAC",
@@ -377,21 +377,62 @@ object InsuranceParser {
 
     const val MAX_TEXT = 200_000
 
+    private val GENERIC = Regex("zavarovalnica|versicherung|seguros|insurance|osiguranje")
+
+    /**
+     * A known insurer in the page head (a logo is often read as two lines, "SAVA" and
+     * "ZAVAROVALNICA", so lines are joined with spaces), else in the footer with the company
+     * details, else a short line that names an insurer and more than the word itself.
+     */
     private fun insurer(lines: List<String>, folded: List<String>): String? {
-        val head = folded.take(40).joinToString("\n")
-        INSURERS.firstOrNull { (key, _) -> Regex("(?<![a-z])" + Regex.escape(key) + "(?![a-z])").containsMatchIn(head) }?.let { return it.second }
-        val i = folded.take(40).indexOfFirst { Regex("zavarovalnica|versicherung|seguros|insurance|osiguranje").containsMatchIn(it) && it.length < 60 }
-        return lines.getOrNull(i)?.take(60)
+        val head = folded.take(40).joinToString(" ")
+        val all = folded.joinToString(" ")
+        fun known(text: String, longOnly: Boolean) = INSURERS.firstOrNull { (key, _) ->
+            (!longOnly || ' ' in key) && Regex("(?<![a-z])" + Regex.escape(key) + "(?![a-z])").containsMatchIn(text)
+        }?.second
+        (known(head, longOnly = false) ?: known(all, longOnly = true))?.let { return it }
+        for ((i, line) in folded.take(40).withIndex()) {
+            if (line.length >= 60 || !GENERIC.containsMatchIn(line)) continue
+            val rest = GENERIC.replace(line, "").replace(Regex("[^a-z]"), "")
+            if (rest.length >= 3) return lines[i].take(60)
+            // Only the generic word: the name is on the line above or below (a logo).
+            listOfNotNull(lines.getOrNull(i - 1), lines.getOrNull(i + 1))
+                .firstOrNull { it.length in 3..30 && it.none(Char::isDigit) }
+                ?.let { return "${lines[i]} $it".take(60) }
+        }
+        return null
     }
 
     private val NUMBER_LABEL = Regex(
-        "(?iu)(številka[ \\t]+(zavarovalne[ \\t]+)?police|št\\.?[ \\t]*police|polica[ \\t]*(št\\.?|številka|st\\.?|nr\\.?)|zavarovalna[ \\t]+polica|policy[ \\t]*(no\\.?|number|#)|" +
-            "versicherungs(schein)?[- ]?(nr\\.?|nummer)|vertragsnummer|vertrags-?nr\\.?|n[º°o]\\.?[ \\t]*(de[ \\t]+)?p[oó]liza|n[uú]mero[ \\t]+de[ \\t]+p[oó]liza|p[oó]liza[ \\t]*(n[º°o]\\.?|n[uú]m\\.?))[ \\t]*[:.#]?[ \\t]*([A-Z0-9][A-Z0-9 ./\\-]{3,24})",
+        "(?iu)(številka[ \\t]+(zavarovalne[ \\t]+)?police|stevilka[ \\t]+police|št\\.?[ \\t]*police|polica[ \\t]*(št\\.?|številka|st\\.?|nr\\.?)|zavarovalna[ \\t]+polica|policy[ \\t]*(no\\.?|number|#)|" +
+            "versicherungs(schein)?[- ]?(nr\\.?|nummer)|vertragsnummer|vertrags-?nr\\.?|n[º°o]\\.?[ \\t]*(de[ \\t]+)?p[oó]liza|n[uú]mero[ \\t]+de[ \\t]+p[oó]liza|p[oó]liza[ \\t]*(n[º°o]\\.?|n[uú]m\\.?)|polica)[ \\t]*[:.#]?[ \\t]*(\\n[ \\t]*)?([A-Z0-9][A-Z0-9 ./\\-]{3,24})",
     )
 
-    private fun policyNumber(text: String): String? =
-        NUMBER_LABEL.findAll(text).map { it.groupValues.last().trim().trimEnd('.', '-', '/').substringBefore("  ") }
-            .firstOrNull { it.count(Char::isDigit) >= 4 }
+    /** The number after its label, on the same line first, else on the next line (labels and values in columns). */
+    private fun policyNumber(text: String): String? {
+        val found = NUMBER_LABEL.findAll(text).map { m ->
+            val nextLine = m.groupValues[m.groupValues.size - 2].isNotEmpty()
+            nextLine to m.groupValues.last().trim().trimEnd('.', '-', '/').substringBefore("  ")
+        }.toList()
+        fun ok(v: String, min: Int) = v.count(Char::isDigit) >= min && OcrParser.findDates(v).isEmpty()
+        return found.firstOrNull { (next, v) -> !next && ok(v, 4) }?.second
+            ?: found.firstOrNull { (next, v) -> next && ok(v, 5) }?.second
+            ?: numberBelowLabel(text)
+    }
+
+    /** With labels and values in columns the number can be a few lines below its label, alone on a line. */
+    private fun numberBelowLabel(text: String): String? {
+        val lines = text.lines().map { it.trim() }
+        val label = Regex("(?iu)(številka|stevilka|št\\.?)[ \\t]+police|polica[ \\t]*(št|številka)|policy[ \\t]*(no|number)|versicherungs(schein)?[- ]?(nr|nummer)|n[uú]mero[ \\t]+de[ \\t]+p[oó]liza")
+        val number = Regex("^[A-Z0-9][A-Z0-9./\\-]{4,24}$")
+        for ((i, line) in lines.withIndex()) {
+            if (!label.containsMatchIn(line)) continue
+            lines.subList(i + 1, minOf(lines.size, i + 6))
+                .firstOrNull { number.matches(it) && it.count(Char::isDigit) >= 5 && OcrParser.findDates(it).isEmpty() }
+                ?.let { return it }
+        }
+        return null
+    }
 
     private val DATE = "(\\d{1,2}\\s?[./-]\\s?\\d{1,2}\\s?[./-]\\s?\\d{2,4})"
     private val RANGE = Regex("(?iu)(od|vom|ab|desde|del|from|veljavnost|zavarovalna doba|trajanje)?\\D{0,12}$DATE[^\\n\\d]{0,6}(\\d{1,2}[:.]\\d{2}\\s?(h|ure|uhr)?)?[^\\n\\d]{0,12}(do|bis|hasta|al|to|-|–)\\s*$DATE")
@@ -413,16 +454,28 @@ object InsuranceParser {
         return null to end
     }
 
-    private val PREMIUM = Regex("skupaj za placilo|za placilo|letna premija|skupna premija|premija skupaj|bruto premija|gesamtbeitrag|jahresbeitrag|zu zahlen|prima total|importe total|total a pagar|total premium|annual premium|premija")
+    /** Labels of the premium, the most specific first. */
+    private val PREMIUM = listOf(
+        "skupaj za placilo", "za placilo", "skupna premija", "premija skupaj", "letna premija", "bruto premija",
+        "gesamtbeitrag", "jahresbeitrag", "zu zahlen", "prima total", "importe total", "total a pagar",
+        "total premium", "annual premium", "premija", "beitrag", "prima", "premium",
+    )
 
     private fun premium(lines: List<String>, folded: List<String>): Double? {
-        for ((i, line) in folded.withIndex()) {
-            if (!PREMIUM.containsMatchIn(line)) continue
-            (OcrParser.amounts(lines[i]).lastOrNull() ?: OcrParser.amounts(lines.getOrElse(i + 1) { "" }).firstOrNull())
-                ?.takeIf { it in 10.0..20_000.0 }?.let { return it }
+        fun amount(line: String?) = line?.let { OcrParser.amounts(DATE_ANY.replace(it, " ")) }
+        for (label in PREMIUM) {
+            for ((i, line) in folded.withIndex()) {
+                if (!line.contains(label)) continue
+                // On the line, else on one of the next two (a date often sits between label and amount).
+                (amount(lines[i])?.lastOrNull()
+                    ?: (i + 1..i + 2).firstNotNullOfOrNull { j -> amount(lines.getOrNull(j))?.firstOrNull() })
+                    ?.takeIf { it in 10.0..20_000.0 }?.let { return it }
+            }
         }
         return null
     }
+
+    private val DATE_ANY = Regex(DATE)
 
     private fun plate(text: String, vehicle: Vehicle?): String? {
         val compact = text.uppercase().replace(Regex("[\\s\\-]"), "")

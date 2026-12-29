@@ -158,4 +158,38 @@ class InsuranceTest {
         assertEquals(v.insurance, back.insurance)
         assertNull(AppData.decode(AppData(vehicles = listOf(v.copy(insurance = null))).encode()).vehicles.single().insurance)
     }
+
+    @Test
+    fun logoOnTwoLinesAndValuesInColumns() {
+        // Layout of a Sava policy as the phone reads it: the logo in two lines, labels and values apart.
+        val text = """
+            SAVA
+            ZAVAROVALNICA
+            AVTOMOBILSKA POLICA
+            Številka police:
+            Zavarovalna doba:
+            50312345678
+            od 19.11.2025 od 00:00 do 19.11.2026 do 24:00
+            Datum izdaje: 19.11.2025
+            Zavarovanja
+            AO avtomobilska odgovornost   312,40
+            Kasko zavarovanje z odbitno franšizo 300 EUR   402,10
+            Premija skupaj
+            19.11.2025
+            714,50 EUR
+        """.trimIndent()
+        val p = InsuranceParser.parse(text, null, LocalDate.of(2025, 11, 20))
+        assertEquals("Zavarovalnica Sava", p.insurer)
+        assertEquals("50312345678", p.policyNumber)
+        assertEquals(LocalDate.of(2025, 11, 19), p.validFrom)
+        assertEquals(LocalDate.of(2026, 11, 19), p.validTo)
+        assertEquals(714.50, p.premium!!, 0.001)
+    }
+
+    @Test
+    fun unknownInsurerFromLogoLines() {
+        val p = InsuranceParser.parse("NOVA\nZAVAROVALNICA\nPolica št. 12345678\nod 01.02.2026 do 01.02.2027", null, LocalDate.of(2026, 2, 2))
+        assertEquals("ZAVAROVALNICA NOVA", p.insurer)
+        assertEquals("12345678", p.policyNumber)
+    }
 }

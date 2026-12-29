@@ -15,6 +15,8 @@ import com.google.mlkit.vision.documentscanner.GmsDocumentScanning
 import com.google.mlkit.vision.documentscanner.GmsDocumentScanningResult
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.PressInteraction
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -120,11 +122,18 @@ fun AppDialogs(vm: AppViewModel) {
     }
 }
 
-/** Read-only date field with a calendar picker and a clear button. */
+/**
+ * Read-only date field: a tap opens the calendar. With a date set, the only icon is the clear
+ * button, so the whole date still fits when two fields share a row.
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DateField(label: String, value: LocalDate?, onChange: (LocalDate?) -> Unit, modifier: Modifier = Modifier, clearable: Boolean = true) {
     var picking by remember { mutableStateOf(false) }
+    val taps = remember { MutableInteractionSource() }
+    LaunchedEffect(taps) {
+        taps.interactions.collect { if (it is PressInteraction.Release) picking = true }
+    }
     OutlinedTextField(
         value = value?.let { com.muri.carlog.core.fmt(it) }.orEmpty(),
         onValueChange = {},
@@ -132,13 +141,13 @@ fun DateField(label: String, value: LocalDate?, onChange: (LocalDate?) -> Unit, 
         label = { Text(label) },
         singleLine = true,
         trailingIcon = {
-            Row {
-                if (clearable && value != null) {
-                    IconButton(onClick = { onChange(null) }) { Icon(Icons.Default.Clear, tr("Počisti")) }
-                }
+            if (clearable && value != null) {
+                IconButton(onClick = { onChange(null) }) { Icon(Icons.Default.Clear, tr("Počisti")) }
+            } else {
                 IconButton(onClick = { picking = true }) { Icon(Icons.Default.DateRange, tr("Izberi datum")) }
             }
         },
+        interactionSource = taps,
         shape = MaterialTheme.shapes.small,
         modifier = modifier.fillMaxWidth(),
     )

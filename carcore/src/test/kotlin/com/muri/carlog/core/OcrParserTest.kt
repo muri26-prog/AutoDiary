@@ -121,6 +121,36 @@ class OcrParserTest {
     }
 
     @Test
+    fun totalWhenLabelsAndValuesAreReadAsColumns() {
+        // What the phone returned for the same invoice: labels in one block, values in another.
+        val text = """
+            Številka:   2026-1341
+            Datum:   08.12.2026
+            VILICA, D+L   2,00 KOM   183,59   40,39 (22 %)   223,9798   10,00 %   403,16
+            ZAVORNE PLOŠČICE, ZAD.   1,00 GRT   67,41   14,83 (22 %)   82,2402   10,00 %   74,02
+            KOLUT ZAVORNI, ZAD.   2,00 KOM   86,37   19,00 (22 %)   105,3714   10,00 %   189,67
+            POTROŠNI MATERIAL 1   1,00 KOM   5,737705   1,26 (22 %)   7,00   7,00
+            Skupaj:
+            DDV: 22,00%   od: 552,34
+            Skupaj EUR:
+            Za plačilo EUR:
+            (Popust 60,73)
+            121,51
+            673,85
+            673,85
+        """.trimIndent()
+        val r = OcrParser.parseService(text, "car", today).record
+        assertEquals(673.85, r.totalCost!!, 0.001)
+        assertEquals(4, r.items.size)
+    }
+
+    @Test
+    fun datesAreNotAmounts() {
+        assertEquals(emptyList<Double>(), OcrParser.amounts("Velja od 19.11.2025 do 19.11.2026"))
+        assertEquals(listOf(19.11), OcrParser.amounts("Premija 19.11 EUR"))
+    }
+
+    @Test
     fun tyreChangeSeasonFromDate() {
         assertEquals(Category.TYRES_WINTER, OcrParser.categoryOf("menjava pnevmatik in centriranje", LocalDate.of(2025, 11, 3)))
         assertEquals(Category.TYRES_SUMMER, OcrParser.categoryOf("menjava pnevmatik", LocalDate.of(2025, 4, 3)))
