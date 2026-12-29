@@ -31,6 +31,10 @@ data class VehicleInfo(
     val confidence: String = "",
     val notes: String = "",
     val rawText: String? = null,
+    /** Further data (emission class, masses, equipment ...), stored in the vehicle profile. */
+    val specs: List<Spec> = emptyList(),
+    /** Name of the source for [specs], e.g. "Prometno dovoljenje" or "NHTSA vPIC". */
+    val specsSource: String = "",
 ) {
     /** Copies every field Claude found into [v]; empty fields keep what the user already typed. */
     fun applyTo(v: Vehicle, today: LocalDate): Vehicle = v.copy(
@@ -50,7 +54,21 @@ data class VehicleInfo(
         registrationExpiry = registrationExpiry ?: v.registrationExpiry,
         currentKm = km ?: v.currentKm,
         currentKmDate = if (km != null) today else v.currentKmDate,
-    )
+    ).withSpecs(specsSource.ifBlank { "Drugo" }, specs, today)
+
+    /** Fills only the fields of [v] that are still empty: what the user or a document gave wins. */
+    fun fillMissing(v: Vehicle, today: LocalDate): Vehicle = v.copy(
+        make = v.make.ifBlank { make },
+        model = v.model.ifBlank { model },
+        variant = v.variant.ifBlank { variant },
+        year = v.year ?: year,
+        engine = v.engine.ifBlank { engine },
+        engineCode = v.engineCode.ifBlank { engineCode },
+        fuel = v.fuel.ifBlank { fuel },
+        powerKw = v.powerKw ?: powerKw,
+        displacementCcm = v.displacementCcm ?: displacementCcm,
+        transmission = v.transmission.ifBlank { transmission },
+    ).withSpecs(specsSource.ifBlank { "Drugo" }, specs, today)
 }
 
 /** A service document read by Claude, for the user to review before it is saved. */
@@ -94,10 +112,13 @@ class CarAi(private val backend: LlmBackend) {
         val text = ask(
             system = VEHICLE_PROMPT,
             pages = pages,
-            prompt = "Today's date: $today. Read the vehicle data from the attached photo(s).$hint",
+            prompt = "Today's date: $today. Read the vehicle data from the attached photo(s).$hint\n" +
+                "Put every further field printed on a registration certificate into \"specs\" with its code, e.g. " +
+                "\"P.5 Oznaka motorja\", \"V.9 Emisijski razred\", \"V.7 CO2\", \"F.1 Največja masa\", \"G Masa vozila\", " +
+                "\"J Kategorija\", \"K Številka homologacije\", \"R Barva\", \"S.1 Sedeži\", \"T Največja hitrost\".",
             webSearches = 3,
         )
-        return parseVehicle(text)
+        return parseVehicle(text).let { it.copy(specsSource = "Dokument (${backend.name})") }
     }
 
     suspend fun decodeVin(vin: VinInfo, today: LocalDate): VehicleInfo {
@@ -110,10 +131,15 @@ class CarAi(private val backend: LlmBackend) {
                 Offline check: ${vin.summary()}; problems: ${vin.problems.ifEmpty { listOf("none") }.joinToString("; ")}
                 Use web search (VIN decoders, manufacturer data, forums) to find make, model, generation,
                 model year, engine and transmission. Only fill fields you could establish; leave the rest empty.
+                Also list in "specs" every further fact you could establish for this exact car: engine code,
+                gearbox code, emission class, CO2, fuel consumption, body type, doors, seats, kerb and maximum
+                mass, tyre size, top speed, engine oil specification and capacity, production plant and date,
+                timing belt or chain, drive (FWD/AWD).
             """.trimIndent(),
-            webSearches = 5,
+            webSearches = 6,
+            maxTokens = 10_000,
         )
-        return parseVehicle(text)
+        return parseVehicle(text).let { it.copy(specsSource = backend.name) }
     }
 
     suspend fun readServiceDocument(pages: List<Attachment>, vehicle: Vehicle, today: LocalDate): ScanResult {
@@ -204,6 +230,7 @@ class CarAi(private val backend: LlmBackend) {
               "power_kw": 110, "displacement_ccm": 1968, "transmission": "ročni 6 | avtomatski DSG 7 | ...",
               "plate": "", "first_registration": "YYYY-MM-DD", "registration_expiry": "YYYY-MM-DD",
               "km": null,
+              "specs": [{"label": "short Slovenian label, e.g. Emisijski razred", "value": "e.g. Euro 6"}],
               "confidence": "high | medium | low",
               "notes": "short note in Slovenian: what you read, what you looked up, anything uncertain"
             }
@@ -374,6 +401,13 @@ class CarAi(private val backend: LlmBackend) {
                 km = o.i("km"),
                 confidence = o.s("confidence"),
                 notes = o.s("notes"),
+                specs = (o["specs"] as? JsonArray).orEmpty().mapNotNull { e ->
+                    val item = e as? JsonObject ?: return@mapNotNull null
+                    val label = item.s("label").ifBlank { return@mapNotNull null }
+                    val value = item.s("value").ifBlank { return@mapNotNull null }
+                    Spec(label.take(60), value.take(200))
+                },
+                specsSource = "AI",
             )
         }
 

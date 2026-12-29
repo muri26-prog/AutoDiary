@@ -95,6 +95,8 @@ data class Vehicle(
     val scheduleResearch: ScheduleResearch? = null,
     /** Recalls and known faults found online for this model. */
     val insights: VehicleInsights? = null,
+    /** Everything collected about the car from its VIN, documents and free databases. */
+    val profile: VehicleProfile? = null,
     val notes: String = "",
 ) {
     val title: String
@@ -122,6 +124,46 @@ data class ScheduleResearch(
 
 @Serializable
 data class Source(val title: String, val url: String)
+
+/** One piece of technical data, e.g. "Emisijski razred" = "Euro 6", with where it came from. */
+@Serializable
+data class Spec(val label: String, val value: String, val source: String = "")
+
+/** Crash-test stars (1-5) from the US NHTSA programme. */
+@Serializable
+data class SafetyRating(
+    val description: String,
+    val overall: Int? = null,
+    val front: Int? = null,
+    val side: Int? = null,
+    val rollover: Int? = null,
+    val pictureUrl: String = "",
+)
+
+@Serializable
+data class VehicleProfile(
+    val updated: LocalDate,
+    val specs: List<Spec> = emptyList(),
+    val imageUrl: String = "",
+    /** Short description of the model generation (Wikipedia). */
+    val about: String = "",
+    val aboutTitle: String = "",
+    val aboutUrl: String = "",
+    val safety: SafetyRating? = null,
+) {
+    /** Replaces the data from [source] with [items]; data from other sources stays. */
+    fun withSpecs(source: String, items: List<Spec>): VehicleProfile =
+        copy(specs = specs.filterNot { it.source == source } + items.map { it.copy(source = source) }.distinctBy { it.label })
+
+    fun value(label: String): String? = specs.firstOrNull { it.label == label }?.value
+}
+
+/** Adds or replaces the data from one source in the vehicle's profile. */
+fun Vehicle.withSpecs(source: String, items: List<Spec>, today: LocalDate): Vehicle {
+    if (items.isEmpty() && profile == null) return this
+    val base = profile ?: VehicleProfile(today)
+    return copy(profile = base.withSpecs(source, items).copy(updated = today))
+}
 
 /** A recall / factory campaign for the model. */
 @Serializable

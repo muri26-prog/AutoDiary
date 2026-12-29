@@ -23,8 +23,7 @@ import com.muri.carlog.core.SafetyReport
 import com.muri.carlog.core.VehicleInsights
 import com.muri.carlog.core.fmt
 import com.muri.carlog.core.VinDecoder
-import com.muri.carlog.core.VinLookup
-import com.muri.carlog.core.VpicClient
+import com.muri.carlog.core.VehicleLookup
 import com.muri.carlog.notify.ReminderWorker
 import com.muri.carlog.ocr.OcrReader
 import com.muri.carlog.storage.Store
@@ -219,38 +218,23 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                     aiNote = note,
                 )
             }
-            if (info.vin.isNotBlank() && (info.model.isBlank() || info.powerKw == null)) {
-                busy = "Iščem VIN v spletni bazi …"
-                val online = try {
-                    VpicClient.lookup(info.vin)
-                } catch (e: CancellationException) {
-                    throw e
-                } catch (e: Exception) {
-                    VinLookup(null, "Spletna baza ni dosegljiva.")
-                }
-                note += "\nSpletna baza: ${online.message}"
-                // Values read from the document win; the database only fills what is still empty.
-                vehicleDraft = vehicleDraft?.let { d ->
-                    d.copy(vehicle = online.info?.let { found -> mergeMissing(d.vehicle, found) } ?: d.vehicle, aiNote = note)
+            if (info.vin.isNotBlank()) {
+                busy = "Zbiram podatke o vozilu …"
+                val base = vehicleDraft?.vehicle
+                if (base != null) {
+                    val report = runCatching { VehicleLookup.fromVin(base, LocalDate.now()) }
+                        .getOrElse { e -> if (e is CancellationException) throw e else null }
+                    if (report != null) {
+                        note += "\n\n" + report.lines.joinToString("\n")
+                        // Values read from the document win; the lookup only fills what is still empty.
+                        vehicleDraft = vehicleDraft?.copy(vehicle = report.vehicle, aiNote = note)
+                    }
                 }
             }
             if (text.isBlank()) error = "Na sliki ni bilo prepoznanega besedila. Poskusite z ostrejšo, bolje osvetljeno fotografijo."
             clearPages()
         }
     }
-
-    private fun mergeMissing(v: Vehicle, f: com.muri.carlog.core.VehicleInfo): Vehicle = v.copy(
-        make = v.make.ifBlank { f.make },
-        model = v.model.ifBlank { f.model },
-        variant = v.variant.ifBlank { f.variant },
-        year = v.year ?: f.year,
-        engine = v.engine.ifBlank { f.engine },
-        engineCode = v.engineCode.ifBlank { f.engineCode },
-        fuel = v.fuel.ifBlank { f.fuel },
-        powerKw = v.powerKw ?: f.powerKw,
-        displacementCcm = v.displacementCcm ?: f.displacementCcm,
-        transmission = v.transmission.ifBlank { f.transmission },
-    )
 
     // --- Recalls and known faults ------------------------------------------------------
 
@@ -332,69 +316,71 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         commit(data.copy(vehicles = data.vehicles.map { if (it.id == vehicleId) v.copy(insights = insights.copy(dismissed = insights.dismissed + key)) else it }))
     }
 
-    /** Decodes the typed VIN: offline, then the free NHTSA database, then Claude (if a key is set). */
+    /**
+     * Collects everything the free sources know from the typed VIN (VIN itself, NHTSA vPIC, NHTSA
+     * crash tests, Wikipedia), then asks the AI for the rest when a key is set.
+     */
     fun decodeVin() {
-        val raw = vehicleDraft?.vehicle?.vin.orEmpty()
-        val info = VinDecoder.decode(raw)
+        val draft = vehicleDraft ?: return
+        val info = VinDecoder.decode(draft.vehicle.vin)
         if (!info.valid) {
             error = info.problems.joinToString(" ")
             return
         }
-        updateVehicleDraft { v ->
-            v.copy(
-                vin = info.vin,
-                make = v.make.ifBlank { info.manufacturer?.substringBefore(" (").orEmpty() },
-                model = v.model.ifBlank { info.model.orEmpty() },
-                variant = v.variant.ifBlank { info.generation.orEmpty() },
-                year = v.year ?: info.modelYearGuess.takeUnless { info.yearUncertain },
-            )
-        }
-        val offline = buildString {
-            append("Brez povezave: ${info.summary()}")
-            if (info.yearUncertain) append("\nLetnik iz 10. znaka pri evropskih znamkah ni vedno zanesljiv; preverite ga na prometnem dovoljenju (polje B).")
-            if (info.checkDigitOk == false) append("\nKontrolna številka se ne ujema: preverite, ali je VIN pravilno vnesen.")
-            if (info.model != null) append("\nModel prepoznan iz kode proizvajalca v VIN.")
-            if (info.region == "Evropa") append("\nOznaka motorja pri evropskih vozilih ni zapisana v VIN. Pri VW, Audi, Škoda, Seat je na nalepki s podatki vozila (servisna knjižica ali prostor za rezervno kolo).")
-        }
-        vehicleDraft = vehicleDraft?.copy(aiNote = offline)
         job?.cancel()
-        busy = "Iščem VIN v spletni bazi …"
+        busy = "Zbiram podatke o vozilu …"
         job = viewModelScope.launch {
-            var note = offline
+            var note = ""
             try {
-                // 1) Free online database, no key needed.
-                val online = try {
-                    VpicClient.lookup(info.vin)
-                } catch (e: CancellationException) {
-                    throw e
-                } catch (e: Exception) {
-                    VinLookup(null, "Spletna baza ni dosegljiva (${e.message ?: e.javaClass.simpleName}).")
-                }
-                note += "\n\nSpletna baza: ${online.message}"
-                online.info?.let { found ->
-                    vehicleDraft = vehicleDraft?.let { d -> d.copy(vehicle = found.applyTo(d.vehicle, LocalDate.now())) }
-                }
-                vehicleDraft = vehicleDraft?.copy(aiNote = note)
+                val report = VehicleLookup.fromVin(draft.vehicle, LocalDate.now())
+                note = report.lines.joinToString("\n") + hints(info)
+                vehicleDraft = vehicleDraft?.copy(vehicle = report.vehicle, aiNote = note)
 
-                // 2) Claude with web search, only when a key is set.
                 if (hasAi) {
-                    busy = "$aiName išče podatke o VIN …"
+                    busy = "$aiName išče dodatne podatke o VIN …"
                     val result = newAi().decodeVin(info, LocalDate.now())
-                    note += "\n\n$aiName: " + (result.rawText ?: result.notes)
-                    vehicleDraft = vehicleDraft?.let { d -> d.copy(vehicle = result.applyTo(d.vehicle, LocalDate.now()), aiNote = note) }
-                } else if (online.info.let { it == null || it.model.isBlank() || it.engine.isBlank() }) {
-                    note += "\n\nZa vozila z evropskega trga tapnite \"Preveri v brskalniku\" (VIN se kopira) " +
-                        "ali slikajte prometno dovoljenje."
-                    vehicleDraft = vehicleDraft?.copy(aiNote = note)
+                    note += "\n\n$aiName: " + (result.rawText ?: result.notes) +
+                        (result.specs.size.takeIf { it > 0 }?.let { "\n($it dodatnih podatkov v zavihku Podatki)" }.orEmpty())
+                    vehicleDraft = vehicleDraft?.let { d -> d.copy(vehicle = result.fillMissing(d.vehicle, LocalDate.now()), aiNote = note) }
                 }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                vehicleDraft = vehicleDraft?.copy(aiNote = note)
+                vehicleDraft = vehicleDraft?.copy(aiNote = note.ifBlank { null })
                 error = "Napaka: ${e.message ?: e.javaClass.simpleName}"
             } finally {
                 busy = null
             }
+        }
+    }
+
+    private fun hints(info: com.muri.carlog.core.VinInfo): String = buildString {
+        if (info.yearUncertain) append("\n\nLetnik iz 10. znaka pri tej znamki ni zanesljiv; preverite ga na prometnem dovoljenju (polje B).")
+        if (info.checkDigitOk == false) append("\nKontrolna številka se ne ujema: preverite, ali je VIN pravilno vnesen.")
+        if (info.region == "Evropa") {
+            append("\n\nOznake motorja, emisijskega razreda in mas pri evropskih vozilih ni v VIN. ")
+            append("Slikajte prometno dovoljenje (polja P.5, V.9, F.1, G) in tapnite \"Preberi podatke na telefonu\".")
+        }
+    }
+
+    /** Refreshes the collected data of a saved vehicle (detail screen). */
+    fun refreshVehicleData(vehicleId: String) {
+        val v = vehicle(vehicleId) ?: return
+        if (v.vin.isBlank() && (v.make.isBlank() || v.model.isBlank())) {
+            error = "Vnesite VIN ali vsaj znamko in model."
+            return
+        }
+        runLocal("Zbiram podatke o vozilu …") {
+            val report = VehicleLookup.fromVin(v, LocalDate.now())
+            val current = vehicle(vehicleId) ?: return@runLocal
+            val updated = current.copy(
+                make = report.vehicle.make, model = report.vehicle.model, variant = report.vehicle.variant,
+                year = report.vehicle.year, engine = report.vehicle.engine, engineCode = report.vehicle.engineCode,
+                fuel = report.vehicle.fuel, powerKw = report.vehicle.powerKw, displacementCcm = report.vehicle.displacementCcm,
+                transmission = report.vehicle.transmission, profile = report.vehicle.profile,
+            )
+            commit(data.copy(vehicles = data.vehicles.map { if (it.id == vehicleId) updated else it }))
+            message = report.lines.joinToString("\n")
         }
     }
 

@@ -26,8 +26,11 @@ data class VinInfo(
         modelYearGuess?.let { append(" · letnik verjetno ").append(it) }
     }
 
-    /** European makers are not required to put the model year in character 10 (Ford EU, older Mercedes, ...). */
-    val yearUncertain: Boolean get() = region == "Evropa" && modelYearGuess != null
+    /**
+     * European makers are not required to put the model year in character 10 (Ford EU, older Mercedes, ...).
+     * The VW group (VW, Audi, Škoda, Seat) does so on its EU VINs ("ZZZ" in 4-6).
+     */
+    val yearUncertain: Boolean get() = region == "Evropa" && modelYearGuess != null && !VinDecoder.isVagEu(vin)
 }
 
 /**
@@ -70,6 +73,11 @@ object VinDecoder {
      * VW group EU VINs (filler "ZZZ" in 4-6) carry the platform code in 7-8, Mercedes-Benz the
      * series number in 4-6. Returns (model, generation) or null.
      */
+    private val VAG_WMI = setOf("WVW", "WVG", "WV1", "WV2", "VWV", "TMB", "TMP", "VSS", "WAU", "WA1", "TRU", "WUA")
+
+    /** EU-market VIN of the VW group, which encodes the model year in character 10. */
+    fun isVagEu(vin: String): Boolean = vin.length == 17 && vin.take(3) in VAG_WMI && vin.substring(3, 6) == "ZZZ"
+
     fun modelCode(vin: String): Pair<String, String>? {
         if (vin.length != 17) return null
         val wmi = vin.take(3)

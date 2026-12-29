@@ -22,6 +22,9 @@ Geslo ključa je v GitHub skrivnosti `SIGNING_PASSWORD`; brez nje CI podpiše z 
 | Preverjanje VIN (proizvajalec, država, verjetni letnik, kontrolna številka) | Brez povezave | Ne |
 | Model in generacija iz VIN za VW, Audi, Škoda, Seat in Mercedes-Benz (npr. "Golf VII (5G)", "C-razred (204)") | Brez povezave, tabela kod proizvajalca | Ne |
 | Model, motor, menjalnik iz VIN za vozila z ameriškega trga | Spletna baza NHTSA vPIC | Ne |
+| Vsi podatki iz VIN na enem mestu (gumb *Pridobi podatke*): pomen vsakega znaka, celotno poročilo vPIC (varnostna oprema, karoserija, tovarna ...), ocene varnosti NHTSA (zvezdice), opis generacije in slika z Wikipedije | VIN brez povezave + NHTSA + Wikipedia | Ne |
+| Dodatna polja prometnega dovoljenja: oznaka motorja (P.5), emisijski razred (V.9), CO2 (V.7), mase (F.1, F.2, G), kategorija (J), homologacija (K), barva (R), sedeži (S.1), največja hitrost (T) | Prepoznava besedila na telefonu | Ne |
+| Podatki, ki jih brezplačni viri nimajo (oznaka menjalnika, olje, pnevmatike ...) | Claude ali ChatGPT s spletnim iskanjem | API ključ |
 | Odpoklici in tovarniške akcije za model | Spletna baza NHTSA (ZDA), samodejno ob shranjevanju vozila | Ne |
 | Znane težave po kilometrih (pritožbe lastnikov, združene po okvari, z razponom km) | Spletna baza NHTSA (ZDA) | Ne |
 | Znane težave iz evropskih forumov, TÜV, ADAC, KBA in Safety Gate | Povezave za brskalnik (brezplačno) ali povzetek s Claude/ChatGPT | Ne / API ključ |
@@ -86,6 +89,7 @@ carcore/   Čisti Kotlin/JVM (testi brez Androida)
   Vpic.kt       Brezplačna spletna baza VIN (NHTSA vPIC)
   Nhtsa.kt      Odpoklici in pritožbe lastnikov (NHTSA), združevanje v znane težave po km
   SafetyLinks.kt Iskanja po forumih, KBA, Safety Gate, TÜV, ADAC
+  VehicleData.kt Zbiranje podatkov iz VIN: ocene varnosti NHTSA, Wikipedia, usklajevanje virov
   Reminders.kt  Izračun opomnikov in ocena kilometrov
   CarAi.kt      Claude: branje dokumentov, VIN, raziskava intervalov
 carlog/    Android aplikacija (Jetpack Compose)

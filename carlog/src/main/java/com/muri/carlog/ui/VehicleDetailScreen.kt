@@ -290,6 +290,8 @@ private fun DataTab(vm: AppViewModel, vehicle: Vehicle) {
         InfoRow("Pnevmatike", if (vehicle.seasonalTyres) "letne in zimske" else "celoletne")
         InfoRow("Opombe", vehicle.notes)
 
+        ProfileSection(vm, vehicle)
+
         SectionTitle("Zadnje menjave")
         val last = Category.entries.mapNotNull { c -> records.firstOrNull { c in it.categories }?.let { c to it } }
         if (last.isEmpty()) Text("Ni zapisov.", style = MaterialTheme.typography.bodyMedium)

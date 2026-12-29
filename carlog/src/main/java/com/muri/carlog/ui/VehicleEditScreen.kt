@@ -90,12 +90,19 @@ fun VehicleEditScreen(vm: AppViewModel, draft: VehicleDraft) {
             SectionTitle("VIN (številka šasije)")
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 TextInput("VIN (17 znakov)", v.vin, { value -> vm.updateVehicleDraft { it.copy(vin = value.uppercase()) } }, Modifier.weight(1f))
-                OutlinedButton(onClick = { vm.decodeVin() }) { Text("Dekodiraj") }
+                OutlinedButton(onClick = { vm.decodeVin() }) { Text("Pridobi podatke") }
             }
             draft.aiNote?.takeIf { it.isNotBlank() }?.let { note ->
                 Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer)) {
                     Text(note, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(12.dp))
                 }
+            }
+            v.profile?.takeIf { it.specs.isNotEmpty() }?.let { p ->
+                Text(
+                    "Zbranih ${p.specs.size} podatkov" + (if (p.safety != null) ", ocene varnosti" else "") +
+                        (if (p.about.isNotBlank()) ", opis modela" else "") + ". Po shranjevanju so v zavihku Podatki.",
+                    style = MaterialTheme.typography.bodySmall,
+                )
             }
             if (v.vin.length >= 11) {
                 TextButton(onClick = { openVinInBrowser(context, v.vin) }) { Text("Preveri v brskalniku") }
