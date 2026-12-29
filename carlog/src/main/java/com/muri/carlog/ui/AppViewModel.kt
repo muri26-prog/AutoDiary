@@ -218,7 +218,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         val v = vehicle(report.vehicleId)
         var vehicles = data.vehicles
         if (v != null) {
-            var nv = v
+            var nv: Vehicle = v
             if (nv.vin.isBlank() && report.vin.isNotBlank()) nv = nv.copy(vin = report.vin)
             report.odometerKm?.let { km -> if ((nv.currentKm ?: 0) < km) nv = nv.copy(currentKm = km, currentKmDate = report.date) }
             if (nv != v) vehicles = vehicles.map { if (it.id == v.id) nv else it }
