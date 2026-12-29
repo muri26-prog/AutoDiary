@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Avto Dnevnik: dnevnik vzdrževanja avtomobila</title>
-  <meta name="description" content="Brezplačna Android aplikacija za vzdrževanje avtomobila: VIN, skeniranje servisnih nalogov, opomniki za servis, pnevmatike in registracijo, evropski odpoklici in znane težave.">
+  <meta name="description" content="Brezplačna Android aplikacija za vzdrževanje avtomobila: VIN, skeniranje servisnih nalogov, opomniki za servis, pnevmatike in registracijo, evropski odpoklici, znane težave in diagnostika OBD z vmesnikom ELM327.">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="style.css">
 </head>
@@ -14,7 +14,8 @@
       <img src="icon.svg" alt="">
       <h1>Avto Dnevnik</h1>
       <p class="lead">Dnevnik vzdrževanja avtomobila. Vnesite VIN ali slikajte prometno dovoljenje, skenirajte servisne naloge,
-        aplikacija pa vas opomni na servis, pnevmatike in registracijo ter poišče odpoklice za vaš model.</p>
+        aplikacija pa vas opomni na servis, pnevmatike in registracijo ter poišče odpoklice za vaš model.
+        Z vmesnikom OBD prebere kode napak in podatke motorja v živo.</p>
       <div class="download">
         <a class="btn" id="apk" href="https://github.com/muri26-prog/AutoDiary/releases/download/latest/AvtoDnevnik.apk">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 16l-5-5h3V4h4v7h3l-5 5zm-7 2h14v2H5z"/></svg>
@@ -23,6 +24,76 @@
         <span class="meta" id="meta">Brezplačno · Android 8.0 ali novejši</span>
       </div>
     </header>
+
+    <section>
+      <h2>Posnetki zaslona</h2>
+      <div class="shots">
+        <figure>
+          <picture>
+            <source media="(prefers-color-scheme: dark)" srcset="screenshots/vozila-dark.webp">
+            <img src="screenshots/vozila.webp" width="480" height="1051" loading="lazy" alt="Moja vozila">
+          </picture>
+          <figcaption>Moja vozila</figcaption>
+        </figure>
+        <figure>
+          <picture>
+            <source media="(prefers-color-scheme: dark)" srcset="screenshots/opomniki-dark.webp">
+            <img src="screenshots/opomniki.webp" width="480" height="1051" loading="lazy" alt="Opomniki in kilometri">
+          </picture>
+          <figcaption>Opomniki in kilometri</figcaption>
+        </figure>
+        <figure>
+          <picture>
+            <source media="(prefers-color-scheme: dark)" srcset="screenshots/zgodovina-dark.webp">
+            <img src="screenshots/zgodovina.webp" width="480" height="1051" loading="lazy" alt="Servisna zgodovina">
+          </picture>
+          <figcaption>Servisna zgodovina</figcaption>
+        </figure>
+        <figure>
+          <picture>
+            <source media="(prefers-color-scheme: dark)" srcset="screenshots/tezave-dark.webp">
+            <img src="screenshots/tezave.webp" width="480" height="1051" loading="lazy" alt="Odpoklici in znane težave">
+          </picture>
+          <figcaption>Odpoklici in znane težave</figcaption>
+        </figure>
+        <figure>
+          <picture>
+            <source media="(prefers-color-scheme: dark)" srcset="screenshots/podatki-dark.webp">
+            <img src="screenshots/podatki.webp" width="480" height="1051" loading="lazy" alt="Podatki o vozilu">
+          </picture>
+          <figcaption>Podatki o vozilu</figcaption>
+        </figure>
+        <figure>
+          <picture>
+            <source media="(prefers-color-scheme: dark)" srcset="screenshots/novo-vozilo-dark.webp">
+            <img src="screenshots/novo-vozilo.webp" width="480" height="1051" loading="lazy" alt="Novo vozilo: VIN ali fotografija">
+          </picture>
+          <figcaption>Novo vozilo: VIN ali fotografija</figcaption>
+        </figure>
+        <figure>
+          <picture>
+            <source media="(prefers-color-scheme: dark)" srcset="screenshots/obd-pregled-dark.webp">
+            <img src="screenshots/obd-pregled.webp" width="480" height="1051" loading="lazy" alt="Diagnostika OBD">
+          </picture>
+          <figcaption>Diagnostika OBD</figcaption>
+        </figure>
+        <figure>
+          <picture>
+            <source media="(prefers-color-scheme: dark)" srcset="screenshots/obd-v-zivo-dark.webp">
+            <img src="screenshots/obd-v-zivo.webp" width="480" height="1051" loading="lazy" alt="OBD v živo">
+          </picture>
+          <figcaption>OBD v živo</figcaption>
+        </figure>
+        <figure>
+          <picture>
+            <source media="(prefers-color-scheme: dark)" srcset="screenshots/obd-zgodovina-dark.webp">
+            <img src="screenshots/obd-zgodovina.webp" width="480" height="1051" loading="lazy" alt="Zgodovina meritev OBD">
+          </picture>
+          <figcaption>Zgodovina meritev OBD</figcaption>
+        </figure>
+      </div>
+      <p class="note" style="margin-top:12px">Posnetki so narejeni s preizkusnimi podatki.</p>
+    </section>
 
     <section>
       <h2>Kaj zna</h2>
@@ -57,6 +128,21 @@
           <p>Okvare, ki jih lastniki prijavljajo najpogosteje, in pri koliko kilometrih se pojavijo.</p>
           <span class="tag">brezplačno</span>
         </div>
+        <div class="card">
+          <h3>Diagnostika OBD</h3>
+          <p>Kode napak z opisom, vzroki in okvirno ceno popravila, pripravljenost za tehnični pregled, stanje akumulatorja in nedavno izbrisane napake.</p>
+          <span class="tag">z vmesnikom OBD</span>
+        </div>
+        <div class="card">
+          <h3>Podatki motorja v živo</h3>
+          <p>Vrtljaji, hitrost, temperature, poraba, turbo, korekcije goriva in vse drugo, kar avto sporoča, z najmanjšo in največjo vrednostjo.</p>
+          <span class="tag">z vmesnikom OBD</span>
+        </div>
+        <div class="card">
+          <h3>Podprti vmesniki</h3>
+          <p>ELM327 prek Bluetootha, Bluetootha LE ali Wi-Fi: Carly, Vgate iCar Pro, vLinker, OBDLink, Veepeak, Konnwei, Carista in drugi.</p>
+          <span class="tag">izbira v nastavitvah</span>
+        </div>
       </div>
       <p class="note" style="margin-top:16px">Neobvezno: z lastnim ključem za Claude ali ChatGPT aplikacija natančneje prebere dokumente
         in poišče servisne intervale proizvajalca za vaš motor.</p>
@@ -70,6 +156,9 @@
         <li>Ko telefon vpraša, dovolite <strong>Namestitev neznanih aplikacij</strong> za brskalnik in tapnite <strong>Namesti</strong>.</li>
       </ol>
       <p class="note">Opozorilo se prikaže, ker aplikacija ni nameščena iz Google Play. Nove različice se namestijo čez staro, podatki ostanejo.</p>
+      <p class="note" style="margin-top:12px"><strong>Vmesnik OBD:</strong> v Nastavitve → Vmesnik OBD izberite model in napravo,
+        vmesnik vtaknite v vtičnico OBD pod volanom, vklopite kontakt in na vozilu tapnite <strong>Diagnostika OBD → Poveži</strong>.
+        Aplikacija samo bere: napak ne briše in v avtu ničesar ne spreminja. Carly deluje, če se odzove kot ELM327.</p>
     </section>
 
     <section>

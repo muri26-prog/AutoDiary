@@ -69,3 +69,8 @@ article.doc h2 { font-size: 1.2rem; margin: 28px 0 8px; }
 article.doc ul { padding-left: 1.2em; }
 article.doc li { margin: 0 0 6px; }
 .back { display: inline-block; margin-top: 24px; }
+
+.shots { display: flex; gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 8px; }
+.shots figure { flex: 0 0 200px; margin: 0; scroll-snap-align: start; text-align: center; }
+.shots img { width: 100%; height: auto; border-radius: 16px; border: 1px solid var(--line); display: block; }
+.shots figcaption { margin-top: 6px; color: var(--muted); font-size: .85rem; }

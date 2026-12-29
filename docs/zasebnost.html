@@ -21,7 +21,7 @@
       </ul>
 
       <h2>Podatki na telefonu</h2>
-      <p>Vozila, servisni zapisi, opomniki, nastavitve, API ključ (če ga vnesete) in slike skeniranih dokumentov se shranijo
+      <p>Vozila, servisni zapisi, opomniki, meritve OBD, nastavitve, API ključ (če ga vnesete) in slike skeniranih dokumentov se shranijo
         v zasebni prostor aplikacije na telefonu. Niso vključeni v varnostno kopijo Android v oblaku.
         Izbrišete jih z brisanjem vozila, zapisa ali aplikacije. Izvoz JSON shrani kopijo tja, kamor jo izberete sami.</p>
 
@@ -29,6 +29,9 @@
       <ul>
         <li><strong>Internet</strong>: za poizvedbe, opisane spodaj.</li>
         <li><strong>Obvestila</strong>: za opomnike na servis, pnevmatike, registracijo in odpoklice.</li>
+        <li><strong>Naprave v bližini (Bluetooth)</strong>: za iskanje in povezavo z vmesnikom OBD, ko ga izberete. Aplikacija iz iskanja ne določa lokacije.
+          Na Androidu 11 in starejših sistem za iskanje naprav Bluetooth zahteva dovoljenje za <strong>lokacijo</strong>; aplikacija lokacije ne bere.</li>
+        <li><strong>Stanje omrežja</strong>: za povezavo z vmesnikom OBD prek Wi-Fi.</li>
         <li><strong>Kamera</strong>: aplikacija ne zahteva dovoljenja za kamero. Fotografijo naredi sistemska aplikacija za kamero, ko to izberete.</li>
       </ul>
 
@@ -42,6 +45,8 @@
         <li><strong>Anthropic (Claude) ali OpenAI (ChatGPT)</strong>: le če vnesete svoj API ključ in tapnete gumb za branje ali raziskavo z AI. Pošljejo se slike dokumentov ali podatki o vozilu, ki jih izberete. Za obdelavo veljajo pogoji izbranega ponudnika.</li>
       </ul>
       <p>Prepoznava besedila na fotografijah (brez AI) teče na telefonu; slike se pri tem ne pošljejo nikamor.</p>
+      <p>Vmesnik OBD je povezan neposredno s telefonom (Bluetooth ali Wi-Fi vmesnika). Prebrani podatki (kode napak, VIN, km,
+        podatki motorja) ostanejo na telefonu in se ne pošljejo nobeni spletni storitvi. Opisi kod napak so vključeni v aplikacijo.</p>
 
       <h2>Otroci</h2>
       <p>Aplikacija ni namenjena otrokom in ne zbira podatkov o njih.</p>

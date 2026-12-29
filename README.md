@@ -3,8 +3,31 @@
 Dnevnik vzdrževanja avtomobila. Vozilo dodate z VIN številko, s fotografijo prometnega dovoljenja ali ročno.
 Servisne naloge in račune slikate, aplikacija pa iz njih sestavi zgodovino (kaj je bilo zamenjano, kdaj in pri koliko km),
 vas opomni na naslednji servis, pnevmatike, registracijo in zavarovanje ter poišče odpoklice in znane težave vašega modela.
+Z vmesnikom OBD (ELM327, Carly, Vgate, OBDLink ...) prebere kode napak, pripravljenost za tehnični pregled in podatke motorja v živo.
 
 Večina funkcij je **brezplačna in brez API ključa**. Ključ za Claude ali ChatGPT je neobvezen in izboljša branje dokumentov.
+
+## Posnetki zaslona
+
+<table>
+<tr>
+<td align="center" width="33%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/vozila-dark.webp"><img src="docs/screenshots/vozila.webp" width="240" alt="Moja vozila"></picture><br><sub>Moja vozila</sub></td>
+<td align="center" width="33%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/opomniki-dark.webp"><img src="docs/screenshots/opomniki.webp" width="240" alt="Opomniki in kilometri"></picture><br><sub>Opomniki in kilometri</sub></td>
+<td align="center" width="33%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/zgodovina-dark.webp"><img src="docs/screenshots/zgodovina.webp" width="240" alt="Servisna zgodovina"></picture><br><sub>Servisna zgodovina</sub></td>
+</tr>
+<tr>
+<td align="center" width="33%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/tezave-dark.webp"><img src="docs/screenshots/tezave.webp" width="240" alt="Odpoklici in znane težave"></picture><br><sub>Odpoklici in znane težave</sub></td>
+<td align="center" width="33%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/podatki-dark.webp"><img src="docs/screenshots/podatki.webp" width="240" alt="Podatki o vozilu"></picture><br><sub>Podatki o vozilu</sub></td>
+<td align="center" width="33%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/novo-vozilo-dark.webp"><img src="docs/screenshots/novo-vozilo.webp" width="240" alt="Novo vozilo: VIN ali fotografija"></picture><br><sub>Novo vozilo: VIN ali fotografija</sub></td>
+</tr>
+<tr>
+<td align="center" width="33%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/obd-pregled-dark.webp"><img src="docs/screenshots/obd-pregled.webp" width="240" alt="Diagnostika OBD: kode napak"></picture><br><sub>Diagnostika OBD: kode napak</sub></td>
+<td align="center" width="33%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/obd-v-zivo-dark.webp"><img src="docs/screenshots/obd-v-zivo.webp" width="240" alt="OBD v živo"></picture><br><sub>OBD v živo</sub></td>
+<td align="center" width="33%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/obd-zgodovina-dark.webp"><img src="docs/screenshots/obd-zgodovina.webp" width="240" alt="Zgodovina meritev OBD"></picture><br><sub>Zgodovina meritev OBD</sub></td>
+</tr>
+</table>
+
+Posnetki so narejeni s preizkusnimi podatki. Na telefonu s temnim načinom se pokažejo temni posnetki.
 
 ## Namestitev
 
@@ -90,6 +113,13 @@ Vse izdaje: https://github.com/muri26-prog/AutoDiary/releases/tag/latest
    Prvo preverjanje prenese evropsko bazo (približno 5 MB, do 1 minute), naslednja prenesejo le nove tedne.
 5. Zavihek **Podatki** prikaže vse zbrane podatke o vozilu po virih. **Servisni intervali** se lahko spremenijo ročno
    ali poiščejo z AI. Ročno nastavljeni intervali imajo vedno prednost.
+6. **Diagnostika OBD**:
+   - V **Nastavitve → Vmesnik OBD** izberite model vmesnika, nato **Izberi** in napravo Bluetooth (ali vpišite naslov Wi-Fi).
+     Klasične vmesnike Bluetooth najprej seznanite v nastavitvah telefona, vmesnike Bluetooth LE aplikacija poišče sama.
+   - Vmesnik vtaknite v vtičnico OBD (običajno pod volanom) in vklopite kontakt.
+   - Na vozilu tapnite ikono čipa ali kartico **Diagnostika OBD** in nato **Poveži**. Branje traja 10 do 30 sekund,
+     meritev se shrani v zgodovino, stanje km in VIN pa se dopolnita pri vozilu.
+   - Zavihek **V živo** prikazuje podatke motorja, dokler je odprt. Brez vmesnika izberite **Preizkus brez vmesnika**.
 
 ## Kako se izračunajo opomniki
 
@@ -107,6 +137,7 @@ Pravilnik o zasebnosti: https://muri26-prog.github.io/AutoDiary/zasebnost.html
 - Slike dokumentov se pošljejo ponudniku AI (Anthropic ali OpenAI) samo, ko tapnete gumb za branje z AI.
 - Stroški AI gredo na vaš račun pri ponudniku. Uporabite ločen ključ in nastavite omejitev porabe.
 - API ključ je shranjen samo na telefonu in ni del APK.
+- Podatki iz vmesnika OBD gredo neposredno na telefon (Bluetooth ali Wi-Fi vmesnika) in se ne pošljejo nikamor.
 
 ## Omejitve
 
