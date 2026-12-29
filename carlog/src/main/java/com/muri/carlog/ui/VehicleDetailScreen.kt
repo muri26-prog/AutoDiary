@@ -400,7 +400,7 @@ private fun DataTab(vm: AppViewModel, vehicle: Vehicle) {
             InfoRow(tr("Registrska oznaka"), vehicle.plate)
             InfoRow(tr("Motor"), listOf(vehicle.engine, vehicle.engineCode).filter { it.isNotBlank() }.joinToString(" · "))
             InfoRow(tr("Gorivo"), tr(vehicle.fuel))
-            InfoRow(tr("Moč"), vehicle.powerKw?.let { "$it kW (${(it * 1.36).toInt()} KM)" })
+            InfoRow(tr("Moč"), vehicle.powerKw?.let { tr("{0} kW ({1} KM)", it, (it * 1.36).toInt()) })
             InfoRow(tr("Prostornina"), vehicle.displacementCcm?.let { tr("{0} ccm", it) })
             InfoRow(tr("Menjalnik"), vehicle.transmission)
             InfoRow(tr("Prva registracija"), vehicle.firstRegistration?.let(::fmt))

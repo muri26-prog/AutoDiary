@@ -104,6 +104,8 @@ Zajeta vozila: {0}	Vehicles affected: {0}	Betroffene Fahrzeuge: {0}	Vehículos a
 Znane težave po kilometrih ({0})	Known issues by mileage ({0})	Bekannte Probleme nach Kilometerstand ({0})	Problemas conocidos por kilometraje ({0})
 km ni naveden	km not stated	km nicht angegeben	km no indicado
 požar	fire	Brand	incendio
+tapnite za manj	tap for less	zum Einklappen tippen	toque para ver menos
+tapnite za podrobnosti	tap for details	für Details tippen	toque para ver detalles
 trk	crash	Unfall	accidente
 Še ni preverjeno. Brezplačno preverjanje uporablja uradni bazi: EU Safety Gate (evropski odpoklici, Evropska komisija) in NHTSA (ameriški odpoklici in pritožbe lastnikov s kilometri).	Not checked yet. The free check uses official databases: EU Safety Gate (European recalls, European Commission) and NHTSA (US recalls and owner complaints with mileage).	Noch nicht geprüft. Die kostenlose Prüfung nutzt amtliche Datenbanken: EU Safety Gate (europäische Rückrufe, Europäische Kommission) und NHTSA (US-Rückrufe und Beschwerden von Haltern mit Kilometerstand).	Aún sin comprobar. La comprobación gratuita usa bases oficiales: EU Safety Gate (llamadas a revisión europeas, Comisión Europea) y NHTSA (llamadas a revisión y quejas de propietarios de EE. UU. con kilometraje).
 ChatGPT ni dokončal odgovora (omejitev dolžine). Poskusite znova.	ChatGPT did not finish the answer (length limit). Try again.	ChatGPT hat die Antwort nicht beendet (Längenlimit). Versuchen Sie es erneut.	ChatGPT no terminó la respuesta (límite de longitud). Inténtelo de nuevo.
@@ -905,6 +907,7 @@ stroški skupaj	total costs	Gesamtkosten	costes totales
 zapadlo	overdue	überfällig	vencido
 zapisov	records	Einträge	registros
 {0} ccm	{0} cc	{0} cm³	{0} cc
+{0} kW ({1} KM)	{0} kW ({1} hp)	{0} kW ({1} PS)	{0} kW ({1} CV)
 {0} stran dokumenta|{0} strani dokumenta|{0} strani dokumenta|{0} strani dokumenta	{0} document page|{0} document pages	{0} Dokumentseite|{0} Dokumentseiten	{0} página del documento|{0} páginas del documento
 Še ni servisnih zapisov. Tapnite "Nov vnos" in slikajte zadnji servisni nalog ali račun, da se izračunajo naslednji roki.	No service records yet. Tap "New entry" and photograph your last service order or invoice so the next dates can be calculated.	Noch keine Serviceeinträge. Tippen Sie auf „Neuer Eintrag“ und fotografieren Sie den letzten Werkstattauftrag oder die letzte Rechnung, damit die nächsten Termine berechnet werden.	Aún no hay registros de mantenimiento. Toque «Nueva entrada» y fotografíe la última orden de trabajo o factura para que se calculen las próximas fechas.
 Še ni zapisov	No records yet	Noch keine Einträge	Aún no hay registros

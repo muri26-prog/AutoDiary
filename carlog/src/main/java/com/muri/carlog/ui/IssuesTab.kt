@@ -179,7 +179,7 @@ private fun RecallCard(r: Recall, open: (String) -> Unit) {
             }
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    "${r.id} · ${if (expanded) "tapnite za manj" else "tapnite za podrobnosti"}",
+                    "${r.id} · ${if (expanded) tr("tapnite za manj") else tr("tapnite za podrobnosti")}",
                     style = MaterialTheme.typography.labelSmall, modifier = Modifier.weight(1f),
                 )
                 if (r.manufacturerUrl.isNotBlank()) TextButton(onClick = { open(r.manufacturerUrl) }) { Text(tr("Proizvajalec")) }
