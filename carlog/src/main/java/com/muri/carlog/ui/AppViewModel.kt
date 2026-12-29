@@ -138,27 +138,44 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     /** Looks up the usual Wikipedia picture of each car's model and generation, once per make/model/year. */
     private fun fetchMissingPictures() = data.vehicles.forEach { fetchPicture(it.id) }
 
-    private fun fetchPicture(vehicleId: String) {
+    private fun fetchPicture(vehicleId: String, manual: Boolean = false) {
         val v = vehicle(vehicleId) ?: return
         val key = CarPicture.key(v)
-        if (v.make.isBlank() || v.model.isBlank() || v.profile?.imageFor == key || !pictureSearches.add(key)) return
+        if (v.make.isBlank() || v.model.isBlank()) {
+            if (manual) message = "Za sliko vpišite znamko in model vozila."
+            return
+        }
+        if (!manual && (v.profile?.imageFor == key || !pictureSearches.add(key))) return
+        if (manual) message = "Iščem sliko …"
         viewModelScope.launch {
             val year = v.year ?: v.firstRegistration?.year
             val generation = v.vin.takeIf { it.length == 17 }?.let { VinDecoder.decode(it, LocalDate.now()).generation }
             // On a network error nothing is stored, so the next start tries again.
-            val found = runCatching { WikiCar.lookup(v.make, v.model, generation, year) }.getOrElse { return@launch }
+            val found = runCatching { WikiCar.lookup(v.make, v.model, generation, year) }.getOrElse {
+                if (manual) message = "Wikipedia trenutno ni dosegljiva (${it.message ?: "napaka omrežja"}). Poskusite kasneje."
+                return@launch
+            }
             val current = vehicle(vehicleId)?.takeIf { CarPicture.key(it) == key } ?: return@launch
+            if (found == null || found.imageUrl.isBlank()) {
+                // Not stored: the next start searches again (a model name may be completed meanwhile).
+                if (manual) message = "Za \"${CarPicture.wikiName(v.make, v.model)}\" na Wikipediji ni slike. Preverite znamko in model (npr. \"Octavia\", ne \"Octavia Combi RS\")."
+                return@launch
+            }
             val profile = current.profile ?: VehicleProfile(updated = LocalDate.now())
             val updated = profile.copy(
-                imageUrl = found?.imageUrl?.ifBlank { null } ?: profile.imageUrl,
+                imageUrl = found.imageUrl,
                 imageFor = key,
-                about = profile.about.ifBlank { found?.extract.orEmpty() },
-                aboutTitle = profile.aboutTitle.ifBlank { found?.title.orEmpty() },
-                aboutUrl = profile.aboutUrl.ifBlank { found?.url.orEmpty() },
+                about = profile.about.ifBlank { found.extract },
+                aboutTitle = profile.aboutTitle.ifBlank { found.title },
+                aboutUrl = profile.aboutUrl.ifBlank { found.url },
             )
             commit(data.copy(vehicles = data.vehicles.map { if (it.id == vehicleId) current.copy(profile = updated) else it }))
+            if (manual) message = "Slika: ${found.title}"
         }
     }
+
+    /** Searches the model picture again (tap on the picture in the vehicle header). */
+    fun refreshPicture(vehicleId: String) = fetchPicture(vehicleId, manual = true)
 
     fun vehicle(id: String): Vehicle? = data.vehicles.firstOrNull { it.id == id }
     fun record(id: String): ServiceRecord? = data.records.firstOrNull { it.id == id }

@@ -1,6 +1,7 @@
 package com.muri.carlog.ui
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -168,11 +169,12 @@ fun StatTile(value: String, label: String, modifier: Modifier = Modifier, accent
 
 /** Picture of the model when one was found, else the car icon on a green circle. */
 @Composable
-fun VehicleAvatar(imageUrl: String?, size: Dp = 56.dp) {
+fun VehicleAvatar(imageUrl: String?, size: Dp = 56.dp, onClick: (() -> Unit)? = null) {
     // Car photos are wide: a 4:3 tile shows the whole car. The icon stays visible while the photo
     // loads, and when there is none or it cannot be loaded.
     Box(
-        Modifier.size(size * 4 / 3, size).clip(MaterialTheme.shapes.medium).background(
+        Modifier.size(size * 4 / 3, size).clip(MaterialTheme.shapes.medium)
+            .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier).background(
             Brush.linearGradient(listOf(Color(0xFF2E8B47), Color(0xFF2B6385))),
         ),
         contentAlignment = Alignment.Center,

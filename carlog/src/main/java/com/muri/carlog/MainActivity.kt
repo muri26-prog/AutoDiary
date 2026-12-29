@@ -8,6 +8,10 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.compose.runtime.LaunchedEffect
+import coil3.ImageLoader
+import coil3.compose.setSingletonImageLoaderFactory
+import coil3.network.okhttp.OkHttpNetworkFetcherFactory
+import okhttp3.OkHttpClient
 import com.muri.carlog.notify.ReminderWorker
 import com.muri.carlog.ui.AppTheme
 import com.muri.carlog.ui.AppViewModel
@@ -22,6 +26,8 @@ import com.muri.carlog.ui.VehicleEditScreen
 import com.muri.carlog.ui.VehicleListScreen
 import com.muri.carlog.ui.WebDecoderScreen
 
+private const val IMAGE_AGENT = "AvtoDnevnik/1.0 (Android app; car maintenance log)"
+
 class MainActivity : ComponentActivity() {
     private val viewModel: AppViewModel by viewModels()
 
@@ -32,6 +38,18 @@ class MainActivity : ComponentActivity() {
         ReminderWorker.schedule(this)
         if (savedInstanceState == null) openFromNotification(intent)
         setContent {
+            // Wikimedia refuses pictures to clients that do not say who they are (the default "okhttp/…").
+            setSingletonImageLoaderFactory { context ->
+                ImageLoader.Builder(context)
+                    .components {
+                        add(OkHttpNetworkFetcherFactory(callFactory = {
+                            OkHttpClient.Builder()
+                                .addInterceptor { chain -> chain.proceed(chain.request().newBuilder().header("User-Agent", IMAGE_AGENT).build()) }
+                                .build()
+                        }))
+                    }
+                    .build()
+            }
             AppTheme {
                 val vm = viewModel
                 BackHandler(enabled = vm.screen != Screen.Vehicles) { vm.back() }

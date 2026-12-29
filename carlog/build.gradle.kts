@@ -118,4 +118,5 @@ dependencies {
     implementation("io.coil-kt.coil3:coil-compose:3.3.0")
     // Loads the model pictures from Wikipedia / NHTSA (Coil 3 needs a network module for URLs).
     implementation("io.coil-kt.coil3:coil-network-okhttp:3.3.0")
+    implementation("com.squareup.okhttp3:okhttp:4.12.0")
 }

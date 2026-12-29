@@ -134,7 +134,7 @@ private fun VehicleHeader(vm: AppViewModel, vehicle: Vehicle) {
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            VehicleAvatar(vehicle.profile?.imageUrl, 72.dp)
+            VehicleAvatar(vehicle.profile?.imageUrl, 72.dp) { vm.refreshPicture(vehicle.id) }
             Spacer(Modifier.width(14.dp))
             Column(Modifier.weight(1f)) {
                 Text(vehicle.title.ifBlank { "Vozilo" }, style = MaterialTheme.typography.headlineSmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
