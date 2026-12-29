@@ -23,6 +23,8 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -105,7 +107,28 @@ fun VehicleEditScreen(vm: AppViewModel, draft: VehicleDraft) {
                 )
             }
             if (v.vin.length >= 11) {
-                TextButton(onClick = { openVinInBrowser(context, v.vin) }) { Text("Preveri v brskalniku") }
+                var decoders by remember { mutableStateOf(false) }
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Column {
+                        TextButton(onClick = { decoders = true }) { Text("Spletni dekoderji") }
+                        DropdownMenu(expanded = decoders, onDismissRequest = { decoders = false }) {
+                            WEB_DECODERS.forEach { (name, url) ->
+                                DropdownMenuItem(text = { Text(name) }, onClick = {
+                                    decoders = false
+                                    openDecoder(context, v.vin, url)
+                                })
+                            }
+                        }
+                    }
+                    TextButton(onClick = {
+                        val clip = context.getSystemService(ClipboardManager::class.java)?.primaryClip
+                        vm.applyDecoderText(clip?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.coerceToText(context)?.toString())
+                    }) { Text("Prilepi rezultat") }
+                }
+                Text(
+                    "VIN se kopira. Na strani ga prilepite, rezultat označite in kopirajte, nato tapnite \"Prilepi rezultat\".",
+                    style = MaterialTheme.typography.bodySmall,
+                )
             }
 
             SectionTitle("Vozilo")
@@ -163,11 +186,20 @@ fun VehicleEditScreen(vm: AppViewModel, draft: VehicleDraft) {
 }
 
 /** Copies the VIN and opens a web search for it, where free VIN decoder sites show up. */
-private fun openVinInBrowser(context: Context, vin: String) {
+/** Free web VIN decoders. They have no free API: the user pastes the VIN there and copies the result back. */
+private val WEB_DECODERS = listOf(
+    "vindecoder.pl" to "https://vindecoder.pl/en",
+    "VINDecoderz" to "https://www.vindecoderz.com/",
+    "carVertical (osnovni podatki)" to "https://www.carvertical.com/vin-decoder",
+    "Vincario (vindecoder.eu)" to "https://vincario.com/vin-decoder/",
+    "Iskanje Google" to "",
+)
+
+private fun openDecoder(context: Context, vin: String, url: String) {
     val clean = VinDecoder.normalize(vin)
     context.getSystemService(ClipboardManager::class.java)?.setPrimaryClip(ClipData.newPlainText("VIN", clean))
-    Toast.makeText(context, "VIN kopiran", Toast.LENGTH_SHORT).show()
-    val uri = Uri.parse("https://www.google.com/search?q=" + Uri.encode("VIN decoder $clean"))
+    Toast.makeText(context, "VIN kopiran: prilepite ga na strani", Toast.LENGTH_SHORT).show()
+    val uri = Uri.parse(url.ifBlank { "https://www.google.com/search?q=" + Uri.encode("VIN decoder $clean") })
     try {
         context.startActivity(Intent(Intent.ACTION_VIEW, uri))
     } catch (e: ActivityNotFoundException) {

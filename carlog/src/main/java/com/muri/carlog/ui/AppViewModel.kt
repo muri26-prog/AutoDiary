@@ -23,6 +23,7 @@ import com.muri.carlog.core.SafetyReport
 import com.muri.carlog.core.VehicleInsights
 import com.muri.carlog.core.fmt
 import com.muri.carlog.core.VinDecoder
+import com.muri.carlog.core.DecoderText
 import com.muri.carlog.core.VehicleLookup
 import com.muri.carlog.notify.ReminderWorker
 import com.muri.carlog.ocr.OcrReader
@@ -352,6 +353,31 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                 busy = null
             }
         }
+    }
+
+    /** Text the user copied from a web VIN decoder: fills empty fields, keeps the rest as specs. */
+    fun applyDecoderText(text: String?) {
+        if (text.isNullOrBlank()) {
+            error = "Odložišče je prazno. Na strani dekoderja označite rezultat, ga kopirajte in tapnite znova."
+            return
+        }
+        val info = DecoderText.parse(text)
+        if (info.specs.isEmpty()) {
+            error = "V kopiranem besedilu ni bilo podatkov oblike \"Oznaka: vrednost\". Kopirajte samo tabelo z rezultatom."
+            return
+        }
+        val draft = vehicleDraft ?: return
+        val typedVin = VinDecoder.normalize(draft.vehicle.vin)
+        val warning = if (info.vin.isNotBlank() && typedVin.length == 17 && info.vin != typedVin) {
+            "\nPozor: VIN v besedilu (${info.vin}) se razlikuje od vpisanega."
+        } else ""
+        val filled = info.copy(vin = "").fillMissing(draft.vehicle, LocalDate.now())
+            .let { if (it.vin.isBlank() && info.vin.isNotBlank()) it.copy(vin = info.vin) else it }
+        vehicleDraft = draft.copy(
+            vehicle = filled,
+            aiNote = listOfNotNull(draft.aiNote, "Spletni dekoder: prevzetih ${info.specs.size} podatkov; prazna polja izpolnjena.$warning")
+                .joinToString("\n\n"),
+        )
     }
 
     private fun hints(info: com.muri.carlog.core.VinInfo): String = buildString {
