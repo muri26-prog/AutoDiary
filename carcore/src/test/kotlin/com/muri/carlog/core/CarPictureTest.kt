@@ -1,0 +1,104 @@
+package com.muri.carlog.core
+
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonObject
+import org.junit.Test
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+
+class CarPictureTest {
+    @Test
+    fun englishNames() {
+        assertEquals("Škoda Octavia", CarPicture.wikiName("ŠKODA", "Octavia Combi"))
+        assertEquals("Volkswagen Golf", CarPicture.wikiName("VW", "Golf VII Variant"))
+        assertEquals("Mercedes-Benz C-Class", CarPicture.wikiName("Mercedes", "C-razred"))
+        assertEquals("BMW 3 Series", CarPicture.wikiName("BMW", "Serija 3 Touring"))
+        assertEquals("Ford Focus", CarPicture.wikiName("Ford", "Focus"))
+        assertEquals(7, CarPicture.markHint("Golf VII"))
+        assertEquals(8, CarPicture.markHint("Golf Mk8"))
+        assertNull(CarPicture.markHint("Octavia Combi"))
+    }
+
+    private val octaviaTitles = listOf(
+        "Škoda Octavia", "Škoda Octavia (1959)", "Škoda Octavia (1U)", "Škoda Octavia (1Z)", "Škoda Octavia (5E)",
+        "Škoda Octavia (NX)", "Škoda Octavia RS", "Škoda Octavia Scout",
+    )
+
+    @Test
+    fun generationArticles() {
+        val gens = CarPicture.generationTitles("Skoda Octavia", octaviaTitles)
+        assertEquals(listOf("Škoda Octavia (1959)", "Škoda Octavia (1U)", "Škoda Octavia (1Z)", "Škoda Octavia (5E)", "Škoda Octavia (NX)"), gens)
+        val golf = CarPicture.generationTitles(
+            "Volkswagen Golf",
+            listOf("Volkswagen Golf", "Volkswagen Golf Mk7", "Volkswagen Golf Mk8", "Volkswagen Golf GTI", "Volkswagen Golf Sportsvan"),
+        )
+        assertEquals(listOf("Volkswagen Golf Mk7", "Volkswagen Golf Mk8"), golf)
+    }
+
+    @Test
+    fun hintsPointAtTheArticle() {
+        val gens = CarPicture.generationTitles("Škoda Octavia", octaviaTitles)
+        assertEquals("Škoda Octavia (5E)", CarPicture.pickByHint(gens, "Octavia III (5E)", null))
+        assertEquals("Volkswagen Golf Mk7", CarPicture.pickByHint(listOf("Volkswagen Golf Mk6", "Volkswagen Golf Mk7"), null, 7))
+        assertEquals(
+            "Ford Focus (third generation)",
+            CarPicture.pickByHint(listOf("Ford Focus (second generation)", "Ford Focus (third generation)"), null, 3),
+        )
+        assertNull(CarPicture.pickByHint(gens, null, null))
+    }
+
+    @Test
+    fun yearPicksTheGeneration() {
+        val ranges = mapOf(
+            "Škoda Octavia (1Z)" to 2004..2013,
+            "Škoda Octavia (5E)" to 2012..2020,
+            "Škoda Octavia (NX)" to 2019..2026,
+        )
+        assertEquals("Škoda Octavia (5E)", CarPicture.pickByYear(2017, ranges))
+        assertEquals("Škoda Octavia (5E)", CarPicture.pickByYear(2013, ranges))
+        assertEquals("Škoda Octavia (NX)", CarPicture.pickByYear(2020, ranges))
+        assertEquals("Škoda Octavia (1Z)", CarPicture.pickByYear(2008, ranges))
+        assertNull(CarPicture.pickByYear(1990, ranges))
+    }
+
+    @Test
+    fun productionField() {
+        val infobox = """
+            {{Short description|Compact car}}
+            {{Infobox automobile
+            | name = Škoda Octavia (5E)
+            | image = 2017 Skoda Octavia SE TDi 1.6 Front.jpg
+            | production = November 2012 – 2020<ref>{{cite web|title=x|access-date=2023-05-01}}</ref>
+            | assembly = Mladá Boleslav
+            | model_years = 2013–2020
+            }}
+        """.trimIndent()
+        assertEquals(2012..2020, CarPicture.productionYears(infobox, 2026))
+        val current = "{{Infobox automobile\n| production = {{plainlist|\n* 2019–present\n}}\n| class = Compact car\n}}"
+        assertEquals(2019..2026, CarPicture.productionYears(current, 2026))
+        assertNull(CarPicture.productionYears("{{Infobox automobile\n| class = Compact\n}}", 2026))
+    }
+
+    @Test
+    fun prefixSearchAndLeadImage() {
+        val search = """{"batchcomplete":true,"query":{"prefixsearch":[{"ns":0,"title":"Škoda Octavia","pageid":1},{"ns":0,"title":"Škoda Octavia (5E)","pageid":2}]}}"""
+        assertEquals(listOf("Škoda Octavia", "Škoda Octavia (5E)"), CarPicture.prefixTitles(search))
+
+        val big = Json.parseToJsonElement(
+            """{"thumbnail":{"source":"https://upload.wikimedia.org/wikipedia/commons/thumb/a/ab/Car.jpg/330px-Car.jpg","width":330},
+               "originalimage":{"source":"https://upload.wikimedia.org/wikipedia/commons/a/ab/Car.jpg","width":4000}}""",
+        ) as JsonObject
+        assertEquals("https://upload.wikimedia.org/wikipedia/commons/thumb/a/ab/Car.jpg/960px-Car.jpg", WikiCar.leadImage(big))
+        val small = Json.parseToJsonElement(
+            """{"thumbnail":{"source":"https://upload.wikimedia.org/x/thumb/Car.jpg/330px-Car.jpg"},"originalimage":{"source":"https://upload.wikimedia.org/x/Car.jpg","width":800}}""",
+        ) as JsonObject
+        assertEquals("https://upload.wikimedia.org/x/Car.jpg", WikiCar.leadImage(small))
+    }
+
+    @Test
+    fun keyFollowsTheModel() {
+        val v = Vehicle(make = "Škoda", model = "Octavia", year = 2017)
+        assertEquals("škoda|octavia|2017", CarPicture.key(v))
+        assertEquals("škoda|octavia|", CarPicture.key(v.copy(year = null)))
+    }
+}

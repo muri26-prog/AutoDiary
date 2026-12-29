@@ -30,6 +30,15 @@ jobs:
       - name: Unit tests
         run: ./gradlew --no-daemon testDebugUnitTest :carcore:test
 
+      # Temporary: checks the model-picture search against live Wikipedia (not reachable from the dev box).
+      - name: Live picture check (temporary)
+        continue-on-error: true
+        env:
+          LIVE_WIKI: "1"
+        run: |
+          ./gradlew --no-daemon :carcore:test --tests '*CarPictureLiveTest*' || true
+          cat carcore/build/live-pictures.txt || true
+
       # Screenshots of the main screens, rendered by the Robolectric tests above (carlog/build/screenshots).
       - name: Publish screenshots
         if: always() && github.event_name != 'pull_request'

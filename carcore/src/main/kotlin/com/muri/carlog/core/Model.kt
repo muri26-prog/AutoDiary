@@ -145,6 +145,8 @@ data class VehicleProfile(
     val updated: LocalDate,
     val specs: List<Spec> = emptyList(),
     val imageUrl: String = "",
+    /** CarPicture.key of the vehicle the picture was searched for; another search runs when it changes. */
+    val imageFor: String = "",
     /** Short description of the model generation (Wikipedia). */
     val about: String = "",
     val aboutTitle: String = "",

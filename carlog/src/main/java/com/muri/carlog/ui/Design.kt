@@ -4,6 +4,9 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
@@ -15,17 +18,20 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Build
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Warning
+import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -163,18 +169,18 @@ fun StatTile(value: String, label: String, modifier: Modifier = Modifier, accent
 /** Picture of the model when one was found, else the car icon on a green circle. */
 @Composable
 fun VehicleAvatar(imageUrl: String?, size: Dp = 56.dp) {
-    if (!imageUrl.isNullOrBlank()) {
-        AsyncImage(
-            model = imageUrl, contentDescription = null, contentScale = ContentScale.Crop,
-            modifier = Modifier.size(size).clip(MaterialTheme.shapes.medium).background(MaterialTheme.colorScheme.primaryContainer),
-        )
-    } else {
-        Box(
-            Modifier.size(size).clip(MaterialTheme.shapes.medium).background(
-                Brush.linearGradient(listOf(Color(0xFF2E8B47), Color(0xFF2B6385))),
-            ),
-            contentAlignment = Alignment.Center,
-        ) { Icon(CarIcon, null, tint = Color.White, modifier = Modifier.size(size * 0.62f)) }
+    // Car photos are wide: a 4:3 tile shows the whole car. The icon stays visible while the photo
+    // loads, and when there is none or it cannot be loaded.
+    Box(
+        Modifier.size(size * 4 / 3, size).clip(MaterialTheme.shapes.medium).background(
+            Brush.linearGradient(listOf(Color(0xFF2E8B47), Color(0xFF2B6385))),
+        ),
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(CarIcon, null, tint = Color.White, modifier = Modifier.size(size * 0.62f))
+        if (!imageUrl.isNullOrBlank()) {
+            AsyncImage(model = imageUrl, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.matchParentSize())
+        }
     }
 }
 
@@ -211,3 +217,85 @@ fun EmptyState(
 fun headerBrush(): Brush = Brush.verticalGradient(
     listOf(MaterialTheme.colorScheme.primaryContainer, MaterialTheme.colorScheme.surface),
 )
+
+// --- Forms ------------------------------------------------------------------------------
+
+private fun icon(name: String, path: String): ImageVector =
+    ImageVector.Builder(name, 24.dp, 24.dp, 24f, 24f).addPath(addPathNodes(path), fill = SolidColor(Color.Black)).build()
+
+val CameraIcon: ImageVector by lazy {
+    icon(
+        "Camera",
+        "M12,12m-3.2,0a3.2,3.2 0,1 1,6.4 0a3.2,3.2 0,1 1,-6.4 0M9,2L7.17,4H4c-1.1,0 -2,0.9 -2,2v12c0,1.1 0.9,2 2,2h16" +
+            "c1.1,0 2,-0.9 2,-2V6c0,-1.1 -0.9,-2 -2,-2h-3.17L15,2H9zM12,17c-2.76,0 -5,-2.24 -5,-5s2.24,-5 5,-5 5,2.24 5,5 -2.24,5 -5,5z",
+    )
+}
+
+val SpeedIcon: ImageVector by lazy {
+    icon(
+        "Speed",
+        "M20.38,8.57l-1.23,1.85a8,8 0,0 1,-0.22 7.58H5.07A8,8 0,0 1,15.58 6.85l1.85,-1.23A10,10 0,0 0,3.35 19a2,2 0,0 0,1.72 1" +
+            "h13.85a2,2 0,0 0,1.74 -1,10 10,0 0,0 -0.27,-10.44zM10.59,15.41a2,2 0,0 0,2.83 0l5.66,-8.49 -8.49,5.66a2,2 0,0 0,0 2.83z",
+    )
+}
+
+val ReceiptIcon: ImageVector by lazy {
+    icon(
+        "Receipt",
+        "M18,17H6v-2h12v2zM18,13H6v-2h12v2zM18,9H6V7h12v2zM3,22l1.5,-1.5L6,22l1.5,-1.5L9,22l1.5,-1.5L12,22l1.5,-1.5L15,22" +
+            "l1.5,-1.5L18,22l1.5,-1.5L21,22V2l-1.5,1.5L18,2l-1.5,1.5L15,2l-1.5,1.5L12,2l-1.5,1.5L9,2L7.5,3.5L6,2L4.5,3.5L3,2v20z",
+    )
+}
+
+/** One part of a form: a card with an icon, a title, an optional hint and the fields. */
+@Composable
+fun FormSection(
+    title: String,
+    icon: ImageVector,
+    hint: String? = null,
+    modifier: Modifier = Modifier,
+    color: Color = MaterialTheme.colorScheme.surfaceContainerLow,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    AppCard(modifier, color = color) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            IconBubble(icon, MaterialTheme.colorScheme.primary, MaterialTheme.colorScheme.primaryContainer, 36.dp, 20.dp)
+            Spacer(Modifier.width(12.dp))
+            Text(title, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+        }
+        if (hint != null) {
+            Text(hint, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        Spacer(Modifier.size(2.dp))
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp), content = content)
+    }
+}
+
+/** Bar at the bottom of a form, so "Shrani" is always in reach above the keyboard. */
+@Composable
+fun SaveBar(label: String, onClick: () -> Unit, enabled: Boolean = true) {
+    Surface(color = MaterialTheme.colorScheme.surfaceContainer, shadowElevation = 8.dp) {
+        Button(
+            onClick = onClick, enabled = enabled,
+            contentPadding = PaddingValues(vertical = 14.dp),
+            modifier = Modifier.fillMaxWidth().navigationBarsPadding().imePadding().padding(horizontal = 16.dp, vertical = 10.dp),
+        ) {
+            Icon(Icons.Default.Check, null, Modifier.size(20.dp))
+            Spacer(Modifier.width(8.dp))
+            Text(label, style = MaterialTheme.typography.titleSmall)
+        }
+    }
+}
+
+/** Switch row with a title and a short explanation. */
+@Composable
+fun SwitchRow(title: String, text: String, checked: Boolean, onChange: (Boolean) -> Unit) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.weight(1f)) {
+            Text(title, style = MaterialTheme.typography.bodyLarge)
+            Text(text, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        Spacer(Modifier.width(12.dp))
+        Switch(checked = checked, onCheckedChange = onChange)
+    }
+}

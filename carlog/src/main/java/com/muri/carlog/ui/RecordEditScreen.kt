@@ -4,6 +4,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -16,6 +18,10 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.ArrowDropDown
+import androidx.compose.material.icons.filled.Build
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.DateRange
+import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.AlertDialog
@@ -64,12 +70,23 @@ fun RecordEditScreen(vm: AppViewModel, draft: RecordDraft) {
                 },
             )
         },
+        bottomBar = { SaveBar("Shrani v zgodovino", { vm.saveRecord() }) },
     ) { padding ->
         AppDialogs(vm)
         Column(
-            Modifier.fillMaxSize().padding(padding).padding(16.dp).verticalScroll(rememberScrollState()),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
+            Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
+            vehicle?.let { car ->
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    VehicleAvatar(car.profile?.imageUrl, 40.dp)
+                    Spacer(Modifier.width(12.dp))
+                    Column {
+                        Text(car.title, style = MaterialTheme.typography.titleMedium)
+                        if (car.plate.isNotBlank()) Text(car.plate, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                }
+            }
             draft.scan?.let { scan ->
                 val warnings = buildList {
                     if (scan.documentType == "not_service") add("${vm.aiName} meni, da to ni servisni dokument.")
@@ -80,12 +97,13 @@ fun RecordEditScreen(vm: AppViewModel, draft: RecordDraft) {
                     addAll(scan.warnings)
                     scan.rawText?.let { add("${vm.aiName} ni vrnil strukturiranih podatkov:\n$it") }
                 }
-                Card(
-                    colors = CardDefaults.cardColors(
-                        containerColor = if (warnings.isEmpty()) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.errorContainer,
-                    ),
-                ) {
-                    Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                AppCard(color = if (warnings.isEmpty()) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.errorContainer) {
+                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Icon(if (warnings.isEmpty()) Icons.Default.CheckCircle else Icons.Default.Warning, null, Modifier.size(20.dp))
+                            Spacer(Modifier.width(8.dp))
+                            Text("Dokument je prebran", style = MaterialTheme.typography.titleSmall)
+                        }
                         Text(
                             "${vm.aiName} je prebral dokument. Preverite in popravite podatke, nato shranite.",
                             style = MaterialTheme.typography.bodyMedium,
@@ -102,53 +120,56 @@ fun RecordEditScreen(vm: AppViewModel, draft: RecordDraft) {
             if (draft.pages.isNotEmpty()) {
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     items(draft.pages, key = { it.absolutePath }) { page ->
-                        PageThumb(page, Modifier.size(72.dp, 96.dp)) { openFile(context, page) }
+                        PageThumb(page, Modifier.size(84.dp, 112.dp)) { openFile(context, page) }
                     }
                 }
             }
 
-            SectionTitle("Dokument")
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                DateField("Datum", r.date, { d -> if (d != null) vm.updateRecordDraft { it.copy(date = d) } }, Modifier.weight(1f), clearable = false)
-                NumberField("Kilometri", r.km, { km -> vm.updateRecordDraft { it.copy(km = km) } }, Modifier.weight(1f), suffix = "km")
-            }
-            TextInput("Servis / delavnica", r.workshop, { s -> vm.updateRecordDraft { it.copy(workshop = s) } })
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                TextInput("Št. dokumenta", r.documentNumber, { s -> vm.updateRecordDraft { it.copy(documentNumber = s) } }, Modifier.weight(1f))
-                AmountField("Skupaj", r.totalCost, { c -> vm.updateRecordDraft { it.copy(totalCost = c) } }, Modifier.weight(1f))
+            FormSection("Dokument", ReceiptIcon) {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    DateField("Datum", r.date, { d -> if (d != null) vm.updateRecordDraft { it.copy(date = d) } }, Modifier.weight(1f), clearable = false)
+                    NumberField("Kilometri", r.km, { km -> vm.updateRecordDraft { it.copy(km = km) } }, Modifier.weight(1f), suffix = "km")
+                }
+                TextInput("Servis / delavnica", r.workshop, { s -> vm.updateRecordDraft { it.copy(workshop = s) } })
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    TextInput("Št. dokumenta", r.documentNumber, { s -> vm.updateRecordDraft { it.copy(documentNumber = s) } }, Modifier.weight(1f))
+                    AmountField("Skupaj", r.totalCost, { c -> vm.updateRecordDraft { it.copy(totalCost = c) } }, Modifier.weight(1f))
+                }
             }
 
-            SectionTitle("Opravljena dela")
-            r.items.forEachIndexed { index, item ->
-                ItemEditor(
-                    item = item,
-                    onChange = { changed -> vm.updateRecordDraft { rec -> rec.copy(items = rec.items.toMutableList().also { it[index] = changed }) } },
-                    onDelete = { vm.updateRecordDraft { rec -> rec.copy(items = rec.items.filterIndexed { i, _ -> i != index }) } },
+            FormSection("Opravljena dela", Icons.Default.Build, hint = if (r.items.isEmpty()) "Dodajte vsaj eno delo, da se izračunajo naslednji roki." else null) {
+                r.items.forEachIndexed { index, item ->
+                    ItemEditor(
+                        item = item,
+                        onChange = { changed -> vm.updateRecordDraft { rec -> rec.copy(items = rec.items.toMutableList().also { it[index] = changed }) } },
+                        onDelete = { vm.updateRecordDraft { rec -> rec.copy(items = rec.items.filterIndexed { i, _ -> i != index }) } },
+                    )
+                }
+                OutlinedButton(onClick = { vm.updateRecordDraft { it.copy(items = it.items + ServiceItem()) } }, modifier = Modifier.fillMaxWidth()) {
+                    Icon(Icons.Default.Add, null)
+                    Text(" Dodaj delo")
+                }
+            }
+
+            FormSection(
+                "Priporočila servisa", Icons.Default.Info,
+                hint = "Kar je servis priporočil, a ni opravil. Ena vrstica = eno priporočilo; prikažejo se kot opomniki \"Preveri\".",
+            ) {
+                TextInput(
+                    "Priporočila", r.recommendations.joinToString("\n"),
+                    { s -> vm.updateRecordDraft { it.copy(recommendations = s.lines().map(String::trim).filter(String::isNotBlank)) } },
+                    singleLine = false,
                 )
             }
-            OutlinedButton(onClick = { vm.updateRecordDraft { it.copy(items = it.items + ServiceItem()) } }) {
-                Icon(Icons.Default.Add, null)
-                Text(" Dodaj delo")
-            }
 
-            SectionTitle("Priporočila servisa (ni opravljeno)")
-            Text("Ena vrstica = eno priporočilo. Prikažejo se kot opomniki \"Preveri\".", style = MaterialTheme.typography.bodySmall)
-            TextInput(
-                "Priporočila", r.recommendations.joinToString("\n"),
-                { s -> vm.updateRecordDraft { it.copy(recommendations = s.lines().map(String::trim).filter(String::isNotBlank)) } },
-                singleLine = false,
-            )
-
-            SectionTitle("Naslednji servis (če je naveden)")
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                DateField("Datum", r.nextServiceDate, { d -> vm.updateRecordDraft { it.copy(nextServiceDate = d) } }, Modifier.weight(1f))
-                NumberField("Pri km", r.nextServiceKm, { km -> vm.updateRecordDraft { it.copy(nextServiceKm = km) } }, Modifier.weight(1f), suffix = "km")
+            FormSection("Naslednji servis", Icons.Default.DateRange, hint = "Če je na dokumentu naveden, ima prednost pred splošnim intervalom.") {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    DateField("Datum", r.nextServiceDate, { d -> vm.updateRecordDraft { it.copy(nextServiceDate = d) } }, Modifier.weight(1f))
+                    NumberField("Pri km", r.nextServiceKm, { km -> vm.updateRecordDraft { it.copy(nextServiceKm = km) } }, Modifier.weight(1f), suffix = "km")
+                }
+                TextInput("Opombe", r.notes, { s -> vm.updateRecordDraft { it.copy(notes = s) } }, singleLine = false)
             }
-            TextInput("Opombe", r.notes, { s -> vm.updateRecordDraft { it.copy(notes = s) } }, singleLine = false)
-
-            Button(onClick = { vm.saveRecord() }, modifier = Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 24.dp)) {
-                Text("Shrani v zgodovino")
-            }
+            Spacer(Modifier.size(8.dp))
         }
     }
     if (confirmDiscard) {
@@ -164,9 +185,14 @@ fun RecordEditScreen(vm: AppViewModel, draft: RecordDraft) {
 
 @Composable
 private fun ItemEditor(item: ServiceItem, onChange: (ServiceItem) -> Unit, onDelete: () -> Unit) {
-    Card(Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    Card(
+        Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.medium,
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHighest),
+    ) {
+        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(item.category.icon(), null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
+                Spacer(Modifier.width(8.dp))
                 CategoryPicker(item.category, { onChange(item.copy(category = it)) }, Modifier.weight(1f))
                 IconButton(onClick = onDelete) { Icon(Icons.Default.Delete, "Odstrani delo") }
             }
@@ -183,13 +209,16 @@ private fun ItemEditor(item: ServiceItem, onChange: (ServiceItem) -> Unit, onDel
 fun CategoryPicker(value: Category, onChange: (Category) -> Unit, modifier: Modifier = Modifier) {
     var open by remember { mutableStateOf(false) }
     Box(modifier) {
-        OutlinedButton(onClick = { open = true }, modifier = Modifier.fillMaxWidth()) {
+        OutlinedButton(onClick = { open = true }, modifier = Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.small) {
             Text(value.label, modifier = Modifier.weight(1f))
             Icon(Icons.Default.ArrowDropDown, null)
         }
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
             Category.entries.forEach { c ->
-                DropdownMenuItem(text = { Text(c.label) }, onClick = { onChange(c); open = false })
+                DropdownMenuItem(
+                    text = { Text(c.label) }, onClick = { onChange(c); open = false },
+                    leadingIcon = { Icon(c.icon(), null, Modifier.size(18.dp)) },
+                )
             }
         }
     }

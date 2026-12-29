@@ -9,6 +9,9 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.muri.carlog.core.AppData
 import com.muri.carlog.core.CarAi
+import com.muri.carlog.core.CarPicture
+import com.muri.carlog.core.VehicleProfile
+import com.muri.carlog.core.WikiCar
 import com.muri.carlog.core.Category
 import com.muri.carlog.core.IntervalSetting
 import com.muri.carlog.core.ReminderEngine
@@ -123,6 +126,40 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         screen = target
     }
 
+    // --- Model pictures ------------------------------------------------------------------
+
+    /** Searches already started in this session, so a car without an article is not asked again and again. */
+    private val pictureSearches = mutableSetOf<String>()
+
+    init {
+        fetchMissingPictures()
+    }
+
+    /** Looks up the usual Wikipedia picture of each car's model and generation, once per make/model/year. */
+    private fun fetchMissingPictures() = data.vehicles.forEach { fetchPicture(it.id) }
+
+    private fun fetchPicture(vehicleId: String) {
+        val v = vehicle(vehicleId) ?: return
+        val key = CarPicture.key(v)
+        if (v.make.isBlank() || v.model.isBlank() || v.profile?.imageFor == key || !pictureSearches.add(key)) return
+        viewModelScope.launch {
+            val year = v.year ?: v.firstRegistration?.year
+            val generation = v.vin.takeIf { it.length == 17 }?.let { VinDecoder.decode(it, LocalDate.now()).generation }
+            // On a network error nothing is stored, so the next start tries again.
+            val found = runCatching { WikiCar.lookup(v.make, v.model, generation, year) }.getOrElse { return@launch }
+            val current = vehicle(vehicleId)?.takeIf { CarPicture.key(it) == key } ?: return@launch
+            val profile = current.profile ?: VehicleProfile(updated = LocalDate.now())
+            val updated = profile.copy(
+                imageUrl = found?.imageUrl?.ifBlank { null } ?: profile.imageUrl,
+                imageFor = key,
+                about = profile.about.ifBlank { found?.extract.orEmpty() },
+                aboutTitle = profile.aboutTitle.ifBlank { found?.title.orEmpty() },
+                aboutUrl = profile.aboutUrl.ifBlank { found?.url.orEmpty() },
+            )
+            commit(data.copy(vehicles = data.vehicles.map { if (it.id == vehicleId) current.copy(profile = updated) else it }))
+        }
+    }
+
     fun vehicle(id: String): Vehicle? = data.vehicles.firstOrNull { it.id == id }
     fun record(id: String): ServiceRecord? = data.records.firstOrNull { it.id == id }
     fun records(vehicleId: String): List<ServiceRecord> = data.recordsFor(vehicleId)
@@ -158,6 +195,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         if (modelChanged && v.make.isNotBlank() && v.model.isNotBlank() && safetyYear(v) != null) {
             checkSafetyInBackground(v.id)
         }
+        fetchPicture(v.id)
         if (draft.isNew) {
             history.clear()
             history.addLast(Screen.Vehicles)
@@ -612,6 +650,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         try {
             val imported = AppData.decode(text)
             commit(imported)
+            fetchMissingPictures()
             message = "Uvoženo: ${imported.vehicles.size} vozil, ${imported.records.size} zapisov."
             ReminderWorker.runNow(getApplication())
         } catch (e: Exception) {

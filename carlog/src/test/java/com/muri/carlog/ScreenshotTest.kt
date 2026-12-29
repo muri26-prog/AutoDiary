@@ -5,6 +5,7 @@ import androidx.compose.runtime.Composable
 import androidx.test.core.app.ApplicationProvider
 import com.github.takahirom.roborazzi.captureRoboImage
 import com.muri.carlog.core.AppData
+import com.muri.carlog.core.CarPicture
 import com.muri.carlog.core.Category
 import com.muri.carlog.core.IssueExample
 import com.muri.carlog.core.KnownIssue
@@ -19,6 +20,9 @@ import com.muri.carlog.core.VehicleProfile
 import com.muri.carlog.storage.Store
 import com.muri.carlog.ui.AppTheme
 import com.muri.carlog.ui.AppViewModel
+import com.muri.carlog.ui.RecordEditScreen
+import com.muri.carlog.ui.SettingsScreen
+import com.muri.carlog.ui.VehicleEditScreen
 import com.muri.carlog.ui.VehicleDetailScreen
 import com.muri.carlog.ui.VehicleListScreen
 import org.junit.Test
@@ -107,23 +111,26 @@ class ScreenshotTest {
             items = listOf(ServiceItem(Category.SERVICE), ServiceItem(Category.OIL))),
     )
 
+    /** Marks the model picture as already searched, so the test does not go to Wikipedia. */
+    private fun Vehicle.searched() = copy(profile = (profile ?: VehicleProfile(updated = today)).copy(imageFor = CarPicture.key(this)))
+
     private fun viewModel(data: AppData): AppViewModel {
         val app = ApplicationProvider.getApplicationContext<Application>()
         Store(app).save(data)
         return AppViewModel(app)
     }
 
-    private fun shoot(name: String, data: AppData, content: @Composable (AppViewModel) -> Unit) {
+    private fun shoot(name: String, data: AppData, prepare: (AppViewModel) -> Unit = {}, content: @Composable (AppViewModel) -> Unit) {
         File("build/screenshots").mkdirs()
         for (dark in listOf(false, true)) {
-            val vm = viewModel(data)
+            val vm = viewModel(data).also(prepare)
             captureRoboImage("build/screenshots/$name${if (dark) "_dark" else ""}.png") {
                 AppTheme(dark = dark) { content(vm) }
             }
         }
     }
 
-    private val sample = AppData(vehicles = listOf(octavia, golf), records = records)
+    private val sample = AppData(vehicles = listOf(octavia.searched(), golf.searched()), records = records)
 
     @Test fun vehicles() = shoot("01_vozila", sample) { VehicleListScreen(it) }
 
@@ -136,4 +143,12 @@ class ScreenshotTest {
     @Test fun issues() = shoot("04_tezave", sample) { VehicleDetailScreen(it, octavia, initialTab = 2) }
 
     @Test fun data() = shoot("05_podatki", sample) { VehicleDetailScreen(it, octavia, initialTab = 3) }
+
+    @Test fun vehicleForm() = shoot("06_uredi_vozilo", sample, { it.startVehicleEdit("octavia") }) { VehicleEditScreen(it, it.vehicleDraft!!) }
+
+    @Test fun newVehicle() = shoot("07_novo_vozilo", sample, { it.startVehicleEdit(null) }) { VehicleEditScreen(it, it.vehicleDraft!!) }
+
+    @Test fun recordForm() = shoot("08_zapis", sample, { it.startRecordEdit("octavia", "r1") }) { RecordEditScreen(it, it.recordDraft!!) }
+
+    @Test fun settings() = shoot("09_nastavitve", sample) { SettingsScreen(it) }
 }

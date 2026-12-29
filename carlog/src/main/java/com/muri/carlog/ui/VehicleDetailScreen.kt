@@ -218,7 +218,7 @@ private fun RemindersTab(vm: AppViewModel, vehicle: Vehicle) {
 @Composable
 private fun KmCard(vm: AppViewModel, vehicle: Vehicle, estimate: Int?, perDay: Double?) {
     var input by remember(vehicle.currentKm) { mutableStateOf<Int?>(null) }
-    TitledCard("Kilometri", Icons.Default.Refresh) {
+    TitledCard("Kilometri", SpeedIcon) {
         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(
                 buildString {
@@ -388,54 +388,54 @@ private fun DataTab(vm: AppViewModel, vehicle: Vehicle) {
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         TitledCard("Vozilo", CarIcon) {
-        InfoRow("Znamka in model", vehicle.title)
-        InfoRow("Različica", vehicle.variant)
-        InfoRow("Letnik", vehicle.year?.toString())
-        InfoRow("VIN", vehicle.vin)
-        InfoRow("Registrska oznaka", vehicle.plate)
-        InfoRow("Motor", listOf(vehicle.engine, vehicle.engineCode).filter { it.isNotBlank() }.joinToString(" · "))
-        InfoRow("Gorivo", vehicle.fuel)
-        InfoRow("Moč", vehicle.powerKw?.let { "$it kW (${(it * 1.36).toInt()} KM)" })
-        InfoRow("Prostornina", vehicle.displacementCcm?.let { "$it ccm" })
-        InfoRow("Menjalnik", vehicle.transmission)
-        InfoRow("Prva registracija", vehicle.firstRegistration?.let(::fmt))
-        InfoRow("Registracija do", vehicle.registrationExpiry?.let(::fmt))
-        InfoRow("Zavarovanje do", vehicle.insuranceExpiry?.let(::fmt))
-        InfoRow("Pnevmatike", if (vehicle.seasonalTyres) "letne in zimske" else "celoletne")
-        InfoRow("Opombe", vehicle.notes)
+            InfoRow("Znamka in model", vehicle.title)
+            InfoRow("Različica", vehicle.variant)
+            InfoRow("Letnik", vehicle.year?.toString())
+            InfoRow("VIN", vehicle.vin)
+            InfoRow("Registrska oznaka", vehicle.plate)
+            InfoRow("Motor", listOf(vehicle.engine, vehicle.engineCode).filter { it.isNotBlank() }.joinToString(" · "))
+            InfoRow("Gorivo", vehicle.fuel)
+            InfoRow("Moč", vehicle.powerKw?.let { "$it kW (${(it * 1.36).toInt()} KM)" })
+            InfoRow("Prostornina", vehicle.displacementCcm?.let { "$it ccm" })
+            InfoRow("Menjalnik", vehicle.transmission)
+            InfoRow("Prva registracija", vehicle.firstRegistration?.let(::fmt))
+            InfoRow("Registracija do", vehicle.registrationExpiry?.let(::fmt))
+            InfoRow("Zavarovanje do", vehicle.insuranceExpiry?.let(::fmt))
+            InfoRow("Pnevmatike", if (vehicle.seasonalTyres) "letne in zimske" else "celoletne")
+            InfoRow("Opombe", vehicle.notes)
         }
 
         ProfileSection(vm, vehicle)
 
         TitledCard("Zadnje menjave", Icons.Default.Build) {
-        val last = Category.entries.mapNotNull { c -> records.firstOrNull { c in it.categories }?.let { c to it } }
-        if (last.isEmpty()) Text("Ni zapisov.", style = MaterialTheme.typography.bodyMedium)
-        last.forEach { (c, r) -> InfoRow(c.label, fmt(r.date) + (r.km?.let { ", ${fmtKm(it)}" } ?: "")) }
-        val total = records.mapNotNull { it.totalCost }.sum()
-        if (total > 0) InfoRow("Stroški skupaj", formatMoney(total))
+            val last = Category.entries.mapNotNull { c -> records.firstOrNull { c in it.categories }?.let { c to it } }
+            if (last.isEmpty()) Text("Ni zapisov.", style = MaterialTheme.typography.bodyMedium)
+            last.forEach { (c, r) -> InfoRow(c.label, fmt(r.date) + (r.km?.let { ", ${fmtKm(it)}" } ?: "")) }
+            val total = records.mapNotNull { it.totalCost }.sum()
+            if (total > 0) InfoRow("Stroški skupaj", formatMoney(total))
         }
 
         TitledCard("Servisni intervali", Icons.Default.DateRange) {
-        val research = vehicle.scheduleResearch
-        if (research != null) {
-            Text("Raziskano ${fmt(research.researchedOn)}", style = MaterialTheme.typography.labelSmall)
-            Text(research.summary, style = MaterialTheme.typography.bodyMedium)
-            research.sources.take(6).forEach { s ->
+            val research = vehicle.scheduleResearch
+            if (research != null) {
+                Text("Raziskano ${fmt(research.researchedOn)}", style = MaterialTheme.typography.labelSmall)
+                Text(research.summary, style = MaterialTheme.typography.bodyMedium)
+                research.sources.take(6).forEach { s ->
+                    Text(
+                        s.title, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.clickable { runCatching { uriHandler.openUri(s.url) } }.padding(vertical = 3.dp),
+                    )
+                }
+            } else {
                 Text(
-                    s.title, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.clickable { runCatching { uriHandler.openUri(s.url) } }.padding(vertical = 3.dp),
+                    "Uporabljajo se splošni intervali. ${vm.aiName} lahko poišče intervale proizvajalca za točno ta model in motor.",
+                    style = MaterialTheme.typography.bodyMedium,
                 )
             }
-        } else {
-            Text(
-                "Uporabljajo se splošni intervali. ${vm.aiName} lahko poišče intervale proizvajalca za točno ta model in motor.",
-                style = MaterialTheme.typography.bodyMedium,
-            )
-        }
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 8.dp)) {
-            OutlinedButton(onClick = { vm.open(Screen.Intervals(vehicle.id)) }) { Text("Uredi intervale") }
-            Button(onClick = { vm.researchSchedule(vehicle.id) }) { Text(if (research == null) "Raziskaj s ${vm.aiName}" else "Raziskaj znova") }
-        }
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 8.dp)) {
+                OutlinedButton(onClick = { vm.open(Screen.Intervals(vehicle.id)) }) { Text("Uredi intervale") }
+                Button(onClick = { vm.researchSchedule(vehicle.id) }) { Text(if (research == null) "Raziskaj s ${vm.aiName}" else "Raziskaj znova") }
+            }
         }
         Spacer(Modifier.size(96.dp))
     }

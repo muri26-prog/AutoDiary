@@ -42,12 +42,12 @@ internal object Http {
     fun json(text: String?): JsonElement? = text?.let { runCatching { Json.parseToJsonElement(it) }.getOrNull() }
 }
 
-private fun JsonObject.str(key: String): String {
+internal fun JsonObject.str(key: String): String {
     val v = this[key] ?: entries.firstOrNull { it.key.equals(key, true) }?.value
     return (v as? JsonPrimitive)?.takeIf { it !is JsonNull }?.content?.trim()?.takeIf { it != "null" }.orEmpty()
 }
 
-private fun JsonObject.obj(key: String): JsonObject? = this[key] as? JsonObject
+internal fun JsonObject.obj(key: String): JsonObject? = this[key] as? JsonObject
 
 private fun JsonElement?.results(): List<JsonObject> {
     val o = this as? JsonObject ?: return emptyList()
@@ -91,6 +91,8 @@ object WikiCar {
     data class Article(val title: String, val extract: String, val url: String, val imageUrl: String)
 
     suspend fun lookup(make: String, model: String, generation: String?, year: Int?): Article? = withContext(Dispatchers.IO) {
+        // The article of the car's own generation first, then a plain search.
+        runCatching { CarPicture.find(make, model, generation, year) }.getOrNull()?.let { return@withContext it }
         val name = "$make $model".trim()
         val queries = listOfNotNull(
             generation?.let { "$make ${it.substringBefore(" (")}" },
@@ -115,13 +117,26 @@ object WikiCar {
         val o = Http.json(text) as? JsonObject ?: return null
         if (o.str("type") == "disambiguation") return null
         val extract = o.str("extract").ifBlank { return null }
-        fun image(key: String) = o.obj(key)?.str("source").orEmpty().let { if (it.startsWith("//")) "https:$it" else it }
         return Article(
             title = o.str("title"),
             extract = extract,
             url = o.obj("content_urls")?.obj("desktop")?.str("page").orEmpty(),
-            imageUrl = image("thumbnail").ifBlank { image("originalimage") },
+            imageUrl = leadImage(o),
         )
+    }
+
+    /**
+     * The lead picture at 960 px: sharp in the header, light enough for a phone. Wikimedia serves fixed
+     * thumbnail widths, so a smaller original is used as it is.
+     */
+    fun leadImage(o: JsonObject): String {
+        fun https(u: String) = if (u.startsWith("//")) "https:$u" else u
+        val original = o.obj("originalimage")
+        val thumb = https(o.obj("thumbnail")?.str("source").orEmpty())
+        val width = original?.str("width")?.toIntOrNull() ?: 0
+        val sized = Regex("/\\d+px-")
+        if (thumb.isNotBlank() && width > 960 && sized.containsMatchIn(thumb)) return thumb.replace(sized, "/960px-")
+        return https(original?.str("source").orEmpty()).ifBlank { thumb }
     }
 }
 
@@ -177,7 +192,10 @@ object VehicleLookup {
             val article = wiki.await()
             article.getOrNull()?.let { a ->
                 v = v.withProfile(today) {
-                    it.copy(about = a.extract, aboutTitle = a.title, aboutUrl = a.url, imageUrl = a.imageUrl.ifBlank { it.imageUrl })
+                    it.copy(
+                        about = a.extract, aboutTitle = a.title, aboutUrl = a.url, imageUrl = a.imageUrl.ifBlank { it.imageUrl },
+                        imageFor = if (a.imageUrl.isNotBlank()) CarPicture.key(v) else it.imageFor,
+                    )
                 }
                 lines += "Wikipedia: ${a.title}"
             } ?: run { lines += if (article.isFailure) "Wikipedia ni dosegljiva." else "Wikipedia: ni članka za ta model." }

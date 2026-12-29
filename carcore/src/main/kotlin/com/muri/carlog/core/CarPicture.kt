@@ -1,0 +1,138 @@
+package com.muri.carlog.core
+
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.withContext
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonObject
+import java.text.Normalizer
+import java.time.LocalDate
+
+/**
+ * Finds the Wikipedia article of the car's own generation ("Škoda Octavia (5E)", "Volkswagen Golf Mk7")
+ * and its lead picture: the photo Wikipedia, its sister wikis and search engines show for the model.
+ * Free and without a key.
+ */
+object CarPicture {
+    private const val API = "https://en.wikipedia.org/w/api.php?format=json&formatversion=2"
+
+    /** What the picture was searched for; a new search runs when make, model or year change. */
+    fun key(v: Vehicle): String =
+        listOf(v.make, v.model, (v.year ?: v.firstRegistration?.year)?.toString().orEmpty()).joinToString("|") { it.trim().lowercase() }
+
+    suspend fun find(make: String, model: String, generation: String?, year: Int?, today: LocalDate = LocalDate.now()): WikiCar.Article? =
+        withContext(Dispatchers.IO) {
+            val name = wikiName(make, model)
+            if (name.isBlank()) return@withContext null
+            val titles = prefixTitles(Http.get("$API&action=query&list=prefixsearch&pslimit=30&pssearch=${Http.enc(name)}"))
+            val main = titles.firstOrNull { fold(it) == fold(name) }
+            val generations = generationTitles(name, titles)
+            val chosen = pickByHint(generations, generation, markHint(model))
+                ?: if (year != null && generations.isNotEmpty()) pickByYear(year, ranges(generations.take(10), today.year)) else null
+            val order = listOfNotNull(chosen, main).distinct()
+            for (title in order) {
+                val article = WikiCar.parseSummary(Http.get("https://en.wikipedia.org/api/rest_v1/page/summary/${Http.enc(title.replace(' ', '_'))}"))
+                if (article != null && article.imageUrl.isNotBlank()) return@withContext article
+            }
+            null
+        }
+
+    /** English Wikipedia name: "Mercedes-Benz C-Class" for "Mercedes C-razred", "BMW 3 Series" for "BMW Serija 3". */
+    fun wikiName(make: String, model: String): String {
+        val m = make.substringBefore(" (").substringBefore(" / ").trim().let {
+            when (fold(it)) {
+                "vw" -> "Volkswagen"
+                "mercedes", "mercedes benz" -> "Mercedes-Benz"
+                "skoda" -> "Škoda"
+                "citroen" -> "Citroën"
+                else -> if (it.length > 3 && it == it.uppercase()) it.lowercase().replaceFirstChar(Char::titlecase) else it
+            }
+        }
+        val raw = model.substringBefore('(').trim().replace(Regex("\\s+"), " ")
+        Regex("^([A-Za-z]{1,3})-?razred", RegexOption.IGNORE_CASE).find(raw)?.let { return "$m ${it.groupValues[1].uppercase()}-Class" }
+        Regex("^serija\\s*(\\d)", RegexOption.IGNORE_CASE).find(raw)?.let { return "$m ${it.groupValues[1]} Series" }
+        val words = raw.split(' ').filter { w -> w.isNotBlank() && w.uppercase() !in BODY && markNumber(w) == null }
+        return "$m ${words.joinToString(" ")}".trim()
+    }
+
+    /** "Golf VII" and "Golf Mk7" both mean the seventh generation. */
+    fun markHint(model: String): Int? = model.split(' ', '(', ')').firstNotNullOfOrNull { markNumber(it) }
+
+    private fun markNumber(word: String): Int? {
+        val w = word.uppercase()
+        Regex("^MK ?(\\d{1,2})$").find(w)?.let { return it.groupValues[1].toInt() }
+        return ROMAN.indexOf(w).takeIf { it >= 1 }
+    }
+
+    fun prefixTitles(text: String?): List<String> {
+        val q = (Http.json(text) as? JsonObject)?.obj("query") ?: return emptyList()
+        return (q["prefixsearch"] as? JsonArray).orEmpty().mapNotNull { (it as? JsonObject)?.str("title")?.ifBlank { null } }
+    }
+
+    /** Titles of generation articles: the name followed by "(5E)", "Mk7", "(third generation)" or a roman numeral. */
+    fun generationTitles(name: String, titles: List<String>): List<String> {
+        val base = fold(name)
+        return titles.filter { t ->
+            val f = fold(t)
+            if (!f.startsWith(base) || f == base) return@filter false
+            val rest = f.removePrefix(base)
+            rest.matches(Regex(" \\(.+\\)| mk ?\\d+.*| mark [ivx\\d]+| (i|ii|iii|iv|v|vi|vii|viii|ix|x)"))
+        }.distinct()
+    }
+
+    /** A generation code from the VIN ("5E") or a mark number ("VII") points straight at the article. */
+    fun pickByHint(generations: List<String>, generation: String?, mark: Int?): String? {
+        val code = generation?.let { Regex("\\(([^)]+)\\)").find(it)?.groupValues?.get(1) }?.let(::fold)
+        if (!code.isNullOrBlank()) generations.firstOrNull { fold(it).contains("($code)") }?.let { return it }
+        if (mark != null) {
+            val ordinal = ORDINALS.getOrNull(mark)
+            generations.firstOrNull { t ->
+                val f = fold(t)
+                Regex("mk ?$mark(?!\\d)").containsMatchIn(f) || (ordinal != null && f.contains("($ordinal generation)")) ||
+                    (ROMAN.getOrNull(mark)?.let { f.endsWith(" " + it.lowercase()) } == true)
+            }?.let { return it }
+        }
+        return null
+    }
+
+    /** The generation whose production covers the year; of several, the one that started last. */
+    fun pickByYear(year: Int, ranges: Map<String, IntRange>): String? =
+        ranges.filter { year in it.value }.maxByOrNull { it.value.first }?.key
+
+    private suspend fun ranges(titles: List<String>, thisYear: Int): Map<String, IntRange> = coroutineScope {
+        titles.map { t ->
+            async {
+                val text = runCatching { Http.get("$API&action=parse&prop=wikitext&section=0&redirects=1&page=${Http.enc(t)}") }.getOrNull()
+                val wikitext = ((Http.json(text) as? JsonObject)?.obj("parse"))?.str("wikitext")
+                wikitext?.let { productionYears(it, thisYear) }?.let { t to it }
+            }
+        }.awaitAll().filterNotNull().toMap()
+    }
+
+    /** Years in the infobox "production" field: "November 2012 – 2020" is 2012..2020, "2019–present" runs to this year. */
+    fun productionYears(wikitext: String, thisYear: Int): IntRange? {
+        val clean = wikitext
+            .replace(Regex("<!--.*?-->", RegexOption.DOT_MATCHES_ALL), "")
+            .replace(Regex("<ref[^>]*/>"), "")
+            .replace(Regex("<ref[^>]*>.*?</ref>", RegexOption.DOT_MATCHES_ALL), "")
+        val field = Regex("\\|\\s*(production|model_years)\\s*=(.*?)(?=\\n\\s*\\||\\n\\s*\\}\\})", RegexOption.DOT_MATCHES_ALL)
+            .find(clean)?.groupValues?.get(2) ?: return null
+        val years = Regex("(?<!\\d)(19[4-9]\\d|20[0-4]\\d)(?!\\d)").findAll(field).map { it.value.toInt() }.toMutableList()
+        if (Regex("present|current|ongoing", RegexOption.IGNORE_CASE).containsMatchIn(field)) years += thisYear
+        if (years.isEmpty()) return null
+        return years.min()..years.max()
+    }
+
+    /** Lower case without accents, so "Skoda" finds "Škoda". */
+    fun fold(s: String): String =
+        Normalizer.normalize(s, Normalizer.Form.NFD).replace(Regex("\\p{M}+"), "").lowercase().replace('-', ' ').replace(Regex("\\s+"), " ").trim()
+
+    private val BODY = setOf(
+        "KARAVAN", "VARIANT", "COMBI", "KOMBI", "LIMUZINA", "HATCHBACK", "AVANT", "TOURING", "ESTATE", "SW",
+        "GRANDTOUR", "SPORTBACK", "KABRIOLET", "NOVI", "SEDAN", "COUPE", "KUPE",
+    )
+    private val ROMAN = listOf("", "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X")
+    private val ORDINALS = listOf("", "first", "second", "third", "fourth", "fifth", "sixth", "seventh", "eighth", "ninth", "tenth")
+}

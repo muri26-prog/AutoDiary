@@ -41,48 +41,48 @@ fun ProfileSection(vm: AppViewModel, vehicle: Vehicle) {
     var showAll by rememberSaveable { mutableStateOf(false) }
 
     TitledCard("Podatki o vozilu", Icons.Default.Info) {
-    if (profile == null) {
-        Text(
-            "Iz VIN-a in brezplačnih baz (NHTSA, Wikipedia) lahko zberem več podatkov o vozilu.",
-            style = MaterialTheme.typography.bodyMedium,
-        )
-    } else {
-        if (profile.imageUrl.isNotBlank()) {
-            AsyncImage(
-                model = profile.imageUrl, contentDescription = vehicle.title, contentScale = ContentScale.Crop,
-                modifier = Modifier.fillMaxWidth().height(190.dp).clip(MaterialTheme.shapes.medium)
-                    .background(MaterialTheme.colorScheme.surfaceContainerHighest),
+        if (profile == null) {
+            Text(
+                "Iz VIN-a in brezplačnih baz (NHTSA, Wikipedia) lahko zberem več podatkov o vozilu.",
+                style = MaterialTheme.typography.bodyMedium,
             )
-        }
-        if (profile.about.isNotBlank()) {
-            Text(profile.aboutTitle, style = MaterialTheme.typography.titleSmall)
-            Text(profile.about, style = MaterialTheme.typography.bodyMedium, maxLines = if (showAll) Int.MAX_VALUE else 6)
-            if (profile.aboutUrl.isNotBlank()) {
-                Text(
-                    "Wikipedia (angleško)", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.bodySmall,
-                    modifier = Modifier.clickable { open(profile.aboutUrl) }.padding(vertical = 4.dp),
+        } else {
+            if (profile.imageUrl.isNotBlank()) {
+                AsyncImage(
+                    model = profile.imageUrl, contentDescription = vehicle.title, contentScale = ContentScale.Crop,
+                    modifier = Modifier.fillMaxWidth().height(190.dp).clip(MaterialTheme.shapes.medium)
+                        .background(MaterialTheme.colorScheme.surfaceContainerHighest),
                 )
             }
-        }
-        profile.safety?.let { SafetyCard(it) }
+            if (profile.about.isNotBlank()) {
+                Text(profile.aboutTitle, style = MaterialTheme.typography.titleSmall)
+                Text(profile.about, style = MaterialTheme.typography.bodyMedium, maxLines = if (showAll) Int.MAX_VALUE else 6)
+                if (profile.aboutUrl.isNotBlank()) {
+                    Text(
+                        "Wikipedia (angleško)", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.bodySmall,
+                        modifier = Modifier.clickable { open(profile.aboutUrl) }.padding(vertical = 4.dp),
+                    )
+                }
+            }
+            profile.safety?.let { SafetyCard(it) }
 
-        val groups = profile.specs.groupBy { it.source }
-        groups.forEach { (source, specs) ->
-            Text(source.ifBlank { "Drugo" }, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(top = 10.dp))
-            val shown = if (showAll) specs else specs.take(8)
-            shown.forEach { InfoRow(it.label, it.value) }
-            if (specs.size > shown.size) Text("… še ${specs.size - shown.size}", style = MaterialTheme.typography.bodySmall)
+            val groups = profile.specs.groupBy { it.source }
+            groups.forEach { (source, specs) ->
+                Text(source.ifBlank { "Drugo" }, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(top = 10.dp))
+                val shown = if (showAll) specs else specs.take(8)
+                shown.forEach { InfoRow(it.label, it.value) }
+                if (specs.size > shown.size) Text("… še ${specs.size - shown.size}", style = MaterialTheme.typography.bodySmall)
+            }
+            if (profile.specs.size > 8 || profile.about.isNotBlank()) {
+                TextButton(onClick = { showAll = !showAll }) { Text(if (showAll) "Prikaži manj" else "Prikaži vse podatke") }
+            }
+            Text("Posodobljeno ${fmt(profile.updated)}", style = MaterialTheme.typography.labelSmall)
         }
-        if (profile.specs.size > 8 || profile.about.isNotBlank()) {
-            TextButton(onClick = { showAll = !showAll }) { Text(if (showAll) "Prikaži manj" else "Prikaži vse podatke") }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 6.dp)) {
+            OutlinedButton(onClick = { vm.refreshVehicleData(vehicle.id) }) { Text(if (profile == null) "Zberi podatke" else "Osveži podatke") }
+            val q = URLEncoder.encode("Euro NCAP ${vehicle.make} ${vehicle.model} ${vehicle.year ?: ""}".trim(), "UTF-8")
+            TextButton(onClick = { open("https://www.google.com/search?q=$q") }) { Text("Euro NCAP") }
         }
-        Text("Posodobljeno ${fmt(profile.updated)}", style = MaterialTheme.typography.labelSmall)
-    }
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 6.dp)) {
-        OutlinedButton(onClick = { vm.refreshVehicleData(vehicle.id) }) { Text(if (profile == null) "Zberi podatke" else "Osveži podatke") }
-        val q = URLEncoder.encode("Euro NCAP ${vehicle.make} ${vehicle.model} ${vehicle.year ?: ""}".trim(), "UTF-8")
-        TextButton(onClick = { open("https://www.google.com/search?q=$q") }) { Text("Euro NCAP") }
-    }
     }
 }
 

@@ -130,6 +130,7 @@ fun DateField(label: String, value: LocalDate?, onChange: (LocalDate?) -> Unit, 
                 IconButton(onClick = { picking = true }) { Icon(Icons.Default.DateRange, "Izberi datum") }
             }
         },
+        shape = MaterialTheme.shapes.small,
         modifier = modifier.fillMaxWidth(),
     )
     if (picking) {
@@ -164,6 +165,7 @@ fun NumberField(label: String, value: Int?, onChange: (Int?) -> Unit, modifier: 
         singleLine = true,
         suffix = if (suffix != null) { { Text(suffix) } } else null,
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+        shape = MaterialTheme.shapes.small,
         modifier = modifier.fillMaxWidth(),
     )
 }
@@ -186,6 +188,7 @@ fun AmountField(label: String, value: Double?, onChange: (Double?) -> Unit, modi
         singleLine = true,
         suffix = { Text("€") },
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+        shape = MaterialTheme.shapes.small,
         modifier = modifier.fillMaxWidth(),
     )
 }
@@ -194,6 +197,7 @@ fun AmountField(label: String, value: Double?, onChange: (Double?) -> Unit, modi
 fun TextInput(label: String, value: String, onChange: (String) -> Unit, modifier: Modifier = Modifier, singleLine: Boolean = true) {
     OutlinedTextField(
         value = value, onValueChange = onChange, label = { Text(label) }, singleLine = singleLine,
+        shape = MaterialTheme.shapes.small,
         modifier = modifier.fillMaxWidth(),
     )
 }

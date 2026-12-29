@@ -5,6 +5,9 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -12,10 +15,19 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material.icons.filled.Notifications
+import androidx.compose.material.icons.filled.Share
+import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -30,6 +42,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -73,97 +86,92 @@ fun SettingsScreen(vm: AppViewModel) {
                 navigationIcon = { IconButton(onClick = { vm.back() }) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Nazaj") } },
             )
         },
+        bottomBar = {
+            SaveBar("Shrani nastavitve", {
+                vm.saveSettings(provider, key, model, openKey, openModel, (soonDays ?: 30).coerceIn(1, 365), (soonKm ?: 1500).coerceIn(100, 50_000))
+            })
+        },
     ) { padding ->
         AppDialogs(vm)
         Column(
-            Modifier.fillMaxSize().padding(padding).padding(16.dp).verticalScroll(rememberScrollState()),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+            Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
-            Text("Branje dokumentov z umetno inteligenco", style = MaterialTheme.typography.titleMedium)
-            Text(
-                "AI prebere prometno dovoljenje, VIN, servisne naloge in račune ter poišče servisne intervale " +
-                    "proizvajalca. Izberite ponudnika, za katerega imate API ključ. Brez ključa aplikacija deluje " +
-                    "z ročnim vnosom, spletnim preverjanjem VIN in splošnimi intervali.",
-                style = MaterialTheme.typography.bodyMedium,
-            )
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                FilterChip(selected = provider == "claude", onClick = { provider = "claude" }, label = { Text("Claude (Anthropic)") })
-                FilterChip(selected = provider == "openai", onClick = { provider = "openai" }, label = { Text("ChatGPT (OpenAI)") })
+            FormSection(
+                "Umetna inteligenca (neobvezno)", Icons.Default.Star,
+                hint = "AI prebere prometno dovoljenje, VIN, servisne naloge in račune ter poišče servisne intervale " +
+                    "proizvajalca. Brez ključa aplikacija deluje z branjem na telefonu, spletnim preverjanjem VIN in splošnimi intervali.",
+            ) {
+                SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+                    SegmentedButton(
+                        selected = provider == "claude", onClick = { provider = "claude" },
+                        shape = SegmentedButtonDefaults.itemShape(0, 2),
+                    ) { Text("Claude") }
+                    SegmentedButton(
+                        selected = provider == "openai", onClick = { provider = "openai" },
+                        shape = SegmentedButtonDefaults.itemShape(1, 2),
+                    ) { Text("ChatGPT") }
+                }
+                if (provider == "openai") {
+                    KeyField("OpenAI API ključ", "sk-…", openKey) { openKey = it }
+                    TextInput("Model", openModel, { openModel = it })
+                    Hint(
+                        "Ključ ustvarite na platform.openai.com (API keys). API se plača ločeno od naročnine ChatGPT Plus: " +
+                            "na računu potrebujete dobroimetje (Billing). Model mora podpirati slike; če OpenAI model umakne, " +
+                            "tu vpišite novejšega.",
+                    )
+                } else {
+                    KeyField("Anthropic API ključ", "sk-ant-…", key) { key = it }
+                    TextInput("Model", model, { model = it })
+                    Hint(
+                        "Ključ ustvarite na platform.claude.com (API keys). API se plača ločeno od naročnine Claude.ai: " +
+                            "na računu potrebujete dobroimetje (Billing). Za nižje stroške vpišite model claude-haiku-5-5.",
+                    )
+                }
+                Surface(color = MaterialTheme.colorScheme.surfaceContainerHighest, shape = MaterialTheme.shapes.small) {
+                    Row(Modifier.padding(12.dp), verticalAlignment = Alignment.Top) {
+                        Icon(Icons.Default.Lock, null, Modifier.size(18.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Spacer(Modifier.width(10.dp))
+                        Hint(
+                            "Stroški gredo na vaš račun pri izbranem ponudniku: branje dokumenta stane nekaj centov, raziskava " +
+                                "intervalov (s spletnim iskanjem) nekoliko več. Pri ponudniku nastavite mesečno omejitev porabe. " +
+                                "Ključ je shranjen samo v zasebnem prostoru te aplikacije na tem telefonu.",
+                        )
+                    }
+                }
             }
-            if (provider == "openai") {
-                OutlinedTextField(
-                    value = openKey, onValueChange = { openKey = it },
-                    label = { Text("OpenAI API ključ") },
-                    placeholder = { Text("sk-…") },
-                    singleLine = true,
-                    visualTransformation = PasswordVisualTransformation(),
-                    modifier = Modifier.fillMaxWidth(),
-                )
-                OutlinedTextField(
-                    value = openModel, onValueChange = { openModel = it },
-                    label = { Text("Model") },
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-                Text(
-                    "Ključ ustvarite na platform.openai.com (API keys). API se plača ločeno od naročnine ChatGPT Plus: " +
-                        "na računu potrebujete dobroimetje (Billing). Model mora podpirati slike; če OpenAI model umakne, " +
-                        "tu vpišite novejšega.",
-                    style = MaterialTheme.typography.bodySmall,
-                )
-            } else {
-                OutlinedTextField(
-                    value = key, onValueChange = { key = it },
-                    label = { Text("Anthropic API ključ") },
-                    placeholder = { Text("sk-ant-…") },
-                    singleLine = true,
-                    visualTransformation = PasswordVisualTransformation(),
-                    modifier = Modifier.fillMaxWidth(),
-                )
-                OutlinedTextField(
-                    value = model, onValueChange = { model = it },
-                    label = { Text("Model") },
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-                Text(
-                    "Ključ ustvarite na platform.claude.com (API keys). API se plača ločeno od naročnine Claude.ai: " +
-                        "na računu potrebujete dobroimetje (Billing). Za nižje stroške vpišite model claude-haiku-5-5.",
-                    style = MaterialTheme.typography.bodySmall,
-                )
-            }
-            Text(
-                "Stroški gredo na vaš račun pri izbranem ponudniku: branje dokumenta stane nekaj centov, raziskava " +
-                    "intervalov (s spletnim iskanjem) nekoliko več. Pri ponudniku nastavite mesečno omejitev porabe. " +
-                    "Ključ je shranjen samo v zasebnem prostoru te aplikacije na tem telefonu.",
-                style = MaterialTheme.typography.bodySmall,
-            )
 
-            Text("Opomniki", style = MaterialTheme.typography.titleMedium)
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                NumberField("Opozori dni prej", soonDays, { soonDays = it }, Modifier.weight(1f), suffix = "dni")
-                NumberField("Opozori km prej", soonKm, { soonKm = it }, Modifier.weight(1f), suffix = "km")
+            FormSection("Opomniki", Icons.Default.Notifications, hint = "Kdaj naj opomnik preide v \"Kmalu\" in pošlje obvestilo.") {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    NumberField("Opozori dni prej", soonDays, { soonDays = it }, Modifier.weight(1f), suffix = "dni")
+                    NumberField("Opozori km prej", soonKm, { soonKm = it }, Modifier.weight(1f), suffix = "km")
+                }
+                OutlinedButton(onClick = {
+                    val ok = ReminderWorker.postNotification(context, "test", "Avto Dnevnik", listOf("Preizkus obvestila"))
+                    if (!ok) vm.error = "Obvestila niso dovoljena. Vklopite jih v nastavitvah telefona za Avto Dnevnik."
+                }, modifier = Modifier.fillMaxWidth()) { Text("Preizkusi obvestilo") }
             }
-            OutlinedButton(onClick = {
-                val ok = ReminderWorker.postNotification(context, "test", "Avto Dnevnik", listOf("Preizkus obvestila"))
-                if (!ok) vm.error = "Obvestila niso dovoljena. Vklopite jih v nastavitvah telefona za Avto Dnevnik."
-            }) { Text("Preizkusi obvestilo") }
 
-            Text("Varnostna kopija", style = MaterialTheme.typography.titleMedium)
-            Text(
-                "Vsi podatki so samo na tem telefonu. Izvoz shrani vozila in zgodovino v datoteko JSON (brez skeniranih slik). " +
+            FormSection(
+                "Varnostna kopija", Icons.Default.Share,
+                hint = "Vsi podatki so samo na tem telefonu. Izvoz shrani vozila in zgodovino v datoteko JSON (brez skeniranih slik). " +
                     "Shranite jo npr. na Google Drive ali OneDrive.",
-                style = MaterialTheme.typography.bodySmall,
-            )
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedButton(onClick = { exporter.launch("avto-dnevnik-${LocalDate.now()}.json") }) { Text("Izvozi") }
-                OutlinedButton(onClick = { importer.launch(arrayOf("application/json", "text/*", "application/octet-stream")) }) { Text("Uvozi") }
+            ) {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    FilledTonalButton(onClick = { exporter.launch("avto-dnevnik-${LocalDate.now()}.json") }, modifier = Modifier.weight(1f)) { Text("Izvozi") }
+                    OutlinedButton(
+                        onClick = { importer.launch(arrayOf("application/json", "text/*", "application/octet-stream")) },
+                        modifier = Modifier.weight(1f),
+                    ) { Text("Uvozi") }
+                }
             }
 
-            Button(
-                onClick = { vm.saveSettings(provider, key, model, openKey, openModel, (soonDays ?: 30).coerceIn(1, 365), (soonKm ?: 1500).coerceIn(100, 50_000)) },
-                modifier = Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 24.dp),
-            ) { Text("Shrani") }
+            FormSection("O aplikaciji", Icons.Default.Info) {
+                Hint("Avto Dnevnik je brezplačen in odprtokoden. Podatki o vozilih prihajajo iz javnih baz (NHTSA, EU Safety Gate, Wikipedia).")
+                val uri = androidx.compose.ui.platform.LocalUriHandler.current
+                TextButton(onClick = { runCatching { uri.openUri("https://muri26-prog.github.io/AutoDiary/") } }) { Text("Spletna stran in posodobitve") }
+            }
+            Spacer(Modifier.size(8.dp))
         }
     }
 
@@ -176,4 +184,22 @@ fun SettingsScreen(vm: AppViewModel) {
             dismissButton = { TextButton(onClick = { pendingImport = null }) { Text("Prekliči") } },
         )
     }
+}
+
+@Composable
+private fun Hint(text: String) {
+    Text(text, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+}
+
+@Composable
+private fun KeyField(label: String, placeholder: String, value: String, onChange: (String) -> Unit) {
+    OutlinedTextField(
+        value = value, onValueChange = onChange,
+        label = { Text(label) },
+        placeholder = { Text(placeholder) },
+        singleLine = true,
+        visualTransformation = PasswordVisualTransformation(),
+        shape = MaterialTheme.shapes.small,
+        modifier = Modifier.fillMaxWidth(),
+    )
 }
