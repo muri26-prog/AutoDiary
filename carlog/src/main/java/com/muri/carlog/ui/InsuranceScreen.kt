@@ -55,6 +55,7 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.muri.carlog.core.Cover
 import com.muri.carlog.core.CoverageAnswer
@@ -88,6 +89,7 @@ fun InsuranceEntryCard(vehicle: Vehicle, onClick: () -> Unit) {
                     if (policy == null) tr("Skenirajte polico: ob nesreči ali škodi preverite, ali vas krije, in pokličite asistenco.")
                     else listOf(policy.insurer, policy.coverSummary).filter { it.isNotBlank() }.joinToString(" · ").ifBlank { tr("Polica brez podatkov") },
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
                 )
             }
             policyStatus(policy?.validTo ?: vehicle.insuranceExpiry, today)?.let { (status, text) ->
@@ -264,20 +266,10 @@ private fun CoverageCard(vm: AppViewModel, vehicle: Vehicle, policy: InsurancePo
     var selected by rememberSaveable { mutableStateOf(initialDamage?.name) }
     var question by rememberSaveable { mutableStateOf("") }
     TitledCard(tr("Ali me polica krije?"), Icons.Default.Search) {
-        Text(tr("Izberite, kaj se je zgodilo:"), style = MaterialTheme.typography.bodyMedium)
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(0.dp)) {
-            Damage.entries.forEach { d ->
-                FilterChip(
-                    selected = selected == d.name,
-                    onClick = { selected = if (selected == d.name) null else d.name },
-                    label = { Text(d.label) },
-                )
-            }
-        }
         val damage = Damage.entries.firstOrNull { it.name == selected }
+        // The answer comes first, so it is in view right after a tap; the choices follow.
         if (damage != null) {
             val check = InsuranceCheck.check(policy, damage, LocalDate.now())
-            HorizontalDivider(Modifier.padding(vertical = 4.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
                 StatusPill(check.verdict.status(), check.verdict.label)
                 Spacer(Modifier.width(8.dp))
@@ -288,6 +280,17 @@ private fun CoverageCard(vm: AppViewModel, vehicle: Vehicle, policy: InsurancePo
             if (check.snippets.isNotEmpty()) {
                 Text(tr("V polici in pogojih:"), style = MaterialTheme.typography.labelLarge)
                 check.snippets.forEach { SnippetText(it) }
+            }
+            HorizontalDivider(Modifier.padding(vertical = 4.dp))
+        }
+        Text(tr("Izberite, kaj se je zgodilo:"), style = MaterialTheme.typography.bodyMedium)
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(0.dp)) {
+            Damage.entries.forEach { d ->
+                FilterChip(
+                    selected = selected == d.name,
+                    onClick = { selected = if (selected == d.name) null else d.name },
+                    label = { Text(d.label) },
+                )
             }
         }
         HorizontalDivider(Modifier.padding(vertical = 4.dp))
