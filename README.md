@@ -8,13 +8,13 @@ Večina funkcij je **brezplačna in brez API ključa**. Ključ za Claude ali Cha
 
 ## Namestitev
 
-Na telefonu odprite:
+Spletna stran z gumbom za prenos: **https://muri26-prog.github.io/AutoDiary/**
 
-**https://github.com/muri26-prog/muri/releases/download/latest/AvtoDnevnik.apk**
+Neposredna povezava na APK: https://github.com/muri26-prog/AutoDiary/releases/download/latest/AvtoDnevnik.apk
 
 Odprite preneseno datoteko in dovolite *Namestitev neznanih aplikacij* za brskalnik. Potreben je Android 8.0 ali novejši.
 APK je podpisan s stalnim ključem, zato se nova različica namesti čez staro in podatki ostanejo.
-Vse izdaje: https://github.com/muri26-prog/muri/releases/tag/latest
+Vse izdaje: https://github.com/muri26-prog/AutoDiary/releases/tag/latest
 
 ## Kaj zna
 
@@ -87,6 +87,8 @@ Vse izdaje: https://github.com/muri26-prog/muri/releases/tag/latest
 
 ## Zasebnost in stroški
 
+Pravilnik o zasebnosti: https://muri26-prog.github.io/AutoDiary/zasebnost.html
+
 - Vsi podatki in skenirane strani so samo na telefonu, v zasebnem prostoru aplikacije.
 - Brezplačni viri (NHTSA, EU Safety Gate, Wikipedia, spletni dekoderji) prejmejo le VIN ali znamko, model in letnik.
 - Slike dokumentov se pošljejo ponudniku AI (Anthropic ali OpenAI) samo, ko tapnete gumb za branje z AI.
@@ -138,6 +140,7 @@ carlog/    Android aplikacija (Jetpack Compose)
   storage/       JSON datoteka, skenirane strani, nastavitve
   notify/        Dnevni pregled (WorkManager) in obvestila
   ui/            Zasloni in ViewModel
+docs/      Spletna stran (prenos, pravilnik o zasebnosti), objavljena na GitHub Pages
 app/       Trip Scout, druga aplikacija v repozitoriju (glej app/README.md)
 ```
 
@@ -145,4 +148,4 @@ app/       Trip Scout, druga aplikacija v repozitoriju (glej app/README.md)
 
 V repozitoriju je še aplikacija **Trip Scout** (načrtovanje potovanj: vreme, varnost, dogodki po dnevih in krajih).
 Opis: [app/README.md](app/README.md).
-APK: https://github.com/muri26-prog/muri/releases/download/latest/TripScout.apk
+APK: https://github.com/muri26-prog/AutoDiary/releases/download/latest/TripScout.apk

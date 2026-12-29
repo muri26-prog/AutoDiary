@@ -26,10 +26,10 @@ place for your exact dates and fills in a per-day safety level, events, happenin
 
 Every build publishes the app as a GitHub release. On your phone, open:
 
-**https://github.com/muri26-prog/muri/releases/download/latest/TripScout.apk**
+**https://github.com/muri26-prog/AutoDiary/releases/download/latest/TripScout.apk**
 
 The browser downloads `TripScout.apk`. Open it and allow "Install unknown apps" for your browser when asked.
-Release page: https://github.com/muri26-prog/muri/releases/tag/latest
+Release page: https://github.com/muri26-prog/AutoDiary/releases/tag/latest
 
 The debug APK is signed with a debug key. That's fine for personal use, but not for the Play Store.
 

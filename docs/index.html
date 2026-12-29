@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="sl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Avto Dnevnik: dnevnik vzdrževanja avtomobila</title>
+  <meta name="description" content="Brezplačna Android aplikacija za vzdrževanje avtomobila: VIN, skeniranje servisnih nalogov, opomniki za servis, pnevmatike in registracijo, evropski odpoklici in znane težave.">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="wrap">
+    <header class="hero">
+      <img src="icon.svg" alt="">
+      <h1>Avto Dnevnik</h1>
+      <p class="lead">Dnevnik vzdrževanja avtomobila. Vnesite VIN ali slikajte prometno dovoljenje, skenirajte servisne naloge,
+        aplikacija pa vas opomni na servis, pnevmatike in registracijo ter poišče odpoklice za vaš model.</p>
+      <div class="download">
+        <a class="btn" id="apk" href="https://github.com/muri26-prog/AutoDiary/releases/download/latest/AvtoDnevnik.apk">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 16l-5-5h3V4h4v7h3l-5 5zm-7 2h14v2H5z"/></svg>
+          Prenesi za Android
+        </a>
+        <span class="meta" id="meta">Brezplačno · Android 8.0 ali novejši</span>
+      </div>
+    </header>
+
+    <section>
+      <h2>Kaj zna</h2>
+      <div class="grid">
+        <div class="card">
+          <h3>Vozilo iz VIN</h3>
+          <p>Proizvajalec, letnik, model in motor iz VIN številke, ocene varnosti in opis modela. Podatke lahko prevzame tudi s spletnih dekoderjev VIN.</p>
+          <span class="tag">brezplačno</span>
+        </div>
+        <div class="card">
+          <h3>Branje dokumentov</h3>
+          <p>Slikajte prometno dovoljenje, servisni nalog ali račun. Besedilo prebere telefon sam, brez pošiljanja v oblak.</p>
+          <span class="tag">brezplačno</span>
+        </div>
+        <div class="card">
+          <h3>Servisna zgodovina</h3>
+          <p>Kaj je bilo zamenjano, kdaj in pri koliko km, s stroški in shranjenimi slikami dokumentov.</p>
+          <span class="tag">brezplačno</span>
+        </div>
+        <div class="card">
+          <h3>Opomniki</h3>
+          <p>Servis po km in času, menjava pnevmatik, registracija in zavarovanje. Obvestilo na telefonu in vnos v koledar.</p>
+          <span class="tag">brezplačno</span>
+        </div>
+        <div class="card">
+          <h3>Evropski odpoklici</h3>
+          <p>Odpoklici vozil iz uradne baze EU Safety Gate (Evropska komisija), z opisom nevarnosti in ukrepa.</p>
+          <span class="tag">brezplačno</span>
+        </div>
+        <div class="card">
+          <h3>Znane težave po km</h3>
+          <p>Okvare, ki jih lastniki prijavljajo najpogosteje, in pri koliko kilometrih se pojavijo.</p>
+          <span class="tag">brezplačno</span>
+        </div>
+      </div>
+      <p class="note" style="margin-top:16px">Neobvezno: z lastnim ključem za Claude ali ChatGPT aplikacija natančneje prebere dokumente
+        in poišče servisne intervale proizvajalca za vaš motor.</p>
+    </section>
+
+    <section>
+      <h2>Namestitev</h2>
+      <ol class="steps">
+        <li>Na telefonu tapnite <strong>Prenesi za Android</strong>.</li>
+        <li>Odprite preneseno datoteko <strong>AvtoDnevnik.apk</strong>.</li>
+        <li>Ko telefon vpraša, dovolite <strong>Namestitev neznanih aplikacij</strong> za brskalnik in tapnite <strong>Namesti</strong>.</li>
+      </ol>
+      <p class="note">Opozorilo se prikaže, ker aplikacija ni nameščena iz Google Play. Nove različice se namestijo čez staro, podatki ostanejo.</p>
+    </section>
+
+    <section>
+      <h2>Zasebnost</h2>
+      <p>Vozila, zapisi in slike dokumentov so <strong>samo na vašem telefonu</strong>. Brez računa, oglasov in sledenja.
+        Podrobno: <a href="zasebnost.html">pravilnik o zasebnosti</a>.</p>
+    </section>
+
+    <footer>
+      <a href="zasebnost.html">Zasebnost</a>
+      <a href="https://github.com/muri26-prog/AutoDiary">Izvorna koda</a>
+      <a href="https://github.com/muri26-prog/AutoDiary/releases/tag/latest">Vse izdaje</a>
+    </footer>
+  </div>
+
+  <script>
+    // Shows the date and size of the current build; the button works without it.
+    fetch("https://api.github.com/repos/muri26-prog/AutoDiary/releases/tags/latest")
+      .then(r => r.ok ? r.json() : Promise.reject())
+      .then(rel => {
+        const apk = (rel.assets || []).find(a => a.name === "AvtoDnevnik.apk");
+        if (!apk) return;
+        const date = new Date(apk.updated_at || rel.published_at).toLocaleDateString("sl-SI");
+        const mb = (apk.size / 1048576).toFixed(0);
+        document.getElementById("meta").textContent = `Brezplačno · Android 8.0+ · ${mb} MB · posodobljeno ${date}`;
+      })
+      .catch(() => {});
+  </script>
+</body>
+</html>
