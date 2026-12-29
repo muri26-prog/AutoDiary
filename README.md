@@ -1,82 +1,148 @@
-> This repository holds two Android apps: **Trip Scout** (below) and **Avto Dnevnik**, a car maintenance log
-> with VIN and service-document scanning (see [carlog/README.md](carlog/README.md), in Slovenian).
-> APK: https://github.com/muri26-prog/muri/releases/download/latest/AvtoDnevnik.apk
+# Avto Dnevnik (Android)
 
-# Trip Scout (Android)
+Dnevnik vzdrževanja avtomobila. Vozilo dodate z VIN številko, s fotografijo prometnega dovoljenja ali ročno.
+Servisne naloge in račune slikate, aplikacija pa iz njih sestavi zgodovino (kaj je bilo zamenjano, kdaj in pri koliko km),
+vas opomni na naslednji servis, pnevmatike, registracijo in zavarovanje ter poišče odpoklice in znane težave vašega modela.
 
-Enter the places you'll visit and the dates you'll be there. For **every day and every place**,
-Trip Scout builds a briefing covering weather, safety, events and what's going on locally.
+Večina funkcij je **brezplačna in brez API ključa**. Ključ za Claude ali ChatGPT je neobvezen in izboljša branje dokumentov.
 
-## What it collects
+## Namestitev
 
-| Data | Source | Key needed |
+Na telefonu odprite:
+
+**https://github.com/muri26-prog/muri/releases/download/latest/AvtoDnevnik.apk**
+
+Odprite preneseno datoteko in dovolite *Namestitev neznanih aplikacij* za brskalnik. Potreben je Android 8.0 ali novejši.
+APK je podpisan s stalnim ključem, zato se nova različica namesti čez staro in podatki ostanejo.
+Vse izdaje: https://github.com/muri26-prog/muri/releases/tag/latest
+
+## Kaj zna
+
+### Vozilo in VIN
+
+| Funkcija | Vir | Ključ |
 |---|---|---|
-| City suggestions while you type, so the exact place is used | Open-Meteo Geocoding | No |
-| City photo and short introduction | Wikipedia | No |
-| Weather: real forecast up to 16 days ahead, then a typical-weather estimate (3-year average) | Open-Meteo forecast and archive | No |
-| Public holidays (closures, crowds) | Nager.Date | No |
-| Official travel advice and alert level | UK FCDO (GOV.UK content API) | No |
-| Community safety tips ("Stay safe") | Wikivoyage | No |
-| News: latest, safety-related, events on your dates, local-language news | Google News RSS | No |
-| Reddit threads from the last month | Reddit public search | No |
-| Event listings with photos and ticket links | Ticketmaster Discovery API | Free Ticketmaster key |
-| Event pictures for events Claude finds | The event page's own preview image | No |
-| **Daily safety rating, events, local news, Reddit/forums, blogs, official city sources** | **Claude with web search** | **Anthropic API key** |
+| Preverjanje VIN: proizvajalec, država, letnik, kontrolna številka, pomen vsakega znaka | Na telefonu | Ne |
+| Model in generacija iz VIN za VW, Audi, Škoda, Seat in Mercedes-Benz (npr. "Golf VII (5G)", "C-razred (204)") | Na telefonu | Ne |
+| Gumb **Pridobi podatke**: model, motor, menjalnik, varnostna oprema, tovarna, ocene varnosti (zvezdice), opis generacije in slika | NHTSA vPIC, NHTSA ocene varnosti, Wikipedia | Ne |
+| **Spletni dekoderji** (vindecoder.pl, VINDecoderz, carVertical, Vincario): stran se odpre v aplikaciji, VIN se vpiše sam in rezultat se prevzame. Rezervno: kopiraj in **Prilepi rezultat** | Vgrajen brskalnik | Ne |
+| Branje prometnega dovoljenja ali VIN tablice s fotografije: VIN, znamka, model, datumi, motor (P.5), moč, prostornina, gorivo, emisijski razred (V.9), CO2, mase, homologacija (K), barva, sedeži | Prepoznava besedila na telefonu (ML Kit) | Ne |
+| Natančnejše branje dokumentov in podatki, ki jih brezplačni viri nimajo (olje, pnevmatike, oznaka menjalnika ...) | Claude ali ChatGPT s spletnim iskanjem | Da |
 
-Without a key, the app works with the free sources only. With a key (Settings), Claude researches each
-place for your exact dates and fills in a per-day safety level, events, happenings and tips.
+### Servisna zgodovina
 
-## Get the APK
+| Funkcija | Vir | Ključ |
+|---|---|---|
+| Skeniranje servisnega naloga, računa, potrdila vulkanizerja ali zapisnika tehničnega pregleda (foto ali PDF, več strani): datum, km, znesek, opravljena dela | Na telefonu (ML Kit) | Ne |
+| Natančno branje: posamezna dela, cene, priporočila servisa | Claude ali ChatGPT | Da |
+| Zgodovina po vozilu, filter po vrsti dela, stroški, shranjene slike dokumentov | Na telefonu | Ne |
 
-Every build publishes the app as a GitHub release. On your phone, open:
+### Opomniki
 
-**https://github.com/muri26-prog/muri/releases/download/latest/TripScout.apk**
+| Funkcija | Vir | Ključ |
+|---|---|---|
+| Intervali po km in času (olje, filtri, jermen, zavorna tekočina ...), naslednji servis z naloga, priporočila servisa | Na telefonu, dnevno obvestilo | Ne |
+| Registracija, zavarovanje, sezonska menjava pnevmatik (zimska oprema v Sloveniji od 15. 11. do 15. 3.) | Na telefonu | Ne |
+| Opozorilo ob novem odpoklicu in ko vozilo doseže km, pri katerih se znana težava pogosto pojavi | Na telefonu | Ne |
+| Intervali proizvajalca za točen model in motor | Claude ali ChatGPT s spletnim iskanjem | Da |
+| Dodaj opomnik v koledar | Koledar telefona | Ne |
 
-The browser downloads `TripScout.apk`. Open it and allow "Install unknown apps" for your browser when asked.
-Release page: https://github.com/muri26-prog/muri/releases/tag/latest
+### Odpoklici in znane težave (zavihek *Težave*)
 
-The debug APK is signed with a debug key. That's fine for personal use, but not for the Play Store.
+| Funkcija | Vir | Ključ |
+|---|---|---|
+| **Evropski odpoklici**: ujemanje po številki homologacije (polje K) ali po znamki, modelu in obdobju izdelave; opis nevarnosti, ukrep, zajeta vozila, povezava na proizvajalca | EU Safety Gate (Evropska komisija) | Ne |
+| Ameriški odpoklici | NHTSA (ZDA) | Ne |
+| **Znane težave po kilometrih**: pritožbe lastnikov, združene po okvari, z običajnim razponom km in primeri prijav | NHTSA (ZDA) | Ne |
+| Povezave na forume (slovenski, motor-talk, Reddit), TÜV, ADAC, KBA | Brskalnik | Ne |
+| Povzetek forumov in evropskih virov | Claude ali ChatGPT s spletnim iskanjem | Da |
 
-## Build locally
+### Drugo
 
-You need Android Studio (or the Android SDK with API 36) and JDK 17.
+- Varnostna kopija: izvoz in uvoz JSON (Nastavitve).
+- Izbira umetne inteligence: Claude (Anthropic) ali ChatGPT (OpenAI), z lastnim ključem in modelom.
+
+## Uporaba
+
+1. **Dodaj vozilo**:
+   - vpišite VIN in tapnite **Pridobi podatke**, ali
+   - slikajte prometno dovoljenje ali VIN tablico in tapnite **Preberi podatke na telefonu (brezplačno)**.
+
+   Za več podatkov tapnite **Spletni dekoderji**. Preverite polja in tapnite **Shrani vozilo**.
+2. **Nov vnos → Skeniraj servisni nalog / račun**: slikajte vse strani ali izberite PDF, nato tapnite
+   **Preberi na telefonu (brezplačno)** ali **Preberi s Claude/ChatGPT**. Preverite podatke in tapnite **Shrani v zgodovino**.
+3. Zavihek **Opomniki** pokaže, kaj je zapadlo ali bo kmalu na vrsti. Iz zapisov aplikacija oceni letno kilometrino
+   in napove, kdaj bo dosežen interval po km. Stanje števca občasno vpišite ročno.
+4. Zavihek **Težave → Preveri brezplačno** poišče odpoklice in znane težave. Kartico tapnite za podrobnosti.
+   Prvo preverjanje prenese evropsko bazo (približno 5 MB, do 1 minute), naslednja prenesejo le nove tedne.
+5. Zavihek **Podatki** prikaže vse zbrane podatke o vozilu po virih. **Servisni intervali** se lahko spremenijo ročno
+   ali poiščejo z AI. Ročno nastavljeni intervali imajo vedno prednost.
+
+## Kako se izračunajo opomniki
+
+- Za vsako vrsto dela se vzame zadnji zapis in interval (km ali meseci, kar nastopi prej).
+  Status: *Zapadlo*, *Kmalu* (privzeto 30 dni ali 1.500 km), *Preveri*, *V redu*, *Ni podatka*.
+- Če dela ni v zgodovini, vozilo pa je že čez interval (po km ali starosti), je status *Preveri*.
+- Pnevmatike: opomnik za zimske od 15. 10., za letne od 15. 3. Za celoletne pnevmatike ga izklopite pri vozilu.
+
+## Zasebnost in stroški
+
+- Vsi podatki in skenirane strani so samo na telefonu, v zasebnem prostoru aplikacije.
+- Brezplačni viri (NHTSA, EU Safety Gate, Wikipedia, spletni dekoderji) prejmejo le VIN ali znamko, model in letnik.
+- Slike dokumentov se pošljejo ponudniku AI (Anthropic ali OpenAI) samo, ko tapnete gumb za branje z AI.
+- Stroški AI gredo na vaš račun pri ponudniku. Uporabite ločen ključ in nastavite omejitev porabe.
+- API ključ je shranjen samo na telefonu in ni del APK.
+
+## Omejitve
+
+- **Vedno preverite prebrane podatke** pred shranjevanjem: prepoznava besedila in AI se pri slabi sliki lahko zmotita.
+- **Ali odpoklic velja za vaše vozilo, potrdi pooblaščeni servis po VIN.** Ujemanje po imenu modela je lahko preširoko,
+  kadar akcija ne navaja obdobja izdelave. Natančnejše je z izpolnjenim poljem K (homologacija).
+- **Pritožbe lastnikov (NHTSA) veljajo za ameriški trg.** Modeli, ki tam niso bili prodajani (Škoda, Renault, Peugeot,
+  Opel, Dacia ...), nimajo pritožb. Km so prebrani iz besedila lastnikov, zato so razponi okvirni.
+- Opisi odpoklicev in pritožb so v angleščini, kot v izvornih bazah.
+- Oznaka motorja, emisijski razred in mase evropskih vozil niso zapisani v VIN: preberite jih s prometnega dovoljenja.
+- Pri Fordu (Evropa) VIN ne razkrije modela; letnik iz VIN je pri nekaterih znamkah le ocena.
+- Spletni dekoderji nimajo javnega API-ja. Če stran spremeni obrazec, VIN vpišite sami (je že kopiran).
+  Preverite pogoje uporabe posamezne strani.
+- Splošni privzeti intervali niso podatki proizvajalca.
+- Izvoz JSON ne vsebuje skeniranih slik.
+
+## Razvoj
+
+Potrebujete Android SDK (API 36) in JDK 17.
 
 ```bash
-./gradlew testDebugUnitTest assembleDebug
-# APK: app/build/outputs/apk/debug/app-debug.apk
+./gradlew :carcore:test :carlog:assembleDebug
+# APK: carlog/build/outputs/apk/debug/carlog-debug.apk
 ```
 
-## Using it
-
-1. Tap **New trip**, name it, and add places with date ranges. Start typing a city and tap the right one
-   in the suggestion list (flag, region, country and population help tell same-named places apart).
-2. Tap **Save and research**.
-3. **Day by day** tab: each date, each place you're at that day (travel days show both).
-4. Tap any event for its detail page: photo, time, venue, description, event/ticket link, map and photo search.
-5. **Places** tab: city photo, overview, official advice, Wikivoyage tips, headlines, Reddit, the sources Claude used,
-   and any source that failed (failures are listed, never hidden).
-
-## Claude settings
-
-- Default model: `claude-opus-5-5` (changeable in Settings).
-- Up to 10 web searches per place per run. Costs go to your Anthropic account, so set a spend limit
-  in the Anthropic Console.
-- The API key is stored in the app's private storage on the phone. Use a dedicated key with a low limit.
-
-## Limitations
-
-- Typical weather for dates more than 16 days out is an average of past years, not a forecast.
-- Reddit sometimes blocks anonymous requests; this shows as a warning under "Sources with problems".
-- Event coverage without Claude is limited to news headlines.
-- Reports are kept in memory only. Reopening the app re-runs the research.
-
-## Project layout
+Vsak push na GitHub zažene CI (`.github/workflows/android.yml`): testi, gradnja in objava APK v izdajo `latest`.
+Podpisni ključ je v `signing/`, geslo v GitHub skrivnosti `SIGNING_PASSWORD`.
 
 ```
-app/src/main/java/com/muri/tripscout/
-  model/     Trip, Stop, report types, JSON storage format
-  data/      One class per free source + TripResearcher (orchestration)
-  ai/        ClaudeResearcher (Anthropic Java SDK + web search tool)
-  storage/   SharedPreferences store for trips and settings
-  ui/        Jetpack Compose screens and ViewModel
+carcore/   Čisti Kotlin/JVM, testi brez Androida
+  Model.kt       Vozilo, zapis, dela, kategorije, privzeti intervali
+  Vin.kt         Dekodiranje VIN brez povezave, kode modelov VW/Audi/Škoda/Seat/Mercedes
+  Vpic.kt        Spletna baza VIN (NHTSA vPIC)
+  VehicleData.kt Zbiranje podatkov iz VIN: ocene varnosti NHTSA, Wikipedia
+  DecoderText.kt Branje rezultata spletnega dekoderja VIN (EN, PL, DE, SI)
+  OcrParser.kt   Pravila za branje prometnega dovoljenja in servisnih nalogov
+  Nhtsa.kt       Odpoklici in pritožbe lastnikov (NHTSA), znane težave po km
+  SafetyGate.kt  Evropski odpoklici (EU Safety Gate), predpomnilnik in ujemanje
+  SafetyLinks.kt Povezave na forume, KBA, TÜV, ADAC
+  Reminders.kt   Opomniki in ocena kilometrov
+  CarAi.kt, LlmBackend.kt  Claude in ChatGPT: dokumenti, VIN, intervali, težave
+carlog/    Android aplikacija (Jetpack Compose)
+  ocr/           Prepoznava besedila (ML Kit), PDF
+  storage/       JSON datoteka, skenirane strani, nastavitve
+  notify/        Dnevni pregled (WorkManager) in obvestila
+  ui/            Zasloni in ViewModel
+app/       Trip Scout, druga aplikacija v repozitoriju (glej app/README.md)
 ```
+
+## Trip Scout
+
+V repozitoriju je še aplikacija **Trip Scout** (načrtovanje potovanj: vreme, varnost, dogodki po dnevih in krajih).
+Opis: [app/README.md](app/README.md).
+APK: https://github.com/muri26-prog/muri/releases/download/latest/TripScout.apk
