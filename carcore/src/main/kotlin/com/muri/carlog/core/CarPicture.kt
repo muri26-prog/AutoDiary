@@ -35,10 +35,11 @@ object CarPicture {
             // One article for all generations (e.g. "Renault Clio"): its lead picture is the newest car,
             // so take the picture from the infobox of the generation that covers the year.
             if (year != null) {
-                val wikitext = runCatching { pageContents(get("$API&action=query&prop=revisions&rvprop=content&rvslots=main&redirects=1&titles=${Http.enc(main)}")) }
-                    .getOrNull()?.firstOrNull()?.second
+                // Network errors are not caught: the caller then tries again later instead of keeping a wrong picture.
+                val wikitext = pageContents(get("$API&action=query&prop=revisions&rvprop=content&rvslots=main&redirects=1&titles=${Http.enc(main)}"))
+                    .firstOrNull()?.second
                 val file = wikitext?.let { pickImageByYear(year, generationImages(it, today.year)) }
-                val url = file?.let { runCatching { fileUrl(it) }.getOrNull() }
+                val url = file?.let { fileUrl(it) }
                 if (!url.isNullOrBlank()) return@withContext article.copy(imageUrl = url)
             }
             article.takeIf { it.imageUrl.isNotBlank() }
@@ -140,14 +141,12 @@ object CarPicture {
      * (Wikipedia limits how often an app may ask); page by page only if that is refused.
      */
     internal suspend fun ranges(titles: List<String>, thisYear: Int): Map<String, IntRange> {
-        val batch = runCatching {
-            get("$API&action=query&prop=revisions&rvprop=content&rvslots=main&rvsection=0&redirects=1&titles=${Http.enc(titles.joinToString("|"))}")
-        }.getOrNull()
+        val batch = get("$API&action=query&prop=revisions&rvprop=content&rvslots=main&rvsection=0&redirects=1&titles=${Http.enc(titles.joinToString("|"))}")
         val found = pageContents(batch).mapNotNull { (title, text) -> productionYears(text, thisYear)?.let { title to it } }.toMap()
         if (found.isNotEmpty()) return found
         val result = mutableMapOf<String, IntRange>()
         for (t in titles.take(6)) {
-            val text = runCatching { get("$API&action=parse&prop=wikitext&section=0&redirects=1&page=${Http.enc(t)}") }.getOrNull()
+            val text = get("$API&action=parse&prop=wikitext&section=0&redirects=1&page=${Http.enc(t)}")
             ((Http.json(text) as? JsonObject)?.obj("parse"))?.str("wikitext")?.let { productionYears(it, thisYear) }?.let { result[t] = it }
             delay(300)
         }

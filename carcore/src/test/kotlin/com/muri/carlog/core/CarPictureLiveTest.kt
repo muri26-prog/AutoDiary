@@ -12,8 +12,14 @@ class CarPictureLiveTest {
     fun samples() = runBlocking {
         assumeTrue(System.getenv("LIVE_WIKI") == "1")
         val out = StringBuilder()
+        val api = "https://en.wikipedia.org/w/api.php?format=json&formatversion=2"
+        out.appendLine("DIAG clio titles=" + CarPicture.prefixTitles(Http.get("$api&action=query&list=prefixsearch&pslimit=30&pssearch=Renault%20Clio")))
+        delay(3000)
+        val clio = CarPicture.pageContents(Http.get("$api&action=query&prop=revisions&rvprop=content&rvslots=main&redirects=1&titles=Renault%20Clio")).firstOrNull()?.second.orEmpty()
+        out.appendLine("DIAG clio images=" + CarPicture.generationImages(clio, 2026))
+        Regex("(?m)^.*(production|Infobox|\\{\\{Main).*$").findAll(clio).take(30).forEach { out.appendLine("DIAG   ${it.value.take(150)}") }
+        delay(6000)
         val cars = listOf(
-            Triple("Ford", "Focus", 2019), Triple("Opel", "Astra", 2017), Triple("Škoda", "Octavia Combi", 2017),
             Triple("Renault", "Clio", 2015), Triple("Volkswagen", "Passat", 2012), Triple("Volkswagen", "Golf VII", 2015),
         )
         for ((make, model, year) in cars) {

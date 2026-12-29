@@ -92,7 +92,7 @@ object WikiCar {
 
     suspend fun lookup(make: String, model: String, generation: String?, year: Int?): Article? = withContext(Dispatchers.IO) {
         // The article of the car's own generation first, then a plain search.
-        runCatching { CarPicture.find(make, model, generation, year) }.getOrNull()?.let { return@withContext it }
+        CarPicture.find(make, model, generation, year)?.let { return@withContext it }
         val name = "$make $model".trim()
         val queries = listOfNotNull(
             generation?.let { "$make ${it.substringBefore(" (")}" },
