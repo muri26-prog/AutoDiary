@@ -25,6 +25,7 @@ Vse izdaje: https://github.com/muri26-prog/AutoDiary/releases/tag/latest
 | Preverjanje VIN: proizvajalec, država, letnik, kontrolna številka, pomen vsakega znaka | Na telefonu | Ne |
 | Model in generacija iz VIN za VW, Audi, Škoda, Seat in Mercedes-Benz (npr. "Golf VII (5G)", "C-razred (204)") | Na telefonu | Ne |
 | Gumb **Pridobi podatke**: model, motor, menjalnik, varnostna oprema, tovarna, ocene varnosti (zvezdice), opis generacije in slika | NHTSA vPIC, NHTSA ocene varnosti, Wikipedia | Ne |
+| Slika vozila: samodejno, takoj ko sta vpisana znamka in model, slika prave generacije glede na letnik (npr. Golf Mk7, Octavia 5E) | Wikipedia | Ne |
 | **Spletni dekoderji** (vindecoder.pl, VINDecoderz, carVertical, Vincario): stran se odpre v aplikaciji, VIN se vpiše sam in rezultat se prevzame. Rezervno: kopiraj in **Prilepi rezultat** | Vgrajen brskalnik | Ne |
 | Branje prometnega dovoljenja ali VIN tablice s fotografije: VIN, znamka, model, datumi, motor (P.5), moč, prostornina, gorivo, emisijski razred (V.9), CO2, mase, homologacija (K), barva, sedeži | Prepoznava besedila na telefonu (ML Kit) | Ne |
 | Natančnejše branje dokumentov in podatki, ki jih brezplačni viri nimajo (olje, pnevmatike, oznaka menjalnika ...) | Claude ali ChatGPT s spletnim iskanjem | Da |
@@ -128,6 +129,7 @@ carcore/   Čisti Kotlin/JVM, testi brez Androida
   Vin.kt         Dekodiranje VIN brez povezave, kode modelov VW/Audi/Škoda/Seat/Mercedes
   Vpic.kt        Spletna baza VIN (NHTSA vPIC)
   VehicleData.kt Zbiranje podatkov iz VIN: ocene varnosti NHTSA, Wikipedia
+  CarPicture.kt  Slika modela: članek prave generacije na Wikipediji in njegova glavna slika
   DecoderText.kt Branje rezultata spletnega dekoderja VIN (EN, PL, DE, SI)
   OcrParser.kt   Pravila za branje prometnega dovoljenja in servisnih nalogov
   Nhtsa.kt       Odpoklici in pritožbe lastnikov (NHTSA), znane težave po km

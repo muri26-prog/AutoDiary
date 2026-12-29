@@ -132,9 +132,20 @@ object CarPicture {
         return null
     }
 
-    /** The generation whose production covers the year; of several, the one that started last. */
-    fun pickByYear(year: Int, ranges: Map<String, IntRange>): String? =
-        ranges.filter { year in it.value }.maxByOrNull { it.value.first }?.key
+    /**
+     * The generation whose production covers the year; of several, the one that started last. Versions
+     * built for other markets ("Volkswagen Passat (North America and China)") only count when no
+     * European one fits, since the app is for cars driven in Europe.
+     */
+    fun pickByYear(year: Int, ranges: Map<String, IntRange>): String? {
+        val covering = ranges.filter { year in it.value }
+        val european = covering.filterKeys { t -> OTHER_MARKETS.none { fold(t).contains(it) } }
+        return european.ifEmpty { covering }.maxByOrNull { it.value.first }?.key
+    }
+
+    private val OTHER_MARKETS = listOf(
+        "north america", "americas", "china", "chinese", "brazil", "south america", "japan", "india", "australia", "russia", "mexico",
+    )
 
     /**
      * Production years of the generation articles, read from their infobox. One request for all of them

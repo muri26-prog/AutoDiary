@@ -59,6 +59,13 @@ class CarPictureTest {
         assertEquals("Škoda Octavia (NX)", CarPicture.pickByYear(2020, ranges))
         assertEquals("Škoda Octavia (1Z)", CarPicture.pickByYear(2008, ranges))
         assertNull(CarPicture.pickByYear(1990, ranges))
+        val passat = mapOf(
+            "Volkswagen Passat (B7)" to 2010..2015,
+            "Volkswagen Passat (North America and China)" to 2011..2022,
+            "Volkswagen Passat (B8)" to 2014..2023,
+        )
+        assertEquals("Volkswagen Passat (B7)", CarPicture.pickByYear(2012, passat))
+        assertEquals("Volkswagen Passat (North America and China)", CarPicture.pickByYear(2022, passat - "Volkswagen Passat (B8)"))
     }
 
     @Test
