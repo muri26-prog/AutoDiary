@@ -45,6 +45,8 @@ sealed interface Screen {
     data class RecordDetail(val recordId: String) : Screen
     data class Intervals(val vehicleId: String) : Screen
     data object Settings : Screen
+    /** A web VIN decoder in the in-app browser, read automatically into the vehicle draft. */
+    data class WebDecoder(val name: String, val url: String) : Screen
 }
 
 /** What the vehicle editor is working on, including Claude's read-out of a document or VIN. */
@@ -366,6 +368,16 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             error = "V kopiranem besedilu ni bilo podatkov oblike \"Oznaka: vrednost\". Kopirajte samo tabelo z rezultatom."
             return
         }
+        applyDecoderInfo(info, "Spletni dekoder")
+    }
+
+    /** Result read from a decoder page in the in-app browser; returns to the editor. */
+    fun takeWebDecoderResult(info: com.muri.carlog.core.VehicleInfo, site: String) {
+        applyDecoderInfo(info, site)
+        back()
+    }
+
+    private fun applyDecoderInfo(info: com.muri.carlog.core.VehicleInfo, site: String) {
         val draft = vehicleDraft ?: return
         val typedVin = VinDecoder.normalize(draft.vehicle.vin)
         val warning = if (info.vin.isNotBlank() && typedVin.length == 17 && info.vin != typedVin) {
@@ -375,7 +387,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             .let { if (it.vin.isBlank() && info.vin.isNotBlank()) it.copy(vin = info.vin) else it }
         vehicleDraft = draft.copy(
             vehicle = filled,
-            aiNote = listOfNotNull(draft.aiNote, "Spletni dekoder: prevzetih ${info.specs.size} podatkov; prazna polja izpolnjena.$warning")
+            aiNote = listOfNotNull(draft.aiNote, "$site: prevzetih ${info.specs.size} podatkov; prazna polja izpolnjena.$warning")
                 .joinToString("\n\n"),
         )
     }

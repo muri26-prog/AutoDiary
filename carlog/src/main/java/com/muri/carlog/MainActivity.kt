@@ -61,6 +61,10 @@ class MainActivity : ComponentActivity() {
                         if (vehicle != null) IntervalsScreen(vm, vehicle) else LaunchedEffect(Unit) { vm.back() }
                     }
                     Screen.Settings -> SettingsScreen(vm)
+                    is Screen.WebDecoder -> {
+                        val draft = vm.vehicleDraft
+                        if (draft != null) WebDecoderScreen(vm, screen, draft.vehicle.vin) else LaunchedEffect(Unit) { vm.back() }
+                    }
                 }
             }
         }

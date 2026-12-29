@@ -23,7 +23,7 @@ Geslo ključa je v GitHub skrivnosti `SIGNING_PASSWORD`; brez nje CI podpiše z 
 | Model in generacija iz VIN za VW, Audi, Škoda, Seat in Mercedes-Benz (npr. "Golf VII (5G)", "C-razred (204)") | Brez povezave, tabela kod proizvajalca | Ne |
 | Model, motor, menjalnik iz VIN za vozila z ameriškega trga | Spletna baza NHTSA vPIC | Ne |
 | Vsi podatki iz VIN na enem mestu (gumb *Pridobi podatke*): pomen vsakega znaka, celotno poročilo vPIC (varnostna oprema, karoserija, tovarna ...), ocene varnosti NHTSA (zvezdice), opis generacije in slika z Wikipedije | VIN brez povezave + NHTSA + Wikipedia | Ne |
-| Podatki s spletnih dekoderjev (vindecoder.pl, VINDecoderz, carVertical, Vincario): VIN se kopira, stran se odpre, rezultat kopirate in tapnete *Prilepi rezultat*; aplikacija prebere oznake v angleščini, poljščini, nemščini in slovenščini | Brskalnik + odložišče | Ne |
+| Podatki s spletnih dekoderjev (vindecoder.pl, VINDecoderz, carVertical, Vincario): stran se odpre v vgrajenem brskalniku, aplikacija sama vpiše VIN, odda obrazec in prevzame rezultat, ko je na strani; oznake prepozna v angleščini, poljščini, nemščini in slovenščini. Rezervno: kopiraj in *Prilepi rezultat* | Vgrajen brskalnik | Ne |
 | Dodatna polja prometnega dovoljenja: oznaka motorja (P.5), emisijski razred (V.9), CO2 (V.7), mase (F.1, F.2, G), kategorija (J), homologacija (K), barva (R), sedeži (S.1), največja hitrost (T) | Prepoznava besedila na telefonu | Ne |
 | Podatki, ki jih brezplačni viri nimajo (oznaka menjalnika, olje, pnevmatike ...) | Claude ali ChatGPT s spletnim iskanjem | API ključ |
 | Odpoklici in tovarniške akcije za model | Spletna baza NHTSA (ZDA), samodejno ob shranjevanju vozila | Ne |
@@ -81,7 +81,9 @@ Geslo ključa je v GitHub skrivnosti `SIGNING_PASSWORD`; brez nje CI podpiše z 
 - Evropski forumi, KBA in EU Safety Gate nimajo odprtega API-ja: aplikacija odpre iskanje v brskalniku, samodejni povzetek pa zahteva API ključ.
 - Oznaka motorja pri evropskih vozilih ni zapisana v VIN.
 - Spletni dekoderji (vindecoder.pl ...) nimajo brezplačnega javnega API-ja, zato aplikacija njihovih strani ne bere sama:
-  rezultat kopirate in prilepite. Vincario (prej vindecoder.eu) ima plačljiv API s ključem.
+  stran se odpre v vgrajenem brskalniku (vidna, z morebitnimi piškotki ali CAPTCHA), aplikacija pa prebere prikazano besedilo.
+  Če stran spremeni obrazec, samodejni vpis VIN-a morda ne deluje: VIN vpišite sami (je že kopiran). Vincario (prej vindecoder.eu) ima plačljiv API s ključem.
+  Pred uporabo preverite pogoje uporabe posamezne strani.
 
 ## Struktura
 

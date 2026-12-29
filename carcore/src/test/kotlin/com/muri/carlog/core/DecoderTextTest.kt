@@ -70,6 +70,20 @@ class DecoderTextTest {
     }
 
     @Test
+    fun readsWholeResultPageText() {
+        // What document.body.innerText gives for a typical result page: menus, a table, a footer.
+        val page = "VIN Decoder\nHome\nBlog\nContact\nDecoding result for WF0XXXGCDXJR12345\n" +
+            "Make\tFord\nModel\tFocus\nModel year\t2018\nEngine displacement\t1499 ccm\nEngine power\t88 kW\n" +
+            "Fuel type\tDiesel\nNumber of doors\t5\n\u00A9 2026 All rights reserved. Privacy policy\nAccept cookies"
+        val info = DecoderText.parse(page)
+        assertEquals("WF0XXXGCDXJR12345", info.vin)
+        assertEquals(1499, info.displacementCcm)
+        assertEquals(88, info.powerKw)
+        assertEquals(6, DecoderText.basicFields(info))
+        assertTrue(info.specs.none { it.label.contains("Privacy") || it.label == "Home" })
+    }
+
+    @Test
     fun ignoresPagesWithoutData() {
         val info = DecoderText.parse("Welcome to the best VIN decoder in Europe. Enter your VIN below and press decode.")
         assertTrue(info.specs.isEmpty())

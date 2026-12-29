@@ -115,7 +115,13 @@ fun VehicleEditScreen(vm: AppViewModel, draft: VehicleDraft) {
                             WEB_DECODERS.forEach { (name, url) ->
                                 DropdownMenuItem(text = { Text(name) }, onClick = {
                                     decoders = false
-                                    openDecoder(context, v.vin, url)
+                                    if (url.isBlank()) {
+                                        openDecoder(context, v.vin, url)
+                                    } else {
+                                        // In-app browser: types the VIN and reads the result by itself.
+                                        copyVin(context, v.vin)
+                                        vm.open(Screen.WebDecoder(name, url))
+                                    }
                                 })
                             }
                         }
@@ -126,7 +132,8 @@ fun VehicleEditScreen(vm: AppViewModel, draft: VehicleDraft) {
                     }) { Text("Prilepi rezultat") }
                 }
                 Text(
-                    "VIN se kopira. Na strani ga prilepite, rezultat označite in kopirajte, nato tapnite \"Prilepi rezultat\".",
+                    "Dekoder se odpre v aplikaciji, sam vpiše VIN in prevzame rezultat. Če stran tega ne dovoli, " +
+                        "rezultat kopirajte in tapnite \"Prilepi rezultat\".",
                     style = MaterialTheme.typography.bodySmall,
                 )
             }
@@ -195,9 +202,14 @@ private val WEB_DECODERS = listOf(
     "Iskanje Google" to "",
 )
 
-private fun openDecoder(context: Context, vin: String, url: String) {
+private fun copyVin(context: Context, vin: String): String {
     val clean = VinDecoder.normalize(vin)
     context.getSystemService(ClipboardManager::class.java)?.setPrimaryClip(ClipData.newPlainText("VIN", clean))
+    return clean
+}
+
+private fun openDecoder(context: Context, vin: String, url: String) {
+    val clean = copyVin(context, vin)
     Toast.makeText(context, "VIN kopiran: prilepite ga na strani", Toast.LENGTH_SHORT).show()
     val uri = Uri.parse(url.ifBlank { "https://www.google.com/search?q=" + Uri.encode("VIN decoder $clean") })
     try {

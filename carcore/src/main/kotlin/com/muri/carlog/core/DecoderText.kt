@@ -80,6 +80,13 @@ object DecoderText {
         )
     }
 
+    /** How many of the main vehicle fields were found (make, model, year, engine ...). */
+    fun basicFields(info: VehicleInfo): Int = listOf(
+        info.make.isNotBlank(), info.model.isNotBlank(), info.year != null, info.engine.isNotBlank(),
+        info.engineCode.isNotBlank(), info.powerKw != null, info.displacementCcm != null, info.fuel.isNotBlank(),
+        info.transmission.isNotBlank(),
+    ).count { it }
+
     /**
      * "Label: value", "Label<TAB>value", "Label   value" (columns) or a known label alone on a line
      * with its value on the next line. Long lines and menus are skipped.
