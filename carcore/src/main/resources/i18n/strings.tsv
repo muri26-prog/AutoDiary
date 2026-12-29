@@ -149,6 +149,7 @@ Požar, eksplozija, udar strele.	Fire, explosion, lightning.	Brand, Explosion, B
 Pravna zaščita	Legal protection	Verkehrsrechtsschutz	Defensa jurídica
 Razbito ali počeno steklo	Broken or cracked glass	Gebrochene oder gesprungene Scheibe	Luna rota o agrietada
 Smrt, invalidnost ali poškodbe voznika in potnikov.	Death, disability or injury of the driver and passengers.	Tod, Invalidität oder Verletzung von Fahrer und Mitfahrern.	Muerte, invalidez o lesiones del conductor y los ocupantes.
+Stanje km ob sklenitvi: {0} km	Odometer when taken out: {0} km	Kilometerstand bei Abschluss: {0} km	Kilometraje al contratar: {0} km
 Stekla	Glass	Glas	Lunas
 Steklo krije zavarovanje stekel ali kasko; pri nekaterih zavarovalnicah le vetrobransko steklo.	Glass is covered by glass insurance or casco; with some insurers only the windscreen.	Glas deckt eine Glasversicherung oder die Kasko; bei manchen Versicherern nur die Windschutzscheibe.	Las lunas las cubre un seguro de lunas o el seguro a todo riesgo; en algunas aseguradoras solo el parabrisas.
 Stroški odvetnika in sodišča po prometni nesreči.	Lawyer and court costs after a road accident.	Anwalts- und Gerichtskosten nach einem Verkehrsunfall.	Gastos de abogado y tribunales tras un accidente de tráfico.
@@ -167,6 +168,9 @@ Vleko in pomoč na cesti krije asistenca. Pokličite številko asistence, preden
 Vozilo za čas popravila ali po kraji.	A car while yours is repaired or after theft.	Ein Fahrzeug während der Reparatur oder nach Diebstahl.	Un vehículo durante la reparación o tras un robo.
 Za to škodo potrebujete: {0}.	For this damage you need: {0}.	Für diesen Schaden brauchen Sie: {0}.	Para estos daños necesita: {0}.
 Zaščita bonusa	Bonus protection	Rabattschutz	Protección de bonificación
+brez franšize	no excess	ohne Selbstbeteiligung	sin franquicia
+razred {0}	class {0}	Klasse {0}	clase {0}
+razred {0}, -{1} %	class {0}, -{1} %	Klasse {0}, -{1} %	clase {0}, -{1} %
 telefon	phone	Telefon	teléfono
 Škoda na mojem vozilu, ko sem sam kriv	Damage to my car when I am at fault	Schaden am eigenen Auto bei Selbstverschulden	Daños en mi coche cuando la culpa es mía
 Škoda na vašem vozilu, tudi ko ste sami krivi, ob vandalizmu ali neznanem povzročitelju.	Damage to your car, also when you are at fault, from vandalism or an unknown culprit.	Schäden am eigenen Auto, auch bei Selbstverschulden, durch Vandalismus oder unbekannte Verursacher.	Daños en su coche, también cuando la culpa es suya, por vandalismo o causante desconocido.

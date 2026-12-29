@@ -14,7 +14,7 @@ import java.time.LocalDate
 enum class Cover(private val sl: String, private val slInfo: String, val words: List<String>) {
     LIABILITY(
         N("Obvezno zavarovanje (AO)"), N("Škoda, ki jo z vozilom povzročite drugim osebam in njihovemu premoženju."),
-        listOf("avtomobilska odgovornost", "obvezno zavarovanje", "zavarovanje odgovornosti", "kfz-haftpflicht", "haftpflicht", "third party liability", "liability", "responsabilidad civil", "seguro obligatorio"),
+        listOf("avtomobilska odgovornost", "avtomobilske odgovornosti", "obvezno zavarovanje", "zavarovanje odgovornosti", "kfz-haftpflicht", "haftpflicht", "third party liability", "liability", "responsabilidad civil", "seguro obligatorio"),
     ),
     LIABILITY_PLUS(
         N("AO plus"), N("Poškodbe voznika, ko je sam kriv za nesrečo, in dodatne ugodnosti k obveznemu zavarovanju."),
@@ -22,7 +22,7 @@ enum class Cover(private val sl: String, private val slInfo: String, val words: 
     ),
     FULL_CASCO(
         N("Kasko (polni)"), N("Škoda na vašem vozilu, tudi ko ste sami krivi, ob vandalizmu ali neznanem povzročitelju."),
-        listOf("kasko", "vollkasko", "fully comprehensive", "comprehensive", "todo riesgo", "casco"),
+        listOf("kasko", "kaska", "kasku", "vollkasko", "fully comprehensive", "comprehensive", "todo riesgo", "casco"),
     ),
     PARTIAL_CASCO(
         N("Delni kasko"), N("Kraja, požar, naravne nesreče, steklo in trk z živaljo; ne škoda, ki jo povzročite sami."),
@@ -66,7 +66,7 @@ enum class Cover(private val sl: String, private val slInfo: String, val words: 
     ),
     LEGAL(
         N("Pravna zaščita"), N("Stroški odvetnika in sodišča po prometni nesreči."),
-        listOf("pravna zascita", "pravno varstvo", "rechtsschutz", "legal protection", "legal expenses", "defensa juridica"),
+        listOf("pravna zascita", "pravno zascito", "pravno varstvo", "rechtsschutz", "legal protection", "legal expenses", "defensa juridica"),
     ),
     TYRES(
         N("Pnevmatike in platišča"), N("Poškodba pnevmatik ali platišč."),
@@ -74,7 +74,7 @@ enum class Cover(private val sl: String, private val slInfo: String, val words: 
     ),
     BONUS_PROTECTION(
         N("Zaščita bonusa"), N("Bonus se po škodi ne zniža."),
-        listOf("zascita bonusa", "bonusschutz", "rabattschutz", "protected no claims", "proteccion de bonificacion"),
+        listOf("zascita bonusa", "odkup 1. skode", "odkup prve skode", "odkup skode", "bonusschutz", "rabattschutz", "protected no claims", "proteccion de bonificacion"),
     );
 
     val label: String get() = tr(sl)
@@ -346,35 +346,44 @@ data class InsurerProfile(
     /** Folded (lower case, no accents) names as printed on policies, the most specific first. */
     val aliases: List<String>,
     val website: String? = null,
-    /** Folded product names and the covers they include. */
-    val products: List<Pair<String, List<Cover>>> = emptyList(),
+    val products: List<Product> = emptyList(),
     /** For a brand: the company that carries the risk. */
     val underwriter: String? = null,
-)
+    /** Lettered partial casco combinations ("D brez franšize") and what they cover. */
+    val combinations: Map<Char, Cover> = emptyMap(),
+) {
+    /** [match] is folded (lower case, no accents) as printed; [display] is shown to the user. */
+    data class Product(val match: String, val display: String, val covers: List<Cover> = emptyList())
+}
 
 object SloInsurers {
+    private fun p(match: String, display: String, vararg covers: Cover) = InsurerProfile.Product(match, display, covers.toList())
+
     val all = listOf(
         InsurerProfile(
             "Zavarovalnica Triglav, d.d.", listOf("zavarovalnica triglav", "triglav direkt", "triglav"), "triglav.si",
-            listOf("ao plus" to listOf(Cover.LIABILITY_PLUS), "avtomobilska asistenca" to listOf(Cover.ASSISTANCE)),
+            listOf(p("triglav direkt", "Triglav Direkt"), p("kasko maksi", "Kasko Maksi", Cover.FULL_CASCO), p("avtomobilska asistenca", "Avtomobilska asistenca", Cover.ASSISTANCE)),
         ),
         InsurerProfile(
             "Zavarovalnica Sava, d.d.", listOf("zavarovalnica sava", "zav-sava", "sava"), "zav-sava.si",
-            listOf("ao plus" to listOf(Cover.LIABILITY_PLUS), "avto kasko" to listOf(Cover.FULL_CASCO), "avtomobilska asistenca" to listOf(Cover.ASSISTANCE)),
+            listOf(
+                p("fleksi ak", "Fleksi AK", Cover.FULL_CASCO), p("polni ak", "Polni AK", Cover.FULL_CASCO), p("avto kasko", "Avto kasko", Cover.FULL_CASCO),
+                p("asistenca premium", "Asistenca Premium", Cover.ASSISTANCE), p("asistenca plus", "Asistenca Plus", Cover.ASSISTANCE),
+            ),
+            // Sava's terms (PP AK-OV): D wildlife and domestic animals, E glass, H car park (unknown vehicle),
+            // I replacement car, J glass, lights and mirrors, T theft.
+            combinations = mapOf('D' to Cover.ANIMALS, 'E' to Cover.GLASS, 'H' to Cover.PARKING, 'I' to Cover.REPLACEMENT_CAR, 'J' to Cover.GLASS, 'T' to Cover.THEFT),
         ),
         InsurerProfile(
             "Generali zavarovalnica d.d.", listOf("generali zavarovalnica", "generali", "adriatic slovenica"), "generali.si",
-            listOf("g24 avto" to emptyList(), "ao-plus" to listOf(Cover.LIABILITY_PLUS), "avto asistenca" to listOf(Cover.ASSISTANCE)),
+            listOf(p("g24 avto", "G24 Avto"), p("avto asistenca", "Avto asistenca", Cover.ASSISTANCE)),
         ),
-        InsurerProfile("WIZ (Generali zavarovalnica d.d.)", listOf("wiz avto", "wiz.si", "wiz"), "wiz.si", underwriter = "Generali zavarovalnica d.d."),
+        InsurerProfile("WIZ (Generali zavarovalnica d.d.)", listOf("wiz avto", "wiz.si", "wiz"), "wiz.si", listOf(p("wiz avto", "WIZ Avto")), underwriter = "Generali zavarovalnica d.d."),
         InsurerProfile(
             "GRAWE zavarovalnica d.d.", listOf("grawe zavarovalnica", "grawe"), "grawe.si",
-            listOf("kasko elite" to listOf(Cover.FULL_CASCO), "polni kasko" to listOf(Cover.FULL_CASCO), "nezgodno zavarovanje potnikov" to listOf(Cover.DRIVER_ACCIDENT)),
+            listOf(p("kasko elite", "Kasko elite", Cover.FULL_CASCO), p("grawe avto", "GRAWE AVTO")),
         ),
-        InsurerProfile(
-            "Groupama zavarovalnica d.d.", listOf("groupama zavarovalnica", "groupama"), "groupama.si",
-            listOf("flexi kasko" to listOf(Cover.FULL_CASCO)),
-        ),
+        InsurerProfile("Groupama zavarovalnica d.d.", listOf("groupama zavarovalnica", "groupama"), "groupama.si", listOf(p("flexi kasko", "Flexi kasko", Cover.FULL_CASCO))),
         InsurerProfile("Allianz (podružnica v Sloveniji)", listOf("allianz")),
         InsurerProfile("Wiener Städtische (podružnica Ljubljana)", listOf("wiener stadtische")),
         InsurerProfile("Merkur zavarovalnica d.d.", listOf("merkur zavarovalnica", "merkur")),
@@ -390,9 +399,9 @@ object SloInsurers {
 
     fun byName(name: String): InsurerProfile? = InsuranceCheck.fold(name).let { f -> all.firstOrNull { p -> p.aliases.any { matches(f, it) } } }
 
-    /** A product name of [profile] printed on the policy, with the covers it includes. */
-    fun product(profile: InsurerProfile, folded: String): Pair<String, List<Cover>>? =
-        profile.products.firstOrNull { (name, _) -> matches(folded, name) }
+    /** Product names of [profile] printed on the policy. */
+    fun products(profile: InsurerProfile, folded: String): List<InsurerProfile.Product> =
+        profile.products.filter { matches(folded, it.match) }
 }
 
 object InsuranceParser {
@@ -416,13 +425,13 @@ object InsuranceParser {
         val (from, to) = validity(text, today)
         val insurer = insurer(lines, folded).orEmpty()
         val all = folded.joinToString(" ")
-        val product = SloInsurers.byName(insurer)?.let { SloInsurers.product(it, all) }
-        val covers = covers(lines, folded).let { found ->
-            found + product?.second.orEmpty().filter { c -> found.none { it.cover == c } }.map { PolicyCover(it, name = product!!.first) }
-        }
+        val profile = SloInsurers.byName(insurer)
+        val products = profile?.let { SloInsurers.products(it, all) }.orEmpty()
+        val covers = covers(lines, folded, profile).toMutableList()
+        for (p in products) for (c in p.covers) if (covers.none { it.cover == c }) covers += PolicyCover(c, name = p.display)
         return InsurancePolicy(
             insurer = insurer,
-            product = product?.first?.split(' ')?.joinToString(" ") { w -> w.replaceFirstChar { it.uppercase() } }.orEmpty(),
+            product = products.joinToString(", ") { it.display },
             policyNumber = policyNumber(text).orEmpty(),
             validFrom = from,
             validTo = to,
@@ -433,6 +442,8 @@ object InsuranceParser {
             claimsPhone = phoneNear(lines, folded, Regex("prijav\\w* skod|skodn|skode|schaden|siniestro|claim")).orEmpty(),
             assistancePhone = phoneNear(lines, folded, Regex("asistenc|pomoc na cesti|assistance|pannenhilfe|schutzbrief|asistencia|grua|breakdown")).orEmpty(),
             covers = covers,
+            notes = Regex("(?iu)stanje[ \\t]+(št\\.?[ \\t]+)?(km|števca)[ \\t]*:?[ \\t]*(\\d{3,7})").find(text)
+                ?.let { tr("Stanje km ob sklenitvi: {0} km", fmtNum(it.groupValues[3].toInt())) }.orEmpty(),
             text = text.take(MAX_TEXT),
             readBy = N("telefon"),
             updated = today,
@@ -565,15 +576,18 @@ object InsuranceParser {
         vehicle?.plate?.takeIf { it.isNotBlank() }?.let { p ->
             if (compact.contains(p.uppercase().replace(Regex("[\\s\\-]"), ""))) return p
         }
-        return Regex("(?iu)(registrsk\\w*\\s*(številka|oznaka|tablica)|reg\\.\\s*(št|oznaka)\\.?|kennzeichen|matr[ií]cula|registration)\\s*[:.]?\\s*([A-ZČŠŽ]{1,3}[ -]?[A-Z0-9]{1,3}[ -]?[A-Z0-9]{2,4})")
+        return Regex("(?iu)(registrsk\\w*\\s*(številka|oznaka|tablica)|reg\\.\\s*(št|oznaka)\\.?([ \\t]*/[ \\t]*mrvl[ \\t]*id)?|kennzeichen|matr[ií]cula|registration)[ \\t]*[:.]?[ \\t]*([A-ZČŠŽ]{1,3}[ -]?[A-Z0-9]{1,3}[ -]?[A-Z0-9]{2,4})")
             .find(text)?.groupValues?.last()?.trim()
     }
 
     private fun bonus(text: String): String? =
-        Regex("(?iu)(bonus\\s*(razred)?|malus|sf-?klasse|schadenfreiheitsklasse|bonificaci[oó]n)\\s*[:]?\\s*([-+]?\\d{1,2}\\s?%|[-+]?\\d{1,2}(,\\d)?|SF\\s?\\d{1,2}|M\\d?)")
+        // Sava: "P-PR3 45 % premije" is premium class 3, 45 % off.
+        Regex("(?iu)\\bP-?PR[ \\t]?(\\d{1,2})[ \\t]+(\\d{1,2})[ \\t]?%").find(text)?.let { m -> tr("razred {0}, -{1} %", m.groupValues[1], m.groupValues[2]) }
+            ?: Regex("(?iu)premijski[ \\t]+razred[ \\t]*:?[ \\t]*(\\d{1,2})").find(text)?.let { m -> tr("razred {0}", m.groupValues[1]) }
+            ?: Regex("(?iu)(bonus\\s*(razred)?|malus|sf-?klasse|schadenfreiheitsklasse|bonificaci[oó]n)\\s*[:]?\\s*([-+]?\\d{1,2}\\s?%|[-+]?\\d{1,2}(,\\d)?|SF\\s?\\d{1,2}|M\\d?)")
             .find(text)?.let { m -> (m.groupValues[1].trim() + " " + m.groupValues[3].trim()).trim() }
 
-    private val PHONE = Regex("(?<![\\d,.])(\\+?\\d{1,4}(?:\\s?\\(0\\))?(?:[ /.-]?\\d{1,4}){2,5})(?![\\d,])")
+    private val PHONE = Regex("(?<![\\d,.])(\\+?\\d{1,4}(?:\\s?\\(0\\))?(?:[ /.-]?\\d{1,4}){2,5})(?!\\d|,\\d)")
 
     /** A phone number on a line with [label], or on the line after it. */
     private fun phoneNear(lines: List<String>, folded: List<String>, label: Regex): String? {
@@ -592,21 +606,30 @@ object InsuranceParser {
      * Covers named on the policy page. The general terms describe every cover the insurer sells, so
      * only the text before them counts, and only short lines (a cover with its premium or sum).
      */
-    fun covers(lines: List<String>, folded: List<String>): List<PolicyCover> {
+    fun covers(lines: List<String>, folded: List<String>, profile: InsurerProfile? = null): List<PolicyCover> {
         var end = folded.size
         var chars = 0
         for ((i, line) in folded.withIndex()) {
             chars += line.length
-            if (chars > 500 && TERMS.containsMatchIn(line)) { end = i; break }
+            // The terms, or the numbered clauses under the premium ("KL1027: ..."), describe what is not on this policy.
+            if ((chars > 500 && TERMS.containsMatchIn(line)) || FOOTNOTE.containsMatchIn(line)) { end = i; break }
         }
         val found = linkedMapOf<Cover, PolicyCover>()
+        var inEquipment = false
         for (i in 0 until end) {
             val line = folded[i]
-            if (line.length > 140) continue
+            // The vehicle's extra equipment (alloy wheels, tinted glass, parking aids) and the casco base value are not covers.
+            if (EQUIPMENT.containsMatchIn(line)) inEquipment = true
+            else if (inEquipment && COVER_HEAD.containsMatchIn(line)) inEquipment = false
+            if (inEquipment || NOT_COVER.containsMatchIn(line) || line.length > 140) continue
+            combination(lines[i], profile)?.let { c ->
+                found[c] = PolicyCover(c, name = lines[i].substringBefore(",").take(80), deductible = deductible(lines[i]).orEmpty())
+                continue
+            }
             val covers = coversIn(line, lines[i])
             for (c in covers) {
                 if (c in found) continue
-                found[c] = PolicyCover(c, name = lines[i].take(80), deductible = deductible(lines[i]).orEmpty())
+                found[c] = PolicyCover(c, name = lines[i].substringBefore(", POGOJI").substringBefore(", pogoji").take(80), sumInsured = sumInsured(lines[i]).orEmpty(), deductible = deductible(lines[i]).orEmpty())
             }
         }
         // A deductible printed on its own line belongs to the casco cover.
@@ -617,10 +640,30 @@ object InsuranceParser {
         return found.values.toList()
     }
 
+    private val FOOTNOTE = Regex("^kl\\d{3,5}:")
+    private val EQUIPMENT = Regex("^(dodatna oprema|oprema vozila|zusatzausstattung|sonderausstattung|equipamiento)")
+    private val COVER_HEAD = Regex("^(zavarovanje|delna zavarovanja|asistenca|odkup|nezgodno|ao\\b)")
+    private val NOT_COVER = Regex("^(osnova za|vrednost dodatne|zavarovalna vsota vozila|predpolice)|popust|doplacilo")
+
+    /** A lettered partial casco combination of this insurer: "D brez franšize, POGOJI ...". */
+    private fun combination(line: String, profile: InsurerProfile?): Cover? {
+        if (profile == null || profile.combinations.isEmpty()) return null
+        val m = Regex("^([A-Z])(?:[ \\t]*-?[ \\t]*(plus|premium))?[ \\t]+(brez|s|z)[ \\t]+fran", RegexOption.IGNORE_CASE).find(line.trim()) ?: return null
+        return profile.combinations[m.groupValues[1].uppercase().first()]
+    }
+
+    /** A sum insured printed with a cover: the large amounts before its premium ("Za osebe: 6.450.000,00   854,41"). */
+    private fun sumInsured(line: String): String? {
+        val amounts = Regex("\\d{1,3}(?:\\.\\d{3})+(?:,\\d{2})?").findAll(line).map { it.value }.toList()
+        val values = amounts.map { it.replace(".", "").replace(',', '.').toDouble() }
+        return amounts.withIndex().firstOrNull { (i, _) -> values[i] >= 1000 && (i < amounts.lastIndex || OcrParser.amounts(line).size > 1) }?.value
+            ?.let { "$it EUR" }
+    }
+
     private fun coversIn(folded: String, original: String): List<Cover> {
         val out = mutableListOf<Cover>()
         when {
-            Regex("\\bAO[\\s-]?(plus|PLUS|Plus|\\+)").containsMatchIn(original) || folded.contains("odgovornost plus") -> out += Cover.LIABILITY_PLUS
+            Regex("\\bAO\\s*[-–]?\\s*(plus|PLUS|Plus|\\+)").containsMatchIn(original) || folded.contains("odgovornost plus") -> out += Cover.LIABILITY_PLUS
             Regex("\\bAO\\b").containsMatchIn(original) -> out += Cover.LIABILITY
         }
         val partial = Cover.PARTIAL_CASCO.words.any { folded.contains(it) }
@@ -636,6 +679,9 @@ object InsuranceParser {
 
     private fun deductible(line: String): String? {
         val l = InsuranceCheck.fold(line)
+        // Sava writes "(fr. 0%)" after the cover; "brez franšize" means none.
+        Regex("(?i)\\(fr\\.?\\s*(\\d{1,2}(?:,\\d)?\\s?%)").find(line)?.let { return it.groupValues[1].replace(" ", "") }
+        if (Regex("brez fransiz|ohne selbstbeteiligung|sin franquicia|no excess").containsMatchIn(l)) return tr("brez franšize")
         if (!Regex("fransiz|soudelezb|selbstbeteiligung|selbstbehalt|sb\\b|franquicia|excess|deductible").containsMatchIn(l)) return null
         return Regex("(?i)(\\d{1,2}(,\\d)?\\s?%(\\s*(min|najmanj|mindestens|minimo|minimum)\\.?\\s*\\d[\\d.,]*\\s?(€|eur)?)?|\\d[\\d.]*(,\\d{2})?\\s?(€|eur|EUR))")
             .find(line)?.value?.trim()

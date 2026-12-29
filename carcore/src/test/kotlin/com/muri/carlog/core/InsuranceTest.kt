@@ -203,7 +203,7 @@ class InsuranceTest {
         // Long names count in the footer too.
         assertEquals("Groupama zavarovalnica d.d.", insurer("POLICA\n" + "besedilo\n".repeat(50) + "Groupama zavarovalnica d.d., Ljubljana"))
         val grawe = InsuranceParser.parse("GRAWE zavarovalnica d.d.\nGRAWE AVTO Kasko elite\nAO", null, LocalDate.of(2026, 1, 10))
-        assertEquals("Kasko Elite", grawe.product)
+        assertTrue(grawe.product, "Kasko elite" in grawe.product)
         assertTrue(grawe.has(Cover.FULL_CASCO))
     }
 
@@ -231,5 +231,82 @@ class InsuranceTest {
         for (secret in listOf("Janez", "Glavna", "50312345678", "MB IT 640", "WF0SXXGBWSKA12345")) assertFalse(secret, secret in prompt)
         val url = CoveragePrompt.chatUrl(CoveragePrompt.CHATGPT, prompt + "\n" + "x".repeat(9000))
         assertTrue(url.startsWith("https://chatgpt.com/?q=") && url.length <= CoveragePrompt.MAX_URL_CHARS + 30)
+    }
+
+    @Test
+    fun readsSavaPolicyAsPrinted() {
+        // Layout of a real Zavarovalnica Sava car policy (2026); personal data, numbers and VIN are made up.
+        val text = """
+            SAVA
+            ZAVAROVALNICA
+            POLICA Št.:000123-4567890
+            Zavarovanec, Zavarovalec: NOVAK JANEZ, GLAVNA ULICA 1, 1000 LJUBLJANA, (DR)01.01.1980, (DŠ)12345678, (Tel)040 000 000
+            Veljavnost police: od 19.11.2026 do 19.11.2027 od 24:00h
+            Predpolice in dokazila: 001/000124-1234567(AO, AK)
+            Reg. št. / mrvl ID : LJAB123 / 1234567   Ekoda: 363699 (35.010,00 EUR z ddv)   Letnik / prva reg.: 2018 / 29.01.2018
+            Vrsta vozila: Osebna vozila   kW / ccm: 110 / 1997   Št. reg. mest: 1+6
+            Znamka vozila: Ford   Št. šasije: WF0JXXWPCJJL12345   Št. vrat: 5
+            Tip vozila: S-MAX Diesel   Stanje št. km: 139000
+            Model: S-MAX 2,0 TDCi Titanium Powershift
+            Osnova za izračun kasko premije: 47.500,00 EUR   Vrednost dodatne opreme: 12.490,00 EUR
+            Dodatna oprema: Aktivna pomoč pri parkiranju: aktivna pomoč pri bočnem parkiranju 310,00 EUR, Alu platišča -18 920,00 EUR
+            stekla) 1.080,00 EUR, Močneje tonirana stranska in zadnje steklo 200,00 EUR
+            ogrevana prednja sedeža, ogrevan volanski obroč 150,00 EUR, 453000 - Kovinska barva 640,00 EUR
+            ZAVAROVANJE AVTOMOBILSKE ODGOVORNOSTI z vključeno pravno zaščito vozniškega   Za osebe: 6.450.000,00   854,41
+            dovoljenja (z ZV 100.000 EUR po škodnem dogodku). Tel. iz R Slovenije 080 19 20; tel iz   Za stvari: 1.300.000,00
+            tujine +386 1 236 41 85, POGOJI: SD SP PZ 01/24; SP AO 01/26; PPPZ 22 ZS-AO
+            P-PR3 45 % premije (-469,93)   -469,93
+            ZAVAROVANJE AO - PLUS, POGOJI: SD SP PZ 01/24; AO-PLUS 02/16   51.000,00   159,76
+            P-PR3 45 % premije (-87,87)   -87,87
+            Odkup 1. škode AO, POGOJI: SD SP PZ 01/24; SP AO 01/26   68,35
+            Odkup 1. škode AO Plus   12,78
+            ZAVAROVANJE AVTOMOBILSKEGA KASKA - FLEKSI AK V2 (-5%) (fr. 0%), POGOJI: SD SP   47.500,00   221,35
+            PZ 01/24; PP AK-OV 01/26; SP AK 01/26
+            vključuje točo (fr. 0%), poškodovanje vozila (fr. 0%)
+            D- dod.oprema pavšal za Polni/Fleksi AK (4,67)   4,67
+            DELNA ZAVAROVANJA AK KOMBINACIJ V2 (-5%)
+            D brez franšize, POGOJI: SD SP PZ 01/24; SP AK 01/26; PP AK-OV 01/26   110,15
+            H brez franšize, POGOJI: SD SP PZ 01/24; PP AK-OV 01/26; SP AK 01/26   104,57
+            J brez franšize, POGOJI: SD SP PZ 01/24; SP AK 01/26; PP AK-OV 01/26   168,84
+            Asistenca Premium - obnova - 24 urna asistenca na cesti (klic v R Sloveniji 080 19 21, iz   68,00
+            tujine +386 2 618 05 20), POGOJI: SD SP PZ 01/24; SP ASIST 01/26; PP ASIST-PREM 01/26
+            Drugi pop/dop: P-popust Mini (-31,84); popust/doplačilo AO, AO+ (-121,28); P-takojšnje plačilo   -595,61
+            Skupna premija za obdobje od 19.11.2026 do 19.11.2027 znaša:   574,85 EUR
+            DDV ni obračunan (1. tč. 44. člen ZDDV-1) DPZP = 8,50 %   48,86 EUR
+            Skupaj premija za plačilo   623,71 EUR
+            Elektronski bančni nalog   valuta: 17.11.2026 - 623,71 EUR
+            KL1027: V2 (-5%) - popravilo z originalnimi nadomestnimi deli, izvajalca izbere zavarovalnica
+            KL2512: V premiji AO je obračunana tudi vnaprejšnja pavšalna odškodnina za ZZZS
+            Stran: 1 od 2, št. 000123-4567890
+            Zavarovalnica SAVA, d.d., zavarovalna družba, d.d., Ulica Eve Lovše 7, 2000 Maribor
+        """.trimIndent()
+        val p = InsuranceParser.parse(text, null, LocalDate.of(2026, 11, 20))
+        assertEquals("Zavarovalnica Sava, d.d.", p.insurer)
+        assertEquals("000123-4567890", p.policyNumber)
+        assertEquals(LocalDate.of(2026, 11, 19), p.validFrom)
+        assertEquals(LocalDate.of(2027, 11, 19), p.validTo)
+        assertEquals(623.71, p.premium!!, 0.001)
+        assertEquals("LJAB123", p.plate)
+        assertEquals("WF0JXXWPCJJL12345", p.vin)
+        assertTrue(p.bonus, "3" in p.bonus && "45" in p.bonus)
+        assertEquals("080 19 20", p.claimsPhone)
+        assertEquals("080 19 21", p.assistancePhone)
+        assertTrue(p.product, "Fleksi AK" in p.product && "Asistenca Premium" in p.product)
+        assertTrue(p.notes, "139" in p.notes)
+        val covers = p.covers.associateBy { it.cover }
+        assertEquals(
+            setOf(Cover.LIABILITY, Cover.LEGAL, Cover.LIABILITY_PLUS, Cover.BONUS_PROTECTION, Cover.FULL_CASCO, Cover.NATURAL,
+                Cover.ANIMALS, Cover.PARKING, Cover.GLASS, Cover.ASSISTANCE),
+            covers.keys,
+        )
+        assertEquals("6.450.000,00 EUR", covers.getValue(Cover.LIABILITY).sumInsured)
+        assertEquals("51.000,00 EUR", covers.getValue(Cover.LIABILITY_PLUS).sumInsured)
+        assertEquals("47.500,00 EUR", covers.getValue(Cover.FULL_CASCO).sumInsured)
+        assertEquals("0%", covers.getValue(Cover.FULL_CASCO).deductible)
+        assertEquals("0%", covers.getValue(Cover.NATURAL).deductible)
+        assertEquals("brez franšize", covers.getValue(Cover.GLASS).deductible)
+        // What the check says for hail and for a broken windscreen on this policy.
+        assertEquals(Verdict.COVERED, InsuranceCheck.check(p, Damage.NATURAL, LocalDate.of(2026, 12, 1)).verdict)
+        assertEquals(Verdict.COVERED, InsuranceCheck.check(p, Damage.GLASS, LocalDate.of(2026, 12, 1)).verdict)
     }
 }

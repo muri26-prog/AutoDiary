@@ -307,6 +307,11 @@ class CarAi(private val backend: LlmBackend) {
               "Teilkasko", "terceros ampliado") is PARTIAL_CASCO. Extra covers each get their own entry
               (glass, theft, hail/storm, animals/marten, assistance, driver accident, replacement car,
               legal protection, tyres, bonus protection).
+              Slovenian policies: "Odkup 1. škode" is BONUS_PROTECTION; "pravna zaščita" is LEGAL; Sava's
+              lettered partial casco combinations are D wildlife and domestic animals (ANIMALS), E glass and
+              J glass, lights and mirrors (GLASS), H car park with an unknown vehicle (PARKING), I replacement
+              car, T theft; "(fr. 0%)" or "brez franšize" is a deductible of zero. Discount lines (popust,
+              P-PR premium class) and the vehicle's extra equipment are not covers.
             - For each cover: name as printed, sum_insured and deductible as printed ("300 €",
               "1 % min. 200 €", "brez"), notes: important limits in ${I18n.lang.englishName} (e.g. "windscreen only",
               "only parked damage", "max 3 days replacement car", "Europe only").
