@@ -3,6 +3,9 @@ package com.muri.carlog.ui
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import com.muri.carlog.core.ServiceItem
 import android.provider.CalendarContract
 import android.widget.Toast
 import androidx.compose.foundation.background
@@ -209,9 +212,15 @@ private fun RemindersTab(vm: AppViewModel, vehicle: Vehicle) {
             }
         }
         items(shown, key = { it.key }) { r ->
-            ReminderCard(r, vehicle, onChecked = if (r.key.startsWith("issue-") || r.key.startsWith("recalls-")) {
-                { vm.dismissInsight(vehicle.id, r.key) }
-            } else null)
+            val insight = r.key.startsWith("issue-") || r.key.startsWith("recalls-")
+            val category = r.category.takeUnless { insight }
+            ReminderCard(
+                r, vehicle,
+                onChecked = if (insight) { { vm.dismissInsight(vehicle.id, r.key) } } else null,
+                history = category?.let { c -> records.flatMap { rec -> rec.items.filter { it.category == c }.map { rec to it } } }.orEmpty(),
+                onOpenRecord = { vm.open(Screen.RecordDetail(it)) },
+                onAdd = category?.let { c -> { vm.startRecordEdit(vehicle.id, null, c) } },
+            )
         }
         item {
             TextButton(onClick = { showAll = !showAll }) {
@@ -245,9 +254,20 @@ private fun KmCard(vm: AppViewModel, vehicle: Vehicle, estimate: Int?, perDay: D
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun ReminderCard(r: Reminder, vehicle: Vehicle, onChecked: (() -> Unit)? = null) {
+private fun ReminderCard(
+    r: Reminder,
+    vehicle: Vehicle,
+    onChecked: (() -> Unit)? = null,
+    /** Earlier entries of this work, newest first: the record and the item for this category. */
+    history: List<Pair<ServiceRecord, ServiceItem>> = emptyList(),
+    onOpenRecord: (String) -> Unit = {},
+    /** A new manual entry with this work filled in. */
+    onAdd: (() -> Unit)? = null,
+) {
     val context = LocalContext.current
+    var showHistory by rememberSaveable(r.key) { mutableStateOf(false) }
     AppCard {
         Row(verticalAlignment = Alignment.Top) {
             IconBubble(r.category.icon(), r.status.color(), r.status.container(), 44.dp, 22.dp)
@@ -275,6 +295,49 @@ private fun ReminderCard(r: Reminder, vehicle: Vehicle, onChecked: (() -> Unit)?
                                 Icon(Icons.Default.Check, null, Modifier.size(18.dp))
                                 Spacer(Modifier.width(6.dp))
                                 Text(tr("Preverjeno, skrij"))
+                            }
+                        }
+                    }
+                }
+                if (onAdd != null) {
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                        TextButton(onClick = { showHistory = !showHistory }, contentPadding = PaddingValues(horizontal = 0.dp)) {
+                            Icon(Icons.Default.DateRange, null, Modifier.size(18.dp))
+                            Spacer(Modifier.width(6.dp))
+                            Text(tr("Zgodovina ({0})", history.size))
+                        }
+                        Spacer(Modifier.width(8.dp))
+                        TextButton(onClick = onAdd, contentPadding = PaddingValues(horizontal = 0.dp)) {
+                            Icon(Icons.Default.Add, null, Modifier.size(18.dp))
+                            Spacer(Modifier.width(6.dp))
+                            Text(tr("Dodaj vnos"))
+                        }
+                    }
+                }
+                if (showHistory) {
+                    if (history.isEmpty()) {
+                        Text(tr("Ni vnosov za to delo. Dodajte zadnjo menjavo z \"Dodaj vnos\"."), style = MaterialTheme.typography.bodySmall)
+                    }
+                    history.forEach { (rec, item) ->
+                        Surface(
+                            onClick = { onOpenRecord(rec.id) },
+                            shape = MaterialTheme.shapes.small,
+                            color = MaterialTheme.colorScheme.surfaceContainerHighest,
+                            modifier = Modifier.fillMaxWidth(),
+                        ) {
+                            Column(Modifier.padding(10.dp)) {
+                                Text(
+                                    listOfNotNull(fmt(rec.date), rec.km?.let(::fmtKm), rec.workshop.ifBlank { null }).joinToString(" · "),
+                                    style = MaterialTheme.typography.labelLarge,
+                                )
+                                Text(
+                                    listOfNotNull(
+                                        item.description.ifBlank { item.category.label },
+                                        item.quantity.ifBlank { null },
+                                        item.cost?.let { formatMoney(it, rec.currency) },
+                                    ).joinToString(" · ") + if (rec.scanned) " · " + tr("skenirano") else "",
+                                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
                             }
                         }
                     }

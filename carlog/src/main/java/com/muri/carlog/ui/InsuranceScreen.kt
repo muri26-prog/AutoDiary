@@ -2,6 +2,12 @@ package com.muri.carlog.ui
 
 import android.content.ActivityNotFoundException
 import android.content.Intent
+import com.muri.carlog.core.CoveragePrompt
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.foundation.layout.heightIn
+import android.content.Context
+import android.content.ClipboardManager
+import android.content.ClipData
 import android.net.Uri
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -294,12 +300,19 @@ private fun CoverageCard(vm: AppViewModel, vehicle: Vehicle, policy: InsurancePo
             }
         }
         HorizontalDivider(Modifier.padding(vertical = 4.dp))
+        TextInput(tr("Kaj se je zgodilo?"), question, { question = it }, singleLine = false)
+        var prompt by remember { mutableStateOf<String?>(null) }
+        OutlinedButton(
+            onClick = { prompt = CoveragePrompt.build(policy, vehicle, damage, question, LocalDate.now()) },
+            enabled = damage != null || question.isNotBlank(),
+            modifier = Modifier.fillMaxWidth(),
+        ) { Text(tr("Vprašaj AI v brskalniku (brez ključa)")) }
+        prompt?.let { text -> BrowserPromptDialog(text, onDismiss = { prompt = null }) }
         if (vm.hasAi) {
             Text(
                 tr("Ali opišite škodo s svojimi besedami, {0} pa jo preveri po vaši polici in pogojih:", vm.aiName),
                 style = MaterialTheme.typography.bodyMedium,
             )
-            TextInput(tr("Kaj se je zgodilo?"), question, { question = it }, singleLine = false)
             Button(
                 onClick = { vm.askCoverage(vehicle.id, question) },
                 enabled = question.isNotBlank(),
@@ -312,11 +325,56 @@ private fun CoverageCard(vm: AppViewModel, vehicle: Vehicle, policy: InsurancePo
             vm.coverageAnswer?.let { AnswerBlock(it) }
         } else {
             Text(
-                tr("Z API ključem (Claude ali ChatGPT) v Nastavitvah lahko škodo opišete s svojimi besedami in AI jo preveri po celotnih pogojih."),
+                tr("Izberite škodo ali jo opišite, nato tapnite gumb: aplikacija sestavi vprašanje s podatki police (brez osebnih podatkov) in ga odpre v ChatGPT ali Claude v brskalniku. Z API ključem v Nastavitvah odgovori AI kar tukaj."),
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
     }
+}
+
+/**
+ * The question for a chat AI in the browser: shown first so it can be checked and edited, then
+ * copied to the clipboard and opened in ChatGPT or Claude, or shared to another app.
+ */
+@Composable
+private fun BrowserPromptDialog(initial: String, onDismiss: () -> Unit) {
+    val context = LocalContext.current
+    var text by remember(initial) { mutableStateOf(initial) }
+    fun copy() {
+        val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+        clipboard.setPrimaryClip(ClipData.newPlainText(tr("Vprašanje za AI"), text))
+    }
+    fun open(base: String) {
+        copy()
+        runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(CoveragePrompt.chatUrl(base, text)))) }
+        onDismiss()
+    }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(tr("Vprašanje za AI")) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(
+                    tr("Preverite besedilo. Ob odprtju se kopira v odložišče: če se v klepetu ne prikaže, ga prilepite. ChatGPT ga lahko pošlje takoj. Pošlje se ponudniku, ki ga izberete."),
+                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                OutlinedTextField(
+                    value = text, onValueChange = { text = it },
+                    textStyle = MaterialTheme.typography.bodySmall,
+                    modifier = Modifier.fillMaxWidth().heightIn(max = 320.dp),
+                )
+                Button(onClick = { open(CoveragePrompt.CHATGPT) }, modifier = Modifier.fillMaxWidth()) { Text(tr("Odpri v ChatGPT")) }
+                Button(onClick = { open(CoveragePrompt.CLAUDE) }, modifier = Modifier.fillMaxWidth()) { Text(tr("Odpri v Claude")) }
+                OutlinedButton(onClick = {
+                    val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text)
+                    runCatching { context.startActivity(Intent.createChooser(send, tr("Deli z aplikacijo"))) }
+                    onDismiss()
+                }, modifier = Modifier.fillMaxWidth()) { Text(tr("Deli z drugo aplikacijo (Gemini, Copilot …)")) }
+            }
+        },
+        confirmButton = { TextButton(onClick = { copy(); onDismiss() }) { Text(tr("Kopiraj")) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(tr("Zapri")) } },
+    )
 }
 
 @Composable

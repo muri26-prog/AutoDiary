@@ -24,6 +24,7 @@ import com.muri.carlog.core.ReminderSettings
 import com.muri.carlog.core.ScanResult
 import com.muri.carlog.core.ScheduleResearch
 import com.muri.carlog.core.ServiceRecord
+import com.muri.carlog.core.ServiceItem
 import com.muri.carlog.core.Vehicle
 import com.muri.carlog.core.GateCache
 import com.muri.carlog.core.NhtsaSafety
@@ -95,6 +96,9 @@ data class RecordDraft(
     val pages: List<File> = emptyList(),
     val scan: ScanResult? = null,
 )
+
+/** Longest scanned text kept with a record. */
+private const val SCAN_TEXT_MAX = 50_000
 
 class AppViewModel(app: Application) : AndroidViewModel(app) {
     val store = Store(app)
@@ -691,7 +695,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                     return@runLocal
                 }
                 val scan = OcrParser.parseService(text, v.id, LocalDate.now())
-                recordDraft = RecordDraft(scan.record, isNew = true, pages = files, scan = scan)
+                recordDraft = RecordDraft(scan.record.copy(scanText = text.take(SCAN_TEXT_MAX)), isNew = true, pages = files, scan = scan)
                 pages = emptyList()
                 replace(Screen.RecordEdit(vehicleId, null))
             }
@@ -699,7 +703,9 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         }
         runAi(tr("{0} bere servisni dokument …", aiName)) { ai ->
             val scan = ai.readServiceDocument(files.map(store::toAttachment), v, LocalDate.now())
-            recordDraft = RecordDraft(scan.record, isNew = true, pages = files, scan = scan)
+            // The phone's text as well, so the document can be searched and looked at later.
+            val text = runCatching { ocr.read(files) }.getOrDefault("")
+            recordDraft = RecordDraft(scan.record.copy(scanText = text.take(SCAN_TEXT_MAX)), isNew = true, pages = files, scan = scan)
             pages = emptyList()
             replace(Screen.RecordEdit(vehicleId, null))
         }
@@ -712,10 +718,12 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         replace(Screen.RecordEdit(vehicleId, null))
     }
 
-    fun startRecordEdit(vehicleId: String, recordId: String?) {
+    /** Opens the editor; a new entry from a reminder starts with that work filled in. */
+    fun startRecordEdit(vehicleId: String, recordId: String?, category: Category? = null) {
         val existing = recordId?.let(::record)
         val km = vehicle(vehicleId)?.currentKm
-        recordDraft = RecordDraft(existing ?: ServiceRecord(vehicleId = vehicleId, date = LocalDate.now(), km = km), isNew = existing == null)
+        val items = category?.let { listOf(ServiceItem(category = it, description = it.label)) }.orEmpty()
+        recordDraft = RecordDraft(existing ?: ServiceRecord(vehicleId = vehicleId, date = LocalDate.now(), km = km, items = items), isNew = existing == null)
         open(Screen.RecordEdit(vehicleId, recordId))
     }
 

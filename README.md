@@ -81,6 +81,7 @@ All releases: https://github.com/muri26-prog/AutoDiary/releases/tag/latest
 | Warning about a new recall and when the vehicle reaches the mileage at which a known issue often appears | On the phone | No |
 | Manufacturer's intervals for the exact model and engine | Claude or ChatGPT with web search | Yes |
 | Add a reminder to the calendar | Phone calendar | No |
+| Each reminder: **History** of earlier entries for that work (tap to open the record) and **Add entry** with the work filled in | On the phone | No |
 
 ### Recalls and known issues (*Issues* tab)
 
@@ -112,6 +113,8 @@ All releases: https://github.com/muri26-prog/AutoDiary/releases/tag/latest
 | **Am I covered?**: choose what happened (own fault, other driver at fault, unknown culprit or car park, vandalism, hail and storm, glass, theft, fire, wildlife, marten, injuries, breakdown, tyres) and see which cover pays, the excess and the passages in the terms | On the phone | No |
 | Search the policy and terms (accents and word endings do not matter) | On the phone | No |
 | Call buttons for assistance and claims, steps after an accident (European accident statement) | On the phone | No |
+| Slovenian insurers recognised by name, former name and brand: Triglav, Sava, Generali (also Adriatic Slovenica), WIZ (Generali), GRAWE, Groupama, Allianz, Wiener Städtische, Merkur; product names such as AO plus, Kasko elite or Flexi kasko | On the phone | No |
+| **Ask an AI in the browser**: the app writes the question with insurer, product, period, premium, covers, excess, the damage and passages from the terms (without names, policy number, plate or VIN), you check it, and it opens in ChatGPT or Claude or goes to another app | ChatGPT or Claude website | No |
 | Exclusions and obligations from the terms; a free-text question ("a branch fell on the bonnet while parked") answered from your policy with the deciding clause and what to do now | Claude or ChatGPT | Yes |
 
 ### Other

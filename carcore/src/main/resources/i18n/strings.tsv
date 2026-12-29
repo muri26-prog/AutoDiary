@@ -71,6 +71,36 @@ Skenirana stran	Scanned page	Gescannte Seite	Página escaneada
 Slikaj	Take photo	Foto aufnehmen	Hacer foto
 V redu	OK	OK	Aceptar
 {0} stran|{0} strani|{0} strani|{0} strani	{0} page|{0} pages	{0} Seite|{0} Seiten	{0} página|{0} páginas
+Bonus / malus: {0}	Bonus / malus: {0}	Bonus / Malus: {0}	Bonificación / recargo: {0}
+Citiraj odločilni člen pogojev in dodaj povezavo nanj.	Quote the deciding clause of the terms and add a link to it.	Zitiere die entscheidende Klausel der Bedingungen und füge einen Link dazu ein.	Cita la cláusula decisiva de las condiciones y añade un enlace.
+Datum: {0}	Date: {0}	Datum: {0}	Fecha: {0}
+Imam avtomobilsko zavarovanje in potrebujem oceno, ali polica krije spodnjo škodo. Odgovori v jeziku tega sporočila.	I have car insurance and need an assessment of whether the policy covers the damage below. Answer in the language of this message.	Ich habe eine Kfz-Versicherung und brauche eine Einschätzung, ob die Police den unten beschriebenen Schaden deckt. Antworte in der Sprache dieser Nachricht.	Tengo un seguro de coche y necesito saber si la póliza cubre el daño de abajo. Responde en el idioma de este mensaje.
+Izključitve: {0}	Exclusions: {0}	Ausschlüsse: {0}	Exclusiones: {0}
+Kritja na polici niso znana.	The covers on the policy are not known.	Die Deckungen der Police sind nicht bekannt.	No se conocen las coberturas de la póliza.
+Kritja na polici:	Covers on the policy:	Deckungen der Police:	Coberturas de la póliza:
+NALOGA	TASK	AUFGABE	TAREA
+Napiši korake prijave škode, roke in potrebne dokumente.	List the steps to report the claim, the deadlines and the documents needed.	Nenne die Schritte der Schadenmeldung, die Fristen und die nötigen Unterlagen.	Indica los pasos para declarar el siniestro, los plazos y los documentos necesarios.
+Navedi kritje, ki plača, franšizo in kaj plačam sam, ter vpliv na bonus.	Name the cover that pays, the excess, what I pay myself and the effect on my no-claims bonus.	Nenne die zahlende Deckung, die Selbstbeteiligung, was ich selbst zahle und die Auswirkung auf den Schadenfreiheitsrabatt.	Indica la cobertura que paga, la franquicia, lo que pago yo y el efecto en la bonificación.
+Ne obljubljaj izplačila: o škodi odloči zavarovalnica. Če podatkov ni dovolj, povej, kaj moram preveriti.	Do not promise a payout: the insurer decides on the claim. If the data is not enough, tell me what to check.	Versprich keine Auszahlung: Über den Schaden entscheidet der Versicherer. Wenn die Angaben nicht reichen, sag mir, was ich prüfen muss.	No prometas el pago: decide la aseguradora. Si los datos no bastan, dime qué debo comprobar.
+ODLOMKI IZ POLICE IN POGOJEV	EXTRACTS FROM THE POLICY AND TERMS	AUSZÜGE AUS POLICE UND BEDINGUNGEN	EXTRACTOS DE LA PÓLIZA Y LAS CONDICIONES
+Ocena aplikacije po kritjih na polici: {0}	The app's assessment from the covers on the policy: {0}	Einschätzung der App nach den Deckungen der Police: {0}	Valoración de la app según las coberturas de la póliza: {0}
+Oceni: krito, delno krito, ni krito, plača zavarovalnica povzročitelja ali nejasno.	Assess: covered, partly covered, not covered, paid by the other party's insurer, or unclear.	Bewerte: gedeckt, teilweise gedeckt, nicht gedeckt, zahlt die Versicherung des Verursachers oder unklar.	Valora: cubierto, cubierto en parte, no cubierto, paga la aseguradora del causante o no está claro.
+Opis: {0}	Description: {0}	Beschreibung: {0}	Descripción: {0}
+Opombe: {0}	Notes: {0}	Notizen: {0}	Notas: {0}
+POLICA	POLICY	POLICE	PÓLIZA
+Poišči na spletu ({0}) veljavne splošne in posebne pogoje te zavarovalnice za to vrsto zavarovanja.	Look up online ({0}) the current general and special terms of this insurer for this type of insurance.	Suche online ({0}) die geltenden allgemeinen und besonderen Bedingungen dieses Versicherers für diese Versicherungsart.	Busca en internet ({0}) las condiciones generales y especiales vigentes de esta aseguradora para este tipo de seguro.
+Poišči na spletu veljavne splošne in posebne pogoje te zavarovalnice za to vrsto zavarovanja.	Look up online the current general and special terms of this insurer for this type of insurance.	Suche online die geltenden allgemeinen und besonderen Bedingungen dieses Versicherers für diese Versicherungsart.	Busca en internet las condiciones generales y especiales vigentes de esta aseguradora para este tipo de seguro.
+Premija: {0}	Premium: {0}	Prämie: {0}	Prima: {0}
+Produkt: {0}	Product: {0}	Produkt: {0}	Producto: {0}
+Velja: {0} – {1}	Valid: {0} – {1}	Gültig: {0} – {1}	Vigencia: {0} – {1}
+Vozilo: {0}	Vehicle: {0}	Fahrzeug: {0}	Vehículo: {0}
+Vrsta: {0}	Type: {0}	Art: {0}	Tipo: {0}
+Zavarovalnica: {0}	Insurer: {0}	Versicherer: {0}	Aseguradora: {0}
+franšiza {0}	excess {0}	Selbstbeteiligung {0}	franquicia {0}
+neznana	unknown	unbekannt	desconocida
+vsota {0}	sum {0}	Summe {0}	suma {0}
+zavarovatelj: {0}	underwriter: {0}	Risikoträger: {0}	aseguradora: {0}
+ŠKODA	DAMAGE	SCHADEN	DAÑO
 Iz prilepljenega besedila: {0}.	From the pasted text: {0}.	Aus dem eingefügten Text: {0}.	Del texto pegado: {0}.
 Spletni dekoder (prilepljeno)	Online decoder (pasted)	Online-Decoder (eingefügt)	Decodificador online (pegado)
 {0} podatek|{0} podatka|{0} podatki|{0} podatkov	{0} detail|{0} details	{0} Angabe|{0} Angaben	{0} dato|{0} datos
@@ -148,10 +178,13 @@ Ali me polica krije?	Am I covered?	Bin ich versichert?	¿Me cubre la póliza?
 Ali opišite škodo s svojimi besedami, {0} pa jo preveri po vaši polici in pogojih:	Or describe the damage in your own words, and {0} checks it against your policy and terms:	Oder beschreiben Sie den Schaden mit eigenen Worten, und {0} prüft ihn anhand Ihrer Police und Bedingungen:	O describa los daños con sus palabras y {0} lo comprobará con su póliza y condiciones:
 Bonus / malus	Bonus / malus	Schadenfreiheitsklasse	Bonificación / malus
 Branje na telefonu najde zavarovalnico, datume, številke in običajna kritja; celotno besedilo ostane za iskanje. Z API ključem v Nastavitvah AI prebere še izključitve in franšize.	Reading on the phone finds the insurer, dates, numbers and common covers; the full text is kept for searching. With an API key in Settings, AI also reads exclusions and excesses.	Das Lesen auf dem Handy findet Versicherer, Daten, Nummern und übliche Deckungen; der ganze Text bleibt für die Suche. Mit API-Schlüssel in den Einstellungen liest die KI auch Ausschlüsse und Selbstbeteiligungen.	La lectura en el teléfono encuentra la aseguradora, fechas, números y coberturas habituales; el texto completo se guarda para buscar. Con una clave API en Ajustes, la IA lee también exclusiones y franquicias.
+Deli z aplikacijo	Share with an app	Mit App teilen	Compartir con una app
+Deli z drugo aplikacijo (Gemini, Copilot …)	Share with another app (Gemini, Copilot …)	Mit anderer App teilen (Gemini, Copilot …)	Compartir con otra app (Gemini, Copilot …)
 Ena vrstica = ena točka, npr. "ključi v vozilu niso kriti".	One line = one point, e.g. "keys left in the car are not covered".	Eine Zeile = ein Punkt, z. B. "Schlüssel im Auto nicht versichert".	Una línea = un punto, p. ej. "llaves dentro del coche no cubiertas".
 Fotografirajte vozila, položaj na cesti, poškodbe in prometne znake. Zapišite priče.	Photograph the cars, their position on the road, the damage and road signs. Note down witnesses.	Fotografieren Sie die Fahrzeuge, ihre Lage auf der Straße, die Schäden und Verkehrszeichen. Notieren Sie Zeugen.	Fotografíe los vehículos, su posición en la vía, los daños y las señales. Anote los testigos.
 Franšiza	Excess	Selbstbeteiligung	Franquicia
 Franšiza: {0}	Excess: {0}	Selbstbeteiligung: {0}	Franquicia: {0}
+Izberite škodo ali jo opišite, nato tapnite gumb: aplikacija sestavi vprašanje s podatki police (brez osebnih podatkov) in ga odpre v ChatGPT ali Claude v brskalniku. Z API ključem v Nastavitvah odgovori AI kar tukaj.	Choose the damage or describe it, then tap the button: the app writes a question with the policy data (without personal data) and opens it in ChatGPT or Claude in the browser. With an API key in Settings the AI answers right here.	Wählen oder beschreiben Sie den Schaden und tippen Sie auf die Schaltfläche: Die App formuliert eine Frage mit den Policendaten (ohne persönliche Daten) und öffnet sie in ChatGPT oder Claude im Browser. Mit einem API-Schlüssel in den Einstellungen antwortet die KI direkt hier.	Elija el daño o descríbalo y pulse el botón: la app redacta una pregunta con los datos de la póliza (sin datos personales) y la abre en ChatGPT o Claude en el navegador. Con una clave API en Ajustes, la IA responde aquí mismo.
 Izberite, kaj se je zgodilo:	Choose what happened:	Wählen Sie, was passiert ist:	Elija qué ha pasado:
 Izbrisani bodo podatki police in skenirane strani. Datum poteka zavarovanja ostane.	The policy data and scanned pages will be deleted. The insurance expiry date stays.	Policendaten und gescannte Seiten werden gelöscht. Das Ablaufdatum der Versicherung bleibt.	Se borrarán los datos de la póliza y las páginas escaneadas. La fecha de vencimiento del seguro se conserva.
 Izbrišem polico?	Delete the policy?	Police löschen?	¿Borrar la póliza?
@@ -162,6 +195,7 @@ Izpolnite in podpišite Evropsko poročilo o prometni nesreči skupaj z drugim v
 Išči po polici in pogojih	Search the policy and terms	In Police und Bedingungen suchen	Buscar en la póliza y las condiciones
 Kaj se je zgodilo?	What happened?	Was ist passiert?	¿Qué ha pasado?
 Kaj storiti zdaj	What to do now	Was jetzt zu tun ist	Qué hacer ahora
+Kopiraj	Copy	Kopieren	Copiar
 Kritja	Covers	Deckungen	Coberturas
 Kritja na polici	Covers on the policy	Deckungen der Police	Coberturas de la póliza
 Na polici ni: {0}	Not on the policy: {0}	Nicht in der Police: {0}	No incluido en la póliza: {0}
@@ -171,6 +205,8 @@ Ni prepoznanih kritij. Dodajte jih z Uredi.	No covers recognised. Add them with 
 Ni shranjene police	No policy saved	Keine Police gespeichert	No hay ninguna póliza guardada
 Ob poškodovanih pokličite 112. Policijo (113) pokličite, ko je kdo poškodovan, ko se udeleženci ne strinjajo, ko povzročitelj pobegne ali ko je vpleteno tuje vozilo brez podatkov.	If anyone is injured, call 112. Call the police when someone is injured, when the parties disagree, when the culprit drives off or when a foreign vehicle without details is involved.	Bei Verletzten rufen Sie 112. Rufen Sie die Polizei, wenn jemand verletzt ist, die Beteiligten sich nicht einig sind, der Verursacher flüchtet oder ein ausländisches Fahrzeug ohne Angaben beteiligt ist.	Si hay heridos, llame al 112. Llame a la policía cuando haya heridos, los implicados no se pongan de acuerdo, el causante huya o haya un vehículo extranjero sin datos.
 Ob prometni nesreči	After a road accident	Bei einem Verkehrsunfall	En caso de accidente de tráfico
+Odpri v ChatGPT	Open in ChatGPT	In ChatGPT öffnen	Abrir en ChatGPT
+Odpri v Claude	Open in Claude	In Claude öffnen	Abrir en Claude
 Opomba	Note	Hinweis	Nota
 Opombe	Notes	Notizen	Notas
 Označite, kar vključuje vaša polica, in vpišite franšizo, kot je na polici.	Tick what your policy includes and enter the excess as printed on the policy.	Kreuzen Sie an, was Ihre Police enthält, und tragen Sie die Selbstbeteiligung wie in der Police ein.	Marque lo que incluye su póliza e introduzca la franquicia tal como figura en ella.
@@ -184,6 +220,7 @@ Prebral	Read by	Gelesen von	Leída por
 Pred naročilom vleke pokličite asistenco svoje zavarovalnice{0}.	Call your insurer's assistance before ordering a tow{0}.	Rufen Sie vor dem Bestellen eines Abschleppdienstes die Pannenhilfe Ihres Versicherers an{0}.	Llame a la asistencia de su aseguradora antes de pedir una grúa{0}.
 Premija	Premium	Beitrag	Prima
 Preveri prebrano	Check what was read	Gelesenes prüfen	Revisar lo leído
+Preverite besedilo. Ob odprtju se kopira v odložišče: če se v klepetu ne prikaže, ga prilepite. ChatGPT ga lahko pošlje takoj. Pošlje se ponudniku, ki ga izberete.	Check the text. When opened it is copied to the clipboard: if it does not appear in the chat, paste it. ChatGPT may send it right away. It goes to the provider you choose.	Prüfen Sie den Text. Beim Öffnen wird er in die Zwischenablage kopiert: Erscheint er nicht im Chat, fügen Sie ihn ein. ChatGPT sendet ihn eventuell sofort. Er geht an den Anbieter, den Sie wählen.	Revise el texto. Al abrirlo se copia al portapapeles: si no aparece en el chat, péguelo. ChatGPT puede enviarlo enseguida. Se envía al proveedor que elija.
 Preverite in popravite podatke, nato shranite.	Check and correct the data, then save.	Prüfen und korrigieren Sie die Daten, dann speichern.	Revise y corrija los datos y luego guarde.
 Preverjanje je informativno. O kritju odloči zavarovalnica po pogojih vaše police.	This check is for information only. Your insurer decides on cover under the terms of your policy.	Die Prüfung dient nur zur Information. Über die Deckung entscheidet Ihr Versicherer nach den Bedingungen Ihrer Police.	La comprobación es solo informativa. La aseguradora decide sobre la cobertura según las condiciones de su póliza.
 Prijava škode	Report a claim	Schaden melden	Declarar siniestro
@@ -208,17 +245,17 @@ Velja	Valid	Gültig	Vigencia
 Velja do	Valid until	Gültig bis	Válida hasta
 Velja od	Valid from	Gültig ab	Válida desde
 Vpiši ročno	Enter by hand	Von Hand eingeben	Introducir a mano
+Vprašaj AI v brskalniku (brez ključa)	Ask an AI in the browser (no key)	KI im Browser fragen (ohne Schlüssel)	Preguntar a una IA en el navegador (sin clave)
 Vprašaj {0}	Ask {0}	{0} fragen	Preguntar a {0}
+Vprašanje za AI	Question for the AI	Frage an die KI	Pregunta para la IA
 Vsota	Sum insured	Versicherungssumme	Suma asegurada
-Z API ključem (Claude ali ChatGPT) v Nastavitvah lahko škodo opišete s svojimi besedami in AI jo preveri po celotnih pogojih.	With an API key (Claude or ChatGPT) in Settings you can describe the damage in your own words, and AI checks it against the full terms.	Mit einem API-Schlüssel (Claude oder ChatGPT) in den Einstellungen können Sie den Schaden mit eigenen Worten beschreiben, und die KI prüft ihn anhand der vollständigen Bedingungen.	Con una clave API (Claude o ChatGPT) en Ajustes puede describir los daños con sus palabras y la IA los comprueba con las condiciones completas.
+Zapri	Close	Schließen	Cerrar
 Zavarovalna polica	Insurance policy	Versicherungspolice	Póliza de seguro
 Zavarovalnica	Insurer	Versicherer	Aseguradora
 Zavarovanje	Insurance	Versicherung	Seguro
-franšiza {0}	excess {0}	Selbstbeteiligung {0}	franquicia {0}
 npr. toča, steklo, alkohol, kuna	e.g. hail, glass, alcohol, marten	z. B. Hagel, Glas, Alkohol, Marder	p. ej. granizo, lunas, alcohol, garduña
 poteklo	expired	abgelaufen	vencida
 velja do {0}	valid until {0}	gültig bis {0}	válida hasta {0}
-vsota {0}	sum {0}	Summe {0}	suma {0}
 {0} prebere tudi izključitve in pogoje, ki odločajo ob škodi. Branje na telefonu najde zavarovalnico, datume, številke in običajna kritja; celotno besedilo ostane za iskanje.	{0} also reads the exclusions and terms that decide a claim. Reading on the phone finds the insurer, dates, numbers and common covers; the full text is kept for searching.	{0} liest auch die Ausschlüsse und Bedingungen, die im Schadenfall entscheiden. Das Lesen auf dem Handy findet Versicherer, Daten, Nummern und übliche Deckungen; der ganze Text bleibt für die Suche.	{0} lee también las exclusiones y condiciones que deciden en un siniestro. La lectura en el teléfono encuentra la aseguradora, fechas, números y coberturas habituales; el texto completo se guarda para buscar.
 {0} zadetek|{0} zadetka|{0} zadetki|{0} zadetkov	{0} match|{0} matches	{0} Treffer|{0} Treffer	{0} resultado|{0} resultados
 Škodo čim prej prijavite zavarovalnici{0}; rok je v pogojih police.	Report the claim to the insurer as soon as possible{0}; the deadline is in the policy terms.	Melden Sie den Schaden so bald wie möglich Ihrem Versicherer{0}; die Frist steht in den Bedingungen.	Declare el siniestro a la aseguradora lo antes posible{0}; el plazo figura en las condiciones de la póliza.
@@ -761,7 +798,6 @@ Vmesnik v vtičnici OBD (pod volanom) sporoča kode napak, pripravljenost za teh
 Vmesniki Bluetooth LE (npr. Carly, iCar Pro BLE, OBDLink CX) se ne seznanijo v nastavitvah telefona: poiščite jih tukaj, ko so v vtičnici.	Bluetooth LE adapters (e.g. Carly, iCar Pro BLE, OBDLink CX) are not paired in the phone's settings: find them here while they are in the socket.	Bluetooth-LE-Adapter (z. B. Carly, iCar Pro BLE, OBDLink CX) werden nicht in den Telefoneinstellungen gekoppelt: Suchen Sie sie hier, wenn sie eingesteckt sind.	Los adaptadores Bluetooth LE (p. ej., Carly, iCar Pro BLE, OBDLink CX) no se vinculan en los ajustes del teléfono: búsquelos aquí cuando estén en la toma.
 Za iskanje vmesnika aplikacija potrebuje dovoljenje za naprave v bližini.	To find the adapter, the app needs the nearby devices permission.	Um den Adapter zu finden, braucht die App die Berechtigung für Geräte in der Nähe.	Para encontrar el adaptador, la aplicación necesita el permiso de dispositivos cercanos.
 Zamenjaj	Change	Ändern	Cambiar
-Zapri	Close	Schließen	Cerrar
 ta model	this model	dieses Modell	este modelo
 Barva (R)	Colour (R)	Farbe (R)	Color (R)
 CO2 (V.7)	CO2 (V.7)	CO2 (V.7)	CO2 (V.7)
@@ -812,9 +848,11 @@ Izbrišem zapis?	Delete the record?	Eintrag löschen?	¿Borrar el registro?
 Naslednji servis	Next service	Nächster Service	Próximo mantenimiento
 Ni vpisanih del.	No work entered.	Keine Arbeiten eingetragen.	No hay trabajos anotados.
 Opravljena dela	Work done	Durchgeführte Arbeiten	Trabajos realizados
+Pokaži prebrano besedilo dokumenta	Show the text read from the document	Gelesenen Text des Dokuments zeigen	Mostrar el texto leído del documento
 Priporočila servisa	Workshop recommendations	Empfehlungen der Werkstatt	Recomendaciones del taller
 Servis	Service	Service	Mantenimiento
 Skenirane strani	Scanned pages	Gescannte Seiten	Páginas escaneadas
+Skrij prebrano besedilo	Hide the text read	Gelesenen Text ausblenden	Ocultar el texto leído
 Zapis z dne {0} in njegove skenirane strani bodo izbrisani. Tega ni mogoče razveljaviti.	The record of {0} and its scanned pages will be deleted. This cannot be undone.	Der Eintrag vom {0} und seine gescannten Seiten werden gelöscht. Das kann nicht rückgängig gemacht werden.	Se borrarán el registro del {0} y sus páginas escaneadas. No se puede deshacer.
 ročni vnos	entered by hand	von Hand eingegeben	introducido a mano
 skenirano	scanned	gescannt	escaneado
@@ -1008,10 +1046,12 @@ pravilna	correct	korrekt	correcto
 se ne ujema (preverite VIN)	does not match (check the VIN)	stimmt nicht (FIN prüfen)	no coincide (compruebe el VIN)
 {0}/5 zvezdic	{0}/5 stars	{0}/5 Sterne	{0}/5 estrellas
  · približno {0} na leto	 · about {0} per year	 · etwa {0} pro Jahr	 · unos {0} al año
+Dodaj vnos	Add entry	Eintrag hinzufügen	Añadir entrada
 Letnik	Year	Baujahr	Año
 Moč	Power	Leistung	Potencia
 Ni aplikacije za koledar.	No calendar app.	Keine Kalender-App.	No hay aplicación de calendario.
 Ni podatka o kilometrih.	No mileage data.	Keine Kilometerangabe.	Sin datos de kilometraje.
+Ni vnosov za to delo. Dodajte zadnjo menjavo z "Dodaj vnos".	No entries for this work yet. Add the last change with "Add entry".	Noch keine Einträge für diese Arbeit. Tragen Sie den letzten Wechsel mit „Eintrag hinzufügen" ein.	Aún no hay entradas para este trabajo. Añada el último cambio con «Añadir entrada».
 Ni zapisov.	No records.	Keine Einträge.	No hay registros.
 Nobeno opravilo ni zapadlo ali kmalu na vrsti.	Nothing is overdue or due soon.	Nichts ist überfällig oder bald fällig.	Nada está vencido ni próximo.
 Nov vnos	New entry	Neuer Eintrag	Nueva entrada
@@ -1041,6 +1081,7 @@ Vse je v redu	All OK	Alles in Ordnung	Todo en orden
 Zadnje menjave	Latest replacements	Letzte Wechsel	Últimos cambios
 Zadnji ročni vpis: {0} ({1})	Last manual entry: {0} ({1})	Letzte manuelle Eingabe: {0} ({1})	Última anotación manual: {0} ({1})
 Zavarovanje do	Insurance until	Versicherung bis	Seguro hasta
+Zgodovina ({0})	History ({0})	Verlauf ({0})	Historial ({0})
 Znamka in model	Make and model	Marke und Modell	Marca y modelo
 apr	Apr	Apr.	abr.
 avg	Aug	Aug.	ago.

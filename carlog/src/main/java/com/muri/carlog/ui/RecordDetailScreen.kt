@@ -23,6 +23,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -108,6 +111,19 @@ fun RecordDetailScreen(vm: AppViewModel, record: ServiceRecord) {
             if (record.notes.isNotBlank()) {
                 SectionTitle(tr("Opombe"))
                 Text(record.notes, style = MaterialTheme.typography.bodyMedium)
+            }
+            if (record.scanText.isNotBlank()) {
+                var showText by remember { mutableStateOf(false) }
+                TextButton(onClick = { showText = !showText }, contentPadding = PaddingValues(horizontal = 0.dp)) {
+                    Text(if (showText) tr("Skrij prebrano besedilo") else tr("Pokaži prebrano besedilo dokumenta"))
+                }
+                if (showText) {
+                    Card(Modifier.fillMaxWidth()) {
+                        SelectionContainer {
+                            Text(record.scanText, style = MaterialTheme.typography.bodySmall, fontFamily = FontFamily.Monospace, modifier = Modifier.padding(12.dp))
+                        }
+                    }
+                }
             }
         }
     }

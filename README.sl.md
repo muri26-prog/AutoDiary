@@ -81,6 +81,7 @@ Vse izdaje: https://github.com/muri26-prog/AutoDiary/releases/tag/latest
 | Opozorilo ob novem odpoklicu in ko vozilo doseže km, pri katerih se znana težava pogosto pojavi | Na telefonu | Ne |
 | Intervali proizvajalca za točen model in motor | Claude ali ChatGPT s spletnim iskanjem | Da |
 | Dodaj opomnik v koledar | Koledar telefona | Ne |
+| Pri vsakem opomniku: **Zgodovina** prejšnjih vnosov za to delo (tap odpre zapis) in **Dodaj vnos** z že izbranim delom | Na telefonu | Ne |
 
 ### Odpoklici in znane težave (zavihek *Težave*)
 
@@ -112,6 +113,8 @@ Vse izdaje: https://github.com/muri26-prog/AutoDiary/releases/tag/latest
 | **Ali me polica krije?**: izberete, kaj se je zgodilo (sam kriv, kriv drug voznik, neznan povzročitelj ali parkirišče, vandalizem, toča in vihar, steklo, kraja, požar, divjad, kuna, poškodbe, okvara, pnevmatike), in vidite, katero kritje plača, franšizo in odlomke iz pogojev | Na telefonu | Ne |
 | Iskanje po polici in pogojih (šumniki in končnice niso pomembni) | Na telefonu | Ne |
 | Gumba za klic asistence in prijavo škode, koraki po nesreči (evropsko poročilo) | Na telefonu | Ne |
+| Slovenske zavarovalnice po imenu, starem imenu in znamki: Triglav, Sava, Generali (tudi Adriatic Slovenica), WIZ (Generali), GRAWE, Groupama, Allianz, Wiener Städtische, Merkur; imena produktov, kot so AO plus, Kasko elite ali Flexi kasko | Na telefonu | Ne |
+| **Vprašaj AI v brskalniku**: aplikacija sestavi vprašanje z zavarovalnico, produktom, trajanjem, premijo, kritji, franšizo, škodo in odlomki iz pogojev (brez imen, številke police, registrske številke in VIN), ga preverite, nato se odpre v ChatGPT ali Claude ali pošlje drugi aplikaciji | Spletna stran ChatGPT ali Claude | Ne |
 | Izključitve in obveznosti iz pogojev; vprašanje s svojimi besedami ("na parkirišču je na pokrov motorja padla veja") z odgovorom iz vaše police, odločilnim členom in navodili | Claude ali ChatGPT | Da |
 
 ### Drugo

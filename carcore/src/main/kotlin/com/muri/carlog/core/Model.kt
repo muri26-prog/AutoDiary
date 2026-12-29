@@ -270,6 +270,8 @@ data class ServiceRecord(
     /** File names of scanned pages, stored by the app next to the data file. */
     val attachments: List<String> = emptyList(),
     val scanned: Boolean = false,
+    /** Text read from the scanned pages on the phone, kept so it can be looked at later. */
+    val scanText: String = "",
 ) {
     val categories: Set<Category> get() = items.map { it.category }.toSet()
 }

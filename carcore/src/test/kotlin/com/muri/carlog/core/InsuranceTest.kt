@@ -45,7 +45,7 @@ class InsuranceTest {
     fun readsPolicyOnPhone() {
         val vehicle = Vehicle(make = "VW", model = "Golf", plate = "LJ AB-123")
         val p = InsuranceParser.parse(policyText, vehicle, today)
-        assertEquals("Zavarovalnica Triglav", p.insurer)
+        assertEquals("Zavarovalnica Triglav, d.d.", p.insurer)
         assertEquals("0123456789", p.policyNumber)
         assertEquals(LocalDate.of(2026, 3, 15), p.validFrom)
         assertEquals(LocalDate.of(2027, 3, 15), p.validTo)
@@ -179,7 +179,7 @@ class InsuranceTest {
             714,50 EUR
         """.trimIndent()
         val p = InsuranceParser.parse(text, null, LocalDate.of(2025, 11, 20))
-        assertEquals("Zavarovalnica Sava", p.insurer)
+        assertEquals("Zavarovalnica Sava, d.d.", p.insurer)
         assertEquals("50312345678", p.policyNumber)
         assertEquals(LocalDate.of(2025, 11, 19), p.validFrom)
         assertEquals(LocalDate.of(2026, 11, 19), p.validTo)
@@ -191,5 +191,45 @@ class InsuranceTest {
         val p = InsuranceParser.parse("NOVA\nZAVAROVALNICA\nPolica št. 12345678\nod 01.02.2026 do 01.02.2027", null, LocalDate.of(2026, 2, 2))
         assertEquals("ZAVAROVALNICA NOVA", p.insurer)
         assertEquals("12345678", p.policyNumber)
+    }
+
+    @Test
+    fun slovenianInsurersAndBrands() {
+        fun insurer(text: String) = InsuranceParser.parse(text, null, LocalDate.of(2026, 1, 10)).insurer
+        assertEquals("Generali zavarovalnica d.d.", insurer("ADRIATIC SLOVENICA d.d.\nPolica št. 1234567"))
+        assertEquals("WIZ (Generali zavarovalnica d.d.)", insurer("WIZ Avto\nPolica št. 1234567"))
+        assertEquals("GRAWE zavarovalnica d.d.", insurer("GRAWE\nGRAWE AVTO\nKasko elite"))
+        assertEquals("Zavarovalnica Triglav, d.d.", insurer("Triglav\nAvtomobilska polica"))
+        // Long names count in the footer too.
+        assertEquals("Groupama zavarovalnica d.d.", insurer("POLICA\n" + "besedilo\n".repeat(50) + "Groupama zavarovalnica d.d., Ljubljana"))
+        val grawe = InsuranceParser.parse("GRAWE zavarovalnica d.d.\nGRAWE AVTO Kasko elite\nAO", null, LocalDate.of(2026, 1, 10))
+        assertEquals("Kasko Elite", grawe.product)
+        assertTrue(grawe.has(Cover.FULL_CASCO))
+    }
+
+    @Test
+    fun startAndEndOnSeparateLines() {
+        val text = "Zavarovalnica Triglav, d.d.\nZačetek zavarovanja: 19.11.2025 ob 00.00\nIzdano: 18.11.2025\nPotek zavarovanja:\n19.11.2026 ob 24.00"
+        val p = InsuranceParser.parse(text, null, LocalDate.of(2025, 11, 20))
+        assertEquals(LocalDate.of(2025, 11, 19), p.validFrom)
+        assertEquals(LocalDate.of(2026, 11, 19), p.validTo)
+    }
+
+    @Test
+    fun browserPromptHasTheFactsButNoPersonalData() {
+        val policy = InsurancePolicy(
+            insurer = "Zavarovalnica Sava, d.d.", product = "Avto kasko", policyNumber = "50312345678",
+            validFrom = LocalDate.of(2025, 11, 19), validTo = LocalDate.of(2026, 11, 19), premium = 714.5,
+            plate = "MB IT 640", vin = "WF0SXXGBWSKA12345",
+            covers = listOf(PolicyCover(Cover.FULL_CASCO, deductible = "300 EUR"), PolicyCover(Cover.LIABILITY)),
+            text = "Zavarovalec: Janez Novak, Glavna cesta 1\nPolica 50312345678 za vozilo MB IT 640\n" +
+                "Člen 12: Škoda zaradi toče je krita v okviru kasko zavarovanja z odbitno franšizo.",
+        )
+        val prompt = CoveragePrompt.build(policy, null, Damage.NATURAL, "toča na parkirišču", LocalDate.of(2026, 6, 1))
+        assertTrue(prompt, "Zavarovalnica Sava" in prompt && "714" in prompt && "300 EUR" in prompt && "zav-sava.si" in prompt)
+        assertTrue(prompt, "Člen 12" in prompt)
+        for (secret in listOf("Janez", "Glavna", "50312345678", "MB IT 640", "WF0SXXGBWSKA12345")) assertFalse(secret, secret in prompt)
+        val url = CoveragePrompt.chatUrl(CoveragePrompt.CHATGPT, prompt + "\n" + "x".repeat(9000))
+        assertTrue(url.startsWith("https://chatgpt.com/?q=") && url.length <= CoveragePrompt.MAX_URL_CHARS + 30)
     }
 }
