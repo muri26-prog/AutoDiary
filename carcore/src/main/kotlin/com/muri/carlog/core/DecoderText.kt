@@ -10,7 +10,7 @@ import kotlin.math.roundToInt
  * into vehicle fields and keep the rest as specs.
  */
 object DecoderText {
-    const val SOURCE = "Spletni dekoder (prilepljeno)"
+    val SOURCE = N("Spletni dekoder (prilepljeno)")
 
     private enum class Field { VIN, MAKE, MODEL, VARIANT, YEAR, ENGINE, ENGINE_CODE, DISPLACEMENT, POWER, FUEL, TRANSMISSION }
 
@@ -76,7 +76,7 @@ object DecoderText {
             transmission = values[Field.TRANSMISSION].orEmpty(),
             specs = specs.distinctBy { it.label.lowercase() },
             specsSource = SOURCE,
-            notes = "Iz prilepljenega besedila: ${specs.size} podatkov.",
+            notes = tr("Iz prilepljenega besedila: {0}.", trn(specs.size, "{0} podatek|{0} podatka|{0} podatki|{0} podatkov")),
         )
     }
 

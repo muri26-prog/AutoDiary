@@ -22,6 +22,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.muri.carlog.core.Vehicle
+import com.muri.carlog.core.tr
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -29,8 +30,8 @@ fun ScanScreen(vm: AppViewModel, vehicle: Vehicle) {
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Skeniraj dokument") },
-                navigationIcon = { IconButton(onClick = { vm.back() }) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Nazaj") } },
+                title = { Text(tr("Skeniraj dokument")) },
+                navigationIcon = { IconButton(onClick = { vm.back() }) { Icon(Icons.AutoMirrored.Filled.ArrowBack, tr("Nazaj")) } },
             )
         },
     ) { padding ->
@@ -41,41 +42,38 @@ fun ScanScreen(vm: AppViewModel, vehicle: Vehicle) {
         ) {
             Text(vehicle.title + vehicle.subtitle.takeIf { it.isNotBlank() }?.let { " · $it" }.orEmpty(), style = MaterialTheme.typography.titleMedium)
             Text(
-                "Slikajte servisni nalog, račun, potrdilo vulkanizerja, zapisnik tehničnega pregleda ali žig v " +
-                    "servisni knjižici. Večstranski dokument slikajte stran za stranjo. Lahko izberete tudi slike ali PDF iz telefona.",
+                tr("Slikajte servisni nalog, račun, potrdilo vulkanizerja, zapisnik tehničnega pregleda ali žig v servisni knjižici. Večstranski dokument slikajte stran za stranjo. Lahko izberete tudi slike ali PDF iz telefona."),
                 style = MaterialTheme.typography.bodyMedium,
             )
             Text(
-                "Nasvet: dokument naj bo raven, dobro osvetljen in naj zapolni sliko.",
+                tr("Nasvet: dokument naj bo raven, dobro osvetljen in naj zapolni sliko."),
                 style = MaterialTheme.typography.bodySmall,
             )
-            PageCollector(vm, cameraLabel = if (vm.pages.isEmpty()) "Slikaj" else "Slikaj naslednjo stran")
+            PageCollector(vm, cameraLabel = if (vm.pages.isEmpty()) tr("Slikaj") else tr("Slikaj naslednjo stran"))
             Button(
                 onClick = { vm.analyzePages(vehicle.id) },
                 enabled = vm.pages.isNotEmpty(),
                 modifier = Modifier.fillMaxWidth(),
-            ) { Text(if (vm.hasAi) "Preberi s ${vm.aiName}" else "Preberi na telefonu (brezplačno)") }
+            ) { Text(if (vm.hasAi) tr("Preberi s {0}", vm.aiName) else tr("Preberi na telefonu (brezplačno)")) }
             if (vm.hasAi) {
                 OutlinedButton(
                     onClick = { vm.analyzePages(vehicle.id, useAi = false) },
                     enabled = vm.pages.isNotEmpty(),
                     modifier = Modifier.fillMaxWidth(),
-                ) { Text("Preberi na telefonu (brezplačno, brez AI)") }
+                ) { Text(tr("Preberi na telefonu (brezplačno, brez AI)")) }
             }
             Text(
-                if (vm.hasAi) "Branje z AI je natančnejše. Branje na telefonu je brezplačno in deluje brez interneta, " +
-                    "a dela, cene in priporočila prepozna le približno."
-                else "Branje na telefonu je brezplačno in deluje brez interneta: pri jasni sliki običajno najde datum, kilometre in VIN, " +
-                    "dela in cene pa le približno. Za natančnejše branje vnesite API ključ (Claude ali ChatGPT) v Nastavitvah.",
+                if (vm.hasAi) tr("Branje z AI je natančnejše. Branje na telefonu je brezplačno in deluje brez interneta, a dela, cene in priporočila prepozna le približno.")
+                else tr("Branje na telefonu je brezplačno in deluje brez interneta: pri jasni sliki običajno najde datum, kilometre in VIN, dela in cene pa le približno. Za natančnejše branje vnesite API ključ (Claude ali ChatGPT) v Nastavitvah."),
                 style = MaterialTheme.typography.bodySmall,
             )
             OutlinedButton(
                 onClick = { vm.manualFromPages(vehicle.id) },
                 enabled = vm.pages.isNotEmpty(),
                 modifier = Modifier.fillMaxWidth(),
-            ) { Text("Shrani slike in vpiši ročno") }
+            ) { Text(tr("Shrani slike in vpiši ročno")) }
             if (vm.hasAi) Text(
-                "Pri branju z AI se slike pošljejo ponudniku ${if (vm.usesOpenAi) "OpenAI (ChatGPT)" else "Anthropic (Claude)"} samo za branje tega dokumenta. Shranjene ostanejo le na tem telefonu.",
+                tr("Pri branju z AI se slike pošljejo ponudniku {0} samo za branje tega dokumenta. Shranjene ostanejo le na tem telefonu.", if (vm.usesOpenAi) "OpenAI (ChatGPT)" else "Anthropic (Claude)"),
                 style = MaterialTheme.typography.bodySmall,
             )
         }

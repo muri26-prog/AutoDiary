@@ -1,0 +1,1078 @@
+# sl	en	de	es  (key is the Slovenian text in the code; {0} {1} are values, "|" separates plural forms)
+\n\nLetnik iz 10. znaka pri tej znamki ni zanesljiv; preverite ga na prometnem dovoljenju (polje B).	\n\nOn this make the model year from character 10 is not reliable; check it on the registration certificate (field B).	\n\nBei dieser Marke ist das Modelljahr aus dem 10. Zeichen nicht zuverlässig; prüfen Sie es im Fahrzeugschein (Feld B).	\n\nEn esta marca el año del modelo del carácter 10 no es fiable; compruébelo en el permiso de circulación (campo B).
+\n\nOznake motorja, emisijskega razreda in mas pri evropskih vozilih ni v VIN. 	\n\nThe engine code, emission class and weights of European cars are not in the VIN. 	\n\nMotorkennbuchstaben, Abgasnorm und Gewichte europäischer Fahrzeuge stehen nicht in der FIN. 	\n\nEl código de motor, la clase de emisiones y los pesos de los coches europeos no están en el VIN. 
+\n({0} dodatnih podatkov v zavihku Podatki)	\n({0} more details in the Data tab)	\n({0} weitere Angaben im Tab Daten)	\n({0} datos más en la pestaña Datos)
+\nKontrolna številka se ne ujema: preverite, ali je VIN pravilno vnesen.	\nThe check digit does not match: make sure the VIN was entered correctly.	\nDie Prüfziffer stimmt nicht: Prüfen Sie, ob die FIN richtig eingegeben ist.	\nEl dígito de control no coincide: compruebe que el VIN esté bien escrito.
+\nPozor: VIN v besedilu ({0}) se razlikuje od vpisanega.	\nNote: the VIN in the text ({0}) differs from the one entered.	\nAchtung: Die FIN im Text ({0}) weicht von der eingegebenen ab.	\nAtención: el VIN del texto ({0}) es distinto del introducido.
+Berem besedilo na telefonu …	Reading the text on the phone …	Text wird auf dem Telefon gelesen …	Leyendo el texto en el teléfono …
+Datoteke ni bilo mogoče uvoziti: {0}	The file could not be imported: {0}	Die Datei konnte nicht importiert werden: {0}	No se pudo importar el archivo: {0}
+Evropski odpoklici (Safety Gate): tedenska poročila {0}/{1} …	European recalls (Safety Gate): weekly reports {0}/{1} …	Europäische Rückrufe (Safety Gate): Wochenberichte {0}/{1} …	Llamadas a revisión europeas (Safety Gate): informes semanales {0}/{1} …
+Intervali posodobljeni za {0}.	Intervals updated for {0}.	Intervalle für {0} aktualisiert.	Intervalos actualizados para {0}.
+Iščem sliko …	Looking for a picture …	Bild wird gesucht …	Buscando una imagen …
+Meritev shranjena: {0}.	Reading saved: {0}.	Messung gespeichert: {0}.	Lectura guardada: {0}.
+NHTSA ni dosegljiva: {0}	NHTSA is not reachable: {0}	NHTSA ist nicht erreichbar: {0}	NHTSA no está disponible: {0}
+Na dokumentu ni bilo prepoznanega besedila. Poskusite z ostrejšo, bolje osvetljeno fotografijo.	No text was found on the document. Try a sharper, better lit photo.	Auf dem Dokument wurde kein Text erkannt. Versuchen Sie ein schärferes, besser beleuchtetes Foto.	No se reconoció texto en el documento. Pruebe con una foto más nítida y mejor iluminada.
+Na sliki ni bilo prepoznanega besedila. Poskusite z ostrejšo, bolje osvetljeno fotografijo.	No text was found in the picture. Try a sharper, better lit photo.	Auf dem Bild wurde kein Text erkannt. Versuchen Sie ein schärferes, besser beleuchtetes Foto.	No se reconoció texto en la imagen. Pruebe con una foto más nítida y mejor iluminada.
+Najdeno: {0} odpoklicev (EU {1}, ZDA {2}), {3} znanih težav.	Found: {0} recalls (EU {1}, US {2}), {3} known issues.	Gefunden: {0} Rückrufe (EU {1}, USA {2}), {3} bekannte Probleme.	Encontrado: {0} llamadas a revisión (UE {1}, EE. UU. {2}), {3} problemas conocidos.
+Najdeno: {0} znanih težav, {1} odpoklicev.	Found: {0} known issues, {1} recalls.	Gefunden: {0} bekannte Probleme, {1} Rückrufe.	Encontrado: {0} problemas conocidos, {1} llamadas a revisión.
+Napaka: {0}	Error: {0}	Fehler: {0}	Error: {0}
+Odložišče je prazno. Na strani dekoderja označite rezultat, ga kopirajte in tapnite znova.	The clipboard is empty. Select the result on the decoder page, copy it and tap again.	Die Zwischenablage ist leer. Markieren Sie das Ergebnis auf der Decoder-Seite, kopieren Sie es und tippen Sie erneut.	El portapapeles está vacío. Seleccione el resultado en la página del decodificador, cópielo y vuelva a tocar.
+Preverjam odpoklice in pritožbe lastnikov …	Checking recalls and owner complaints …	Rückrufe und Beschwerden von Haltern werden geprüft …	Comprobando llamadas a revisión y quejas de propietarios …
+Prvič prenašam evropsko bazo odpoklicev (nekaj MB, do 1 minute) …	Downloading the European recall database for the first time (a few MB, up to 1 minute) …	Die europäische Rückrufdatenbank wird zum ersten Mal geladen (einige MB, bis zu 1 Minute) …	Descargando por primera vez la base europea de llamadas a revisión (unos MB, hasta 1 minuto) …
+Slika: {0}	Picture: {0}	Bild: {0}	Imagen: {0}
+Slikajte prometno dovoljenje (polja P.5, V.9, F.1, G) in tapnite "Preberi podatke na telefonu".	Take a photo of the registration certificate (fields P.5, V.9, F.1, G) and tap "Read data on the phone".	Fotografieren Sie den Fahrzeugschein (Felder P.5, V.9, F.1, G) und tippen Sie auf „Daten auf dem Telefon lesen“.	Haga una foto del permiso de circulación (campos P.5, V.9, F.1, G) y toque «Leer datos en el teléfono».
+Spletni dekoder	Online decoder	Online-Decoder	Decodificador online
+Strani ni bilo mogoče dodati: {0}	The page could not be added: {0}	Die Seite konnte nicht hinzugefügt werden: {0}	No se pudo añadir la página: {0}
+Uvoženo: {0} vozil, {1} zapisov.	Imported: {0} vehicles, {1} records.	Importiert: {0} Fahrzeuge, {1} Einträge.	Importado: {0} vehículos, {1} registros.
+V kopiranem besedilu ni bilo podatkov oblike "Oznaka: vrednost". Kopirajte samo tabelo z rezultatom.	The copied text has no data in the form "Label: value". Copy only the result table.	Der kopierte Text enthält keine Angaben der Form „Bezeichnung: Wert“. Kopieren Sie nur die Ergebnistabelle.	El texto copiado no tiene datos con la forma «Etiqueta: valor». Copie solo la tabla del resultado.
+Vnesite VIN ali vsaj znamko in model.	Enter the VIN or at least the make and model.	Geben Sie die FIN oder mindestens Marke und Modell ein.	Introduzca el VIN o al menos la marca y el modelo.
+Wikipedia trenutno ni dosegljiva ({0}). Poskusite kasneje.	Wikipedia is not reachable right now ({0}). Try again later.	Wikipedia ist gerade nicht erreichbar ({0}). Versuchen Sie es später.	Wikipedia no está disponible ahora ({0}). Inténtelo más tarde.
+Za "{0}" na Wikipediji ni slike. Preverite znamko in model (npr. "Octavia", ne "Octavia Combi RS").	Wikipedia has no picture for "{0}". Check the make and model (e.g. "Octavia", not "Octavia Combi RS").	Wikipedia hat kein Bild für „{0}“. Prüfen Sie Marke und Modell (z. B. „Octavia“, nicht „Octavia Combi RS“).	Wikipedia no tiene imagen de «{0}». Compruebe la marca y el modelo (p. ej., «Octavia», no «Octavia Combi RS»).
+Za branje dokumentov vnesite API ključ za {0} v Nastavitvah.	To read documents, enter an API key for {0} in Settings.	Um Dokumente zu lesen, geben Sie in den Einstellungen einen API-Schlüssel für {0} ein.	Para leer documentos, introduzca una clave API de {0} en Ajustes.
+Za preverjanje vnesite znamko, model in letnik vozila.	To check, enter the make, model and year of the vehicle.	Geben Sie für die Prüfung Marke, Modell und Baujahr ein.	Para comprobarlo, introduzca la marca, el modelo y el año del vehículo.
+Za sliko vpišite znamko in model vozila.	Enter the make and model of the vehicle to get a picture.	Geben Sie Marke und Modell ein, um ein Bild zu erhalten.	Introduzca la marca y el modelo del vehículo para obtener una imagen.
+Zanesljivost: {0}	Confidence: {0}	Zuverlässigkeit: {0}	Fiabilidad: {0}
+Zapis shranjen.	Record saved.	Eintrag gespeichert.	Registro guardado.
+Zbiram podatke o vozilu …	Collecting vehicle data …	Fahrzeugdaten werden gesammelt …	Recopilando datos del vehículo …
+napaka omrežja	network error	Netzwerkfehler	error de red
+{0} bere dokument …	{0} is reading the document …	{0} liest das Dokument …	{0} está leyendo el documento …
+{0} bere servisni dokument …	{0} is reading the service document …	{0} liest das Servicedokument …	{0} está leyendo el documento del taller …
+{0} išče dodatne podatke o VIN …	{0} is looking for more VIN data …	{0} sucht weitere Daten zur FIN …	{0} busca más datos del VIN …
+{0} išče znane težave in odpoklice za {1} …	{0} is looking for known issues and recalls for {1} …	{0} sucht bekannte Probleme und Rückrufe für {1} …	{0} busca problemas conocidos y llamadas a revisión para {1} …
+{0} ni vrnil berljivega odgovora.\n\n{1}	{0} did not return a readable answer.\n\n{1}	{0} hat keine lesbare Antwort geliefert.\n\n{1}	{0} no devolvió una respuesta legible.\n\n{1}
+{0} ni vrnil intervalov.	{0} returned no intervals.	{0} hat keine Intervalle geliefert.	{0} no devolvió intervalos.
+{0} raziskuje servisne intervale za {1} …	{0} is researching service intervals for {1} …	{0} recherchiert Wartungsintervalle für {1} …	{0} está investigando los intervalos de mantenimiento de {1} …
+{0}: prevzetih {1} podatkov; prazna polja izpolnjena.{2}	{0}: {1} details taken over; empty fields filled.{2}	{0}: {1} Angaben übernommen; leere Felder ausgefüllt.{2}	{0}: {1} datos importados; campos vacíos completados.{2}
+{0}: {1} znanih težav, {2} odpoklicev ({3}).	{0}: {1} known issues, {2} recalls ({3}).	{0}: {1} bekannte Probleme, {2} Rückrufe ({3}).	{0}: {1} problemas conocidos, {2} llamadas a revisión ({3}).
+Datum ni bil prepoznan, nastavljen je današnji.	The date was not recognised; today's date is set.	Das Datum wurde nicht erkannt; das heutige Datum ist eingetragen.	No se reconoció la fecha; se ha puesto la de hoy.
+Dokument ({0})	Document ({0})	Dokument ({0})	Documento ({0})
+Odgovora ni bilo mogoče prebrati. Vnesite podatke ročno.	The answer could not be read. Enter the data by hand.	Die Antwort konnte nicht gelesen werden. Geben Sie die Daten von Hand ein.	No se pudo leer la respuesta. Introduzca los datos a mano.
+Prazen odgovor	Empty answer	Leere Antwort	Respuesta vacía
+Delam …	Working …	Wird bearbeitet …	Procesando …
+Iz galerije / PDF	From gallery / PDF	Aus Galerie / PDF	De la galería / PDF
+Izberi datum	Pick a date	Datum wählen	Elegir fecha
+Na telefonu ni aplikacije za fotoaparat.	There is no camera app on the phone.	Auf dem Telefon gibt es keine Kamera-App.	No hay ninguna aplicación de cámara en el teléfono.
+Ni aplikacije za odpiranje te datoteke.	No app can open this file.	Keine App kann diese Datei öffnen.	Ninguna aplicación puede abrir este archivo.
+Odstrani	Remove	Entfernen	Quitar
+Opozorilo	Warning	Hinweis	Aviso
+Počisti	Clear	Löschen	Borrar
+Prekliči	Cancel	Abbrechen	Cancelar
+Skenirana stran	Scanned page	Gescannte Seite	Página escaneada
+Slikaj	Take photo	Foto aufnehmen	Hacer foto
+V redu	OK	OK	Aceptar
+{0} stran|{0} strani|{0} strani|{0} strani	{0} page|{0} pages	{0} Seite|{0} Seiten	{0} página|{0} páginas
+Iz prilepljenega besedila: {0}.	From the pasted text: {0}.	Aus dem eingefügten Text: {0}.	Del texto pegado: {0}.
+Spletni dekoder (prilepljeno)	Online decoder (pasted)	Online-Decoder (eingefügt)	Decodificador online (pegado)
+{0} podatek|{0} podatka|{0} podatki|{0} podatkov	{0} detail|{0} details	{0} Angabe|{0} Angaben	{0} dato|{0} datos
+Kilometri	Kilometres	Kilometer	Kilómetros
+Meseci	Months	Monate	Meses
+Nazaj	Back	Zurück	Atrás
+Poišči intervale proizvajalca ({0})	Find the manufacturer's intervals ({0})	Herstellerintervalle suchen ({0})	Buscar los intervalos del fabricante ({0})
+Ponastavi na privzeto	Reset to default	Auf Standard zurücksetzen	Restablecer valor predeterminado
+Servisni intervali	Service intervals	Wartungsintervalle	Intervalos de mantenimiento
+Vir: ročno nastavljeno	Source: set by hand	Quelle: von Hand eingestellt	Fuente: ajustado a mano
+Vir: splošna privzeta vrednost	Source: general default	Quelle: allgemeiner Standardwert	Fuente: valor general predeterminado
+Vir: {0} (podatki za ta model)	Source: {0} (data for this model)	Quelle: {0} (Daten für dieses Modell)	Fuente: {0} (datos de este modelo)
+Vpišite kilometre in/ali mesece. Opomnik se sproži, kar nastopi prej. Prazno pomeni brez intervala (samo beleženje). Privzete vrednosti so splošne; podatki proizvajalca imajo prednost.	Enter kilometres and/or months. The reminder fires at whichever comes first. Empty means no interval (logging only). Defaults are general; the manufacturer's data takes precedence.	Geben Sie Kilometer und/oder Monate ein. Die Erinnerung kommt bei dem, was zuerst eintritt. Leer bedeutet kein Intervall (nur Aufzeichnung). Standardwerte sind allgemein; Herstellerangaben haben Vorrang.	Introduzca kilómetros y/o meses. El recordatorio salta con lo que llegue antes. Vacío significa sin intervalo (solo registro). Los valores predeterminados son generales; los datos del fabricante tienen prioridad.
+ Primer:	 Example:	 Beispiel:	 Ejemplo:
+ · vaše vozilo je v tem območju	 · your vehicle is in this range	 · Ihr Fahrzeug liegt in diesem Bereich	 · su vehículo está en este rango
+EU Safety Gate: odpoklici vozil v EU, ki so jih prijavili nacionalni organi. NHTSA velja za ameriški trg; pritožbe lastnikov niso potrjene okvare. Ali odpoklic velja za vaše vozilo, vedno potrdi pooblaščeni servis po VIN.	EU Safety Gate: vehicle recalls in the EU reported by national authorities. NHTSA covers the US market; owner complaints are not confirmed faults. Whether a recall applies to your vehicle is always confirmed by an authorised workshop from the VIN.	EU Safety Gate: Fahrzeugrückrufe in der EU, gemeldet von nationalen Behörden. NHTSA gilt für den US-Markt; Beschwerden von Haltern sind keine bestätigten Mängel. Ob ein Rückruf Ihr Fahrzeug betrifft, bestätigt immer eine Vertragswerkstatt anhand der FIN.	EU Safety Gate: llamadas a revisión de vehículos en la UE notificadas por las autoridades nacionales. NHTSA cubre el mercado de EE. UU.; las quejas de propietarios no son averías confirmadas. Si una llamada a revisión afecta a su vehículo lo confirma siempre un taller oficial con el VIN.
+EU odpoklic	EU recall	EU-Rückruf	Llamada a revisión UE
+Evropske forume, TÜV, ADAC in KBA odprete s povezavami spodaj. Samodejni povzetek forumov zahteva API ključ (Nastavitve).	Open European forums, TÜV, ADAC and KBA with the links below. An automatic summary of the forums needs an API key (Settings).	Europäische Foren, TÜV, ADAC und KBA öffnen Sie über die Links unten. Eine automatische Zusammenfassung der Foren braucht einen API-Schlüssel (Einstellungen).	Abra los foros europeos, TÜV, ADAC y KBA con los enlaces de abajo. Un resumen automático de los foros requiere una clave API (Ajustes).
+Forumi ({0})	Forums ({0})	Foren ({0})	Foros ({0})
+Kilometri niso navedeni	Kilometres not stated	Kilometer nicht angegeben	Kilómetros no indicados
+Ni dovolj prijav za ta model.	Not enough reports for this model.	Nicht genug Meldungen für dieses Modell.	No hay suficientes informes para este modelo.
+Ni najdenih odpoklicev v preverjenih virih.	No recalls found in the sources checked.	In den geprüften Quellen wurden keine Rückrufe gefunden.	No se encontraron llamadas a revisión en las fuentes consultadas.
+Običajno okoli {0}	Usually around {0}	Meist um {0}	Normalmente hacia {0}
+Običajno pri {0} do {1}	Usually at {0} to {1}	Meist bei {0} bis {1}	Normalmente entre {0} y {1}
+Odpoklici in tovarniške akcije ({0})	Recalls and factory campaigns ({0})	Rückrufe und Werksaktionen ({0})	Llamadas a revisión y campañas de fábrica ({0})
+Odpoklici in znane težave	Recalls and known issues	Rückrufe und bekannte Probleme	Llamadas a revisión y problemas conocidos
+Popravilo: {0}	Repair: {0}	Reparatur: {0}	Reparación: {0}
+Posledica: {0}	Consequence: {0}	Folge: {0}	Consecuencia: {0}
+Preveri brezplačno	Check for free	Kostenlos prüfen	Comprobar gratis
+Prijave lastnikov (izvirnik v angleščini):	Owner reports (original in English):	Meldungen von Haltern (Original auf Englisch):	Informes de propietarios (original en inglés):
+Prikaži manj	Show less	Weniger anzeigen	Mostrar menos
+Prikaži vse ({0})	Show all ({0})	Alle anzeigen ({0})	Mostrar todo ({0})
+Proizvajalec	Manufacturer	Hersteller	Fabricante
+Tapnite za {0} prijave lastnikov	Tap for {0} owner reports	Tippen für {0} Meldungen von Haltern	Toque para ver {0} informes de propietarios
+Ukrep: {0}	Remedy: {0}	Maßnahme: {0}	Medida: {0}
+Vaše vozilo: približno {0}. Težave pri tem km so označene.	Your vehicle: about {0}. Issues at this mileage are marked.	Ihr Fahrzeug: etwa {0}. Probleme bei diesem Kilometerstand sind markiert.	Su vehículo: unos {0}. Los problemas con este kilometraje están marcados.
+Vir	Source	Quelle	Fuente
+Vnesite znamko in model vozila.	Enter the make and model of the vehicle.	Geben Sie Marke und Modell des Fahrzeugs ein.	Introduzca la marca y el modelo del vehículo.
+Zadnje preverjanje: {0}	Last check: {0}	Letzte Prüfung: {0}	Última comprobación: {0}
+Zajeta vozila: {0}	Vehicles affected: {0}	Betroffene Fahrzeuge: {0}	Vehículos afectados: {0}
+Znane težave po kilometrih ({0})	Known issues by mileage ({0})	Bekannte Probleme nach Kilometerstand ({0})	Problemas conocidos por kilometraje ({0})
+km ni naveden	km not stated	km nicht angegeben	km no indicado
+požar	fire	Brand	incendio
+trk	crash	Unfall	accidente
+Še ni preverjeno. Brezplačno preverjanje uporablja uradni bazi: EU Safety Gate (evropski odpoklici, Evropska komisija) in NHTSA (ameriški odpoklici in pritožbe lastnikov s kilometri).	Not checked yet. The free check uses official databases: EU Safety Gate (European recalls, European Commission) and NHTSA (US recalls and owner complaints with mileage).	Noch nicht geprüft. Die kostenlose Prüfung nutzt amtliche Datenbanken: EU Safety Gate (europäische Rückrufe, Europäische Kommission) und NHTSA (US-Rückrufe und Beschwerden von Haltern mit Kilometerstand).	Aún sin comprobar. La comprobación gratuita usa bases oficiales: EU Safety Gate (llamadas a revisión europeas, Comisión Europea) y NHTSA (llamadas a revisión y quejas de propietarios de EE. UU. con kilometraje).
+ChatGPT ni dokončal odgovora (omejitev dolžine). Poskusite znova.	ChatGPT did not finish the answer (length limit). Try again.	ChatGPT hat die Antwort nicht beendet (Längenlimit). Versuchen Sie es erneut.	ChatGPT no terminó la respuesta (límite de longitud). Inténtelo de nuevo.
+Claude je zahtevo zavrnil.	Claude refused the request.	Claude hat die Anfrage abgelehnt.	Claude rechazó la solicitud.
+Akumulator	Battery	Batterie	Batería
+Drugo	Other	Sonstiges	Otros
+Filter goriva	Fuel filter	Kraftstofffilter	Filtro de combustible
+Filter kabine (klima)	Cabin filter (A/C)	Innenraumfilter (Klima)	Filtro de habitáculo (A/C)
+Geometrija koles	Wheel alignment	Achsvermessung	Alineación de ruedas
+Grelne svečke	Glow plugs	Glühkerzen	Bujías de precalentamiento
+Hladilna tekočina	Coolant	Kühlmittel	Refrigerante
+Izpušni sistem	Exhaust system	Abgasanlage	Sistema de escape
+Menjava na letne pnevmatike	Change to summer tyres	Wechsel auf Sommerreifen	Cambio a neumáticos de verano
+Menjava na zimske pnevmatike	Change to winter tyres	Wechsel auf Winterreifen	Cambio a neumáticos de invierno
+Metlice brisalcev	Wiper blades	Wischerblätter	Escobillas del limpiaparabrisas
+Motorno olje in oljni filter	Engine oil and oil filter	Motoröl und Ölfilter	Aceite de motor y filtro de aceite
+Nove pnevmatike	New tyres	Neue Reifen	Neumáticos nuevos
+Olje menjalnika	Gearbox oil	Getriebeöl	Aceite de la caja de cambios
+Podvozje in vzmetenje	Chassis and suspension	Fahrwerk und Federung	Chasis y suspensión
+Pomožni (klinasti) jermen	Auxiliary (V-ribbed) belt	Keilrippenriemen	Correa auxiliar (poli-V)
+Popravilo	Repair	Reparatur	Reparación
+Redni servis (pregled)	Regular service (inspection)	Inspektion (Service)	Mantenimiento periódico (revisión)
+Servis klime	A/C service	Klimaservice	Mantenimiento del aire acondicionado
+Tehnični pregled	Roadworthiness test	Hauptuntersuchung (TÜV)	Inspección técnica (ITV)
+Vozilo	Vehicle	Fahrzeug	Vehículo
+Vžigalne svečke	Spark plugs	Zündkerzen	Bujías
+Zavore spredaj (ploščice, diski)	Front brakes (pads, discs)	Bremsen vorne (Beläge, Scheiben)	Frenos delanteros (pastillas, discos)
+Zavore zadaj (ploščice, diski)	Rear brakes (pads, discs)	Bremsen hinten (Beläge, Scheiben)	Frenos traseros (pastillas, discos)
+Zavorna tekočina	Brake fluid	Bremsflüssigkeit	Líquido de frenos
+Zobati jermen in vodna črpalka	Timing belt and water pump	Zahnriemen und Wasserpumpe	Correa de distribución y bomba de agua
+Zračni filter	Air filter	Luftfilter	Filtro de aire
+privzeto	default	Standard	predeterminado
+AdBlue / SCR	AdBlue / SCR	AdBlue / SCR	AdBlue / SCR
+Akumulator / polnjenje	Battery / charging	Batterie / Laden	Batería / carga
+Avtomatski menjalnik	Automatic gearbox	Automatikgetriebe	Cambio automático
+Brisalci / vidljivost	Wipers / visibility	Scheibenwischer / Sicht	Limpiaparabrisas / visibilidad
+ESP	ESC	ESP	ESP
+Elektrika	Electrics	Elektrik	Electricidad
+Električna ročna zavora	Electric parking brake	Elektrische Feststellbremse	Freno de estacionamiento eléctrico
+Elektronika / opozorilne lučke	Electronics / warning lights	Elektronik / Warnleuchten	Electrónica / testigos de aviso
+Filter trdih delcev (DPF)	Diesel particulate filter (DPF)	Dieselpartikelfilter (DPF)	Filtro de partículas (DPF)
+Gorivni sistem	Fuel system	Kraftstoffsystem	Sistema de combustible
+Gorivo	Fuel	Kraftstoff	Combustible
+Hibridni pogon	Hybrid drive	Hybridantrieb	Propulsión híbrida
+Hlajenje	Cooling	Kühlung	Refrigeración
+Infozabavni sistem / zaslon	Infotainment / display	Infotainment / Display	Infoentretenimiento / pantalla
+Izguba moči (zasilni način)	Loss of power (limp mode)	Leistungsverlust (Notlauf)	Pérdida de potencia (modo de emergencia)
+Izpuh	Exhaust	Abgas	Escape
+Karoserija	Body	Karosserie	Carrocería
+Katalizator / lambda sonda	Catalytic converter / lambda sensor	Katalysator / Lambdasonde	Catalizador / sonda lambda
+Klima naprava	Air conditioning	Klimaanlage	Aire acondicionado
+Ključavnice / vrata	Locks / doors	Schlösser / Türen	Cerraduras / puertas
+Ključavnice in vrata	Locks and doors	Schlösser und Türen	Cerraduras y puertas
+Komunikacija	Communication	Kommunikation	Comunicación
+Krmiljenje	Steering	Lenkung	Dirección
+Luči	Lights	Beleuchtung	Luces
+Menjalnik	Gearbox	Getriebe	Caja de cambios
+Menjalnik DSG / mehatronika	DSG gearbox / mechatronics	DSG-Getriebe / Mechatronik	Caja DSG / mecatrónica
+Motor	Engine	Motor	Motor
+Motor in hlajenje	Engine and cooling	Motor und Kühlung	Motor y refrigeración
+NHTSA (ZDA)	NHTSA (US)	NHTSA (USA)	NHTSA (EE. UU.)
+NHTSA (ZDA) nima podatkov za {0} {1} {2}. Model verjetno ni bil prodajan v ZDA ali ima tam drugo ime.	NHTSA (US) has no data for {0} {1} {2}. The model was probably not sold in the US or has another name there.	NHTSA (USA) hat keine Daten für {0} {1} {2}. Das Modell wurde in den USA wahrscheinlich nicht verkauft oder heißt dort anders.	NHTSA (EE. UU.) no tiene datos de {0} {1} {2}. Probablemente el modelo no se vendió en EE. UU. o allí tiene otro nombre.
+NHTSA (ZDA), {0} {1} {2}: {3} odpoklicev, {4} pritožb lastnikov. Podatki so za ameriško različico; evropska ima lahko drug motor in druge akcije.	NHTSA (US), {0} {1} {2}: {3} recalls, {4} owner complaints. The data is for the US version; the European one may have another engine and other campaigns.	NHTSA (USA), {0} {1} {2}: {3} Rückrufe, {4} Beschwerden von Haltern. Die Daten gelten für die US-Version; die europäische kann einen anderen Motor und andere Aktionen haben.	NHTSA (EE. UU.), {0} {1} {2}: {3} llamadas a revisión, {4} quejas de propietarios. Los datos son de la versión estadounidense; la europea puede tener otro motor y otras campañas.
+NHTSA pritožbe (ZDA)	NHTSA complaints (US)	NHTSA-Beschwerden (USA)	Quejas NHTSA (EE. UU.)
+Ohranjanje pasu	Lane keeping	Spurhalteassistent	Mantenimiento de carril
+Oprema	Equipment	Ausstattung	Equipamiento
+Platišča	Wheels	Felgen	Llantas
+Pnevmatike	Tyres	Reifen	Neumáticos
+Podvozje	Suspension	Fahrwerk	Suspensión
+Podvozje / blažilniki	Suspension / shock absorbers	Fahrwerk / Stoßdämpfer	Suspensión / amortiguadores
+Pogon in menjalnik	Drivetrain and gearbox	Antrieb und Getriebe	Transmisión y caja de cambios
+Pogonske gredi / ležaji	Drive shafts / bearings	Antriebswellen / Lager	Palieres / rodamientos
+Poraba olja	Oil consumption	Ölverbrauch	Consumo de aceite
+Preprečevanje trkov	Collision avoidance	Kollisionsvermeidung	Prevención de colisiones
+Primer:	Example:	Beispiel:	Ejemplo:
+Puščanje hladilne tekočine	Coolant leak	Kühlmittelverlust	Fuga de refrigerante
+Puščanje olja	Oil leak	Ölverlust	Fuga de aceite
+Ročna zavora	Parking brake	Feststellbremse	Freno de estacionamiento
+Sedeži	Seats	Sitze	Asientos
+Servo volan	Power steering	Servolenkung	Dirección asistida
+Sistem za preprečevanje trkov	Collision avoidance system	Kollisionsvermeidungssystem	Sistema de prevención de colisiones
+Sklopka / dvomasni vztrajnik	Clutch / dual-mass flywheel	Kupplung / Zweimassenschwungrad	Embrague / volante bimasa
+Tempomat	Cruise control	Tempomat	Control de crucero
+Turbopuhalo	Turbocharger	Turbolader	Turbocompresor
+Udobje	Comfort	Komfort	Confort
+Varnost	Safety	Sicherheit	Seguridad
+Varnostni pasovi	Seat belts	Sicherheitsgurte	Cinturones de seguridad
+Vbrizgalne šobe	Injectors	Einspritzdüsen	Inyectores
+Vdor vode / puščanje	Water ingress / leaks	Wassereintritt / Undichtigkeit	Entrada de agua / fugas
+Ventil EGR	EGR valve	AGR-Ventil	Válvula EGR
+Veriga ali jermen razvoda	Timing chain or belt	Steuerkette oder Zahnriemen	Cadena o correa de distribución
+Vidljivost	Visibility	Sicht	Visibilidad
+Visokotlačna črpalka goriva	High-pressure fuel pump	Hochdruck-Kraftstoffpumpe	Bomba de combustible de alta presión
+Vodna črpalka / termostat	Water pump / thermostat	Wasserpumpe / Thermostat	Bomba de agua / termostato
+Vzvratna kamera	Reversing camera	Rückfahrkamera	Cámara de marcha atrás
+Vžigalne tuljave / svečke	Ignition coils / spark plugs	Zündspulen / Zündkerzen	Bobinas / bujías
+Zaganjanje / ugašanje motorja	Starting / stalling	Starten / Absterben des Motors	Arranque / calado del motor
+Zavore	Brakes	Bremsen	Frenos
+Zračne blazine	Airbags	Airbags	Airbags
+Zunanje luči	Exterior lights	Außenbeleuchtung	Luces exteriores
+km navedenih v {0}	km stated in {0}	km angegeben in {0}	km indicados en {0}
+nizka	low	niedrig	baja
+srednja	medium	mittel	media
+visoka	high	hoch	alta
+{0} (druge težave)	{0} (other issues)	{0} (andere Probleme)	{0} (otros problemas)
+{0} pritožb lastnikov	{0} owner complaints	{0} Beschwerden von Haltern	{0} quejas de propietarios
+{0} pritožb lastnikov v skupini "{1}".	{0} owner complaints in the group "{1}".	{0} Beschwerden von Haltern in der Gruppe „{1}“.	{0} quejas de propietarios en el grupo «{1}».
+{0} s požarom	{0} with fire	{0} mit Brand	{0} con incendio
+{0} s trkom	{0} with a crash	{0} mit Unfall	{0} con accidente
+Avto ne odgovarja ({0}). Vžgite kontakt ali zaženite motor in poskusite znova.	The car does not answer ({0}). Switch on the ignition or start the engine and try again.	Das Auto antwortet nicht ({0}). Schalten Sie die Zündung ein oder starten Sie den Motor und versuchen Sie es erneut.	El coche no responde ({0}). Dé el contacto o arranque el motor y vuelva a intentarlo.
+Avtoplin (LPG)	Autogas (LPG)	Autogas (LPG)	Autogás (GLP)
+Bencin	Petrol	Benzin	Gasolina
+CAN 11 bit, 250 kbit/s	CAN 11 bit, 250 kbit/s	CAN 11 Bit, 250 kbit/s	CAN 11 bits, 250 kbit/s
+CAN 11 bit, 500 kbit/s	CAN 11 bit, 500 kbit/s	CAN 11 Bit, 500 kbit/s	CAN 11 bits, 500 kbit/s
+CAN 29 bit, 250 kbit/s	CAN 29 bit, 250 kbit/s	CAN 29 Bit, 250 kbit/s	CAN 29 bits, 250 kbit/s
+CAN 29 bit, 500 kbit/s	CAN 29 bit, 500 kbit/s	CAN 29 Bit, 500 kbit/s	CAN 29 bits, 500 kbit/s
+Dizel	Diesel	Diesel	Diésel
+Dvogorivni	Bi-fuel	Bivalent	Bicombustible
+EGR / VVT	EGR / VVT	AGR / VVT	EGR / VVT
+EMD	EMD	EMD	EMD
+EMD+	EMD+	EMD+	EMD+
+EOBD (Evropa)	EOBD (Europe)	EOBD (Europa)	EOBD (Europa)
+EOBD in OBD	EOBD and OBD	EOBD und OBD	EOBD y OBD
+EOBD in OBD-II	EOBD and OBD-II	EOBD und OBD-II	EOBD y OBD-II
+EOBD, OBD in OBD-II	EOBD, OBD and OBD-II	EOBD, OBD und OBD-II	EOBD, OBD y OBD-II
+Električni	Electric	Elektrisch	Eléctrico
+Etanol	Ethanol	Ethanol	Etanol
+Filter trdnih delcev (DPF)	Diesel particulate filter (DPF)	Dieselpartikelfilter (DPF)	Filtro de partículas (DPF)
+Grelec lambda sonde	Lambda sensor heater	Lambdasondenheizung	Calentador de la sonda lambda
+Hibrid	Hybrid	Hybrid	Híbrido
+Hibrid: bencin	Hybrid: petrol	Hybrid: Benzin	Híbrido: gasolina
+Hibrid: dizel	Hybrid: diesel	Hybrid: Diesel	Híbrido: diésel
+Hibrid: električni	Hybrid: electric	Hybrid: elektrisch	Híbrido: eléctrico
+Hibrid: etanol	Hybrid: ethanol	Hybrid: Ethanol	Híbrido: etanol
+Hibrid: regenerativni	Hybrid: regenerative	Hybrid: regenerativ	Híbrido: regenerativo
+ISO 14230-4 KWP (5 baud)	ISO 14230-4 KWP (5 baud)	ISO 14230-4 KWP (5 Baud)	ISO 14230-4 KWP (5 baudios)
+ISO 14230-4 KWP (hitri)	ISO 14230-4 KWP (fast)	ISO 14230-4 KWP (schnell)	ISO 14230-4 KWP (rápido)
+ISO 9141-2	ISO 9141-2	ISO 9141-2	ISO 9141-2
+Izpadi vžiga	Misfire	Zündaussetzer	Fallos de encendido
+JOBD (Japonska)	JOBD (Japan)	JOBD (Japan)	JOBD (Japón)
+JOBD in EOBD	JOBD and EOBD	JOBD und EOBD	JOBD y EOBD
+JOBD in OBD-II	JOBD and OBD-II	JOBD und OBD-II	JOBD y OBD-II
+JOBD, EOBD in OBD-II	JOBD, EOBD and OBD-II	JOBD, EOBD und OBD-II	JOBD, EOBD y OBD-II
+Katalizator	Catalytic converter	Katalysator	Catalizador
+Katalizator NMHC	NMHC catalyst	NMHC-Katalysator	Catalizador NMHC
+Katalizator NOx / SCR	NOx catalyst / SCR	NOx-Katalysator / SCR	Catalizador NOx / SCR
+Koda proizvajalca	Manufacturer code	Herstellercode	Código del fabricante
+Komunikacija med enotami	Communication between modules	Kommunikation zwischen Steuergeräten	Comunicación entre módulos
+Lambda sonda	Lambda sensor	Lambdasonde	Sonda lambda
+Lučka motorja sveti: tehnični pregled ne bo uspešen.	Engine light is on: the roadworthiness test will fail.	Motorkontrollleuchte leuchtet: Die Hauptuntersuchung wird nicht bestanden.	El testigo del motor está encendido: no pasará la inspección técnica.
+Metanol	Methanol	Methanol	Metanol
+Motor in menjalnik	Engine and gearbox	Motor und Getriebe	Motor y caja de cambios
+Naprava se ne odziva kot vmesnik ELM327. Nekateri vmesniki (npr. Carly) uradno delujejo samo v svoji aplikaciji. Preverite, da je izbrana prava naprava in da je vmesnik vklopljen.	The device does not respond like an ELM327 adapter. Some adapters (e.g. Carly) officially work only with their own app. Check that the right device is selected and the adapter is switched on.	Das Gerät antwortet nicht wie ein ELM327-Adapter. Manche Adapter (z. B. Carly) funktionieren offiziell nur mit ihrer eigenen App. Prüfen Sie, ob das richtige Gerät gewählt und der Adapter eingeschaltet ist.	El dispositivo no responde como un adaptador ELM327. Algunos adaptadores (p. ej., Carly) solo funcionan oficialmente con su propia aplicación. Compruebe que ha elegido el dispositivo correcto y que el adaptador está encendido.
+Neznana koda	Unknown code	Unbekannter Code	Código desconocido
+Ni podatka o pripravljenosti.	No readiness data.	Keine Angaben zur Bereitschaft.	Sin datos de disponibilidad.
+OBD (EPA, ZDA)	OBD (EPA, US)	OBD (EPA, USA)	OBD (EPA, EE. UU.)
+OBD in OBD-II	OBD and OBD-II	OBD und OBD-II	OBD y OBD-II
+OBD za težka vozila	OBD for heavy vehicles	OBD für schwere Fahrzeuge	OBD para vehículos pesados
+OBD-I	OBD-I	OBD-I	OBD-I
+OBD-II (CARB, ZDA)	OBD-II (CARB, US)	OBD-II (CARB, USA)	OBD-II (CARB, EE. UU.)
+Ogrevani katalizator	Heated catalyst	Beheizter Katalysator	Catalizador calefactado
+Ostali sestavni deli	Comprehensive components	Sonstige Bauteile	Otros componentes
+Ponastavljam vmesnik …	Resetting the adapter …	Adapter wird zurückgesetzt …	Reiniciando el adaptador …
+Povezava z vmesnikom je prekinjena.	The connection to the adapter was lost.	Die Verbindung zum Adapter ist unterbrochen.	Se ha perdido la conexión con el adaptador.
+Pripravljenih {0} od {1} sistemov. Po brisanju napak ali odklopu akumulatorja zapeljite nekaj deset km po mestu in avtocesti, da se testi zaključijo.	{0} of {1} systems ready. After clearing codes or disconnecting the battery, drive a few dozen km in town and on the motorway so the tests can finish.	{0} von {1} Systemen bereit. Nach dem Löschen von Fehlern oder Abklemmen der Batterie fahren Sie einige Dutzend km in der Stadt und auf der Autobahn, damit die Tests abschließen.	{0} de {1} sistemas listos. Tras borrar códigos o desconectar la batería, conduzca unas decenas de km por ciudad y autopista para que terminen las pruebas.
+Propan	Propane	Propan	Propano
+SAE J1850 PWM	SAE J1850 PWM	SAE J1850 PWM	SAE J1850 PWM
+SAE J1850 VPW	SAE J1850 VPW	SAE J1850 VPW	SAE J1850 VPW
+SAE J1939 CAN	SAE J1939 CAN	SAE J1939 CAN	SAE J1939 CAN
+Sekundarni zrak	Secondary air	Sekundärluft	Aire secundario
+Senzor izpušnih plinov	Exhaust gas sensor	Abgassensor	Sensor de gases de escape
+Shranjene napake: priporočljivo jih je odpraviti pred tehničnim pregledom.	Stored codes: best fixed before the roadworthiness test.	Gespeicherte Fehler: am besten vor der Hauptuntersuchung beheben.	Códigos almacenados: conviene repararlos antes de la inspección técnica.
+Sistem goriva	Fuel system	Kraftstoffsystem	Sistema de combustible
+Sistem hlapov goriva (EVAP)	Evaporative system (EVAP)	Tankentlüftung (EVAP)	Sistema de evaporación (EVAP)
+Tlak polnjenja	Boost pressure	Ladedruck	Presión de sobrealimentación
+To kodo določi proizvajalec vozila. Pomen poiščite v servisni dokumentaciji ali pri servisu za to znamko.	This code is defined by the vehicle manufacturer. Look up its meaning in the service documentation or at a workshop for this make.	Dieser Code wird vom Fahrzeughersteller festgelegt. Die Bedeutung finden Sie in der Werkstattliteratur oder bei einer Werkstatt dieser Marke.	Este código lo define el fabricante del vehículo. Consulte su significado en la documentación de taller o en un taller de la marca.
+Vmesnik ne odgovarja ({0}).	The adapter does not answer ({0}).	Der Adapter antwortet nicht ({0}).	El adaptador no responde ({0}).
+Vmesnik: {0}. Iščem protokol avta …	Adapter: {0}. Searching for the car's protocol …	Adapter: {0}. Protokoll des Autos wird gesucht …	Adaptador: {0}. Buscando el protocolo del coche …
+Vmesnika na {0}:{1} ni mogoče doseči. Ali je telefon povezan v Wi-Fi omrežje vmesnika?	The adapter at {0}:{1} cannot be reached. Is the phone connected to the adapter's Wi-Fi network?	Der Adapter unter {0}:{1} ist nicht erreichbar. Ist das Telefon mit dem WLAN des Adapters verbunden?	No se puede acceder al adaptador en {0}:{1}. ¿Está el teléfono conectado a la red wifi del adaptador?
+Vsi sistemi so pripravljeni, napak ni.	All systems ready, no codes.	Alle Systeme bereit, keine Fehler.	Todos los sistemas listos, sin códigos.
+WWH OBD	WWH OBD	WWH OBD	WWH OBD
+Zemeljski plin (CNG)	Natural gas (CNG)	Erdgas (CNG)	Gas natural (GNC)
+ni odgovora	no answer	keine Antwort	sin respuesta
+Bluetooth (klasični)	Bluetooth (classic)	Bluetooth (klassisch)	Bluetooth (clásico)
+Carly uradno podpira samo svojo aplikacijo. Deluje, če se vmesnik odzove kot ELM327; preizkus pokaže, ali je tako.	Carly officially supports only its own app. It works if the adapter answers like an ELM327; a test shows whether it does.	Carly unterstützt offiziell nur die eigene App. Es funktioniert, wenn der Adapter wie ein ELM327 antwortet; ein Test zeigt, ob das so ist.	Carly solo admite oficialmente su propia aplicación. Funciona si el adaptador responde como un ELM327; una prueba lo muestra.
+Deluje, če se vmesnik odzove kot ELM327; preizkus pokaže, ali je tako.	Works if the adapter answers like an ELM327; a test shows whether it does.	Funktioniert, wenn der Adapter wie ein ELM327 antwortet; ein Test zeigt, ob das so ist.	Funciona si el adaptador responde como un ELM327; una prueba lo muestra.
+Najbolj pogost poceni vmesnik. Najprej ga seznanite v Bluetooth nastavitvah telefona (PIN 1234 ali 0000).	The most common low-cost adapter. Pair it first in the phone's Bluetooth settings (PIN 1234 or 0000).	Der häufigste günstige Adapter. Koppeln Sie ihn zuerst in den Bluetooth-Einstellungen des Telefons (PIN 1234 oder 0000).	El adaptador barato más común. Vincúlelo primero en los ajustes Bluetooth del teléfono (PIN 1234 o 0000).
+Najprej ga seznanite v Bluetooth nastavitvah telefona (PIN 1234 ali 0000).	Pair it first in the phone's Bluetooth settings (PIN 1234 or 0000).	Koppeln Sie ihn zuerst in den Bluetooth-Einstellungen des Telefons (PIN 1234 oder 0000).	Vincúlelo primero en los ajustes Bluetooth del teléfono (PIN 1234 o 0000).
+Pokaže, kako izgleda branje, z izmišljenimi podatki. V zgodovino se ne shrani.	Shows what a reading looks like, with made-up data. Not saved to the history.	Zeigt mit erfundenen Daten, wie eine Messung aussieht. Wird nicht im Verlauf gespeichert.	Muestra cómo es una lectura con datos inventados. No se guarda en el historial.
+Preizkus brez vmesnika	Test without an adapter	Test ohne Adapter	Prueba sin adaptador
+Preizkus brez vmesnika (izmišljeni podatki)	Test without an adapter (made-up data)	Test ohne Adapter (erfundene Daten)	Prueba sin adaptador (datos inventados)
+Seznanite ga v Bluetooth nastavitvah telefona; pri MX+ prej pritisnite gumb na vmesniku.	Pair it in the phone's Bluetooth settings; on the MX+ press the button on the adapter first.	Koppeln Sie ihn in den Bluetooth-Einstellungen des Telefons; beim MX+ vorher die Taste am Adapter drücken.	Vincúlelo en los ajustes Bluetooth del teléfono; en el MX+ pulse antes el botón del adaptador.
+Splošni ELM327 Bluetooth (klasični)	Generic ELM327 Bluetooth (classic)	Allgemeiner ELM327 Bluetooth (klassisch)	ELM327 genérico Bluetooth (clásico)
+Splošni ELM327 Bluetooth LE	Generic ELM327 Bluetooth LE	Allgemeiner ELM327 Bluetooth LE	ELM327 genérico Bluetooth LE
+Splošni ELM327 Wi-Fi	Generic ELM327 Wi-Fi	Allgemeiner ELM327 WLAN	ELM327 genérico wifi
+Telefon povežite z Wi-Fi omrežjem vmesnika. Privzeti naslov je 192.168.0.10, vrata 35000.	Connect the phone to the adapter's Wi-Fi network. The default address is 192.168.0.10, port 35000.	Verbinden Sie das Telefon mit dem WLAN des Adapters. Die Standardadresse ist 192.168.0.10, Port 35000.	Conecte el teléfono a la red wifi del adaptador. La dirección predeterminada es 192.168.0.10, puerto 35000.
+Aplikacija nima dovoljenja za Bluetooth.	The app has no Bluetooth permission.	Die App hat keine Bluetooth-Berechtigung.	La aplicación no tiene permiso de Bluetooth.
+Bluetooth je izklopljen.	Bluetooth is off.	Bluetooth ist ausgeschaltet.	El Bluetooth está desactivado.
+Bluetooth je izklopljen. Vklopite ga in poskusite znova.	Bluetooth is off. Switch it on and try again.	Bluetooth ist ausgeschaltet. Schalten Sie es ein und versuchen Sie es erneut.	El Bluetooth está desactivado. Actívelo y vuelva a intentarlo.
+Iskanje storitev vmesnika ni uspelo ({0}).	Finding the adapter's services failed ({0}).	Die Dienste des Adapters wurden nicht gefunden ({0}).	No se encontraron los servicios del adaptador ({0}).
+Iskanje storitev vmesnika ni uspelo.	Finding the adapter's services failed.	Die Dienste des Adapters wurden nicht gefunden.	No se encontraron los servicios del adaptador.
+Naprava nima podatkovnega kanala, ki ga uporabljajo vmesniki OBD. Ali je izbrana prava naprava?	The device has no data channel of the kind OBD adapters use. Is the right device selected?	Das Gerät hat keinen Datenkanal, wie ihn OBD-Adapter verwenden. Ist das richtige Gerät gewählt?	El dispositivo no tiene un canal de datos como los que usan los adaptadores OBD. ¿Ha elegido el dispositivo correcto?
+Naprava {0} ni veljavna. Izberite vmesnik znova v nastavitvah.	Device {0} is not valid. Choose the adapter again in Settings.	Gerät {0} ist ungültig. Wählen Sie den Adapter in den Einstellungen erneut.	El dispositivo {0} no es válido. Vuelva a elegir el adaptador en Ajustes.
+Povezava Bluetooth LE ni uspela.	The Bluetooth LE connection failed.	Die Bluetooth-LE-Verbindung ist fehlgeschlagen.	Falló la conexión Bluetooth LE.
+Povezava z vmesnikom ni uspela. Preverite, da je vmesnik v vtičnici OBD, da je kontakt vklopljen in da vmesnika ne uporablja druga aplikacija (npr. Carly).	Connecting to the adapter failed. Check that it is in the OBD socket, the ignition is on and no other app (e.g. Carly) is using it.	Verbindung zum Adapter fehlgeschlagen. Prüfen Sie, ob er in der OBD-Buchse steckt, die Zündung an ist und keine andere App (z. B. Carly) ihn nutzt.	Falló la conexión con el adaptador. Compruebe que está en la toma OBD, que hay contacto y que ninguna otra aplicación (p. ej., Carly) lo está usando.
+Pošiljanje vmesniku ni uspelo.	Sending to the adapter failed.	Senden an den Adapter fehlgeschlagen.	Falló el envío al adaptador.
+Vmesnik je prekinil povezavo.	The adapter closed the connection.	Der Adapter hat die Verbindung beendet.	El adaptador cerró la conexión.
+Vmesnik se ni odzval. Je priključen v avto in vklopljen kontakt?	The adapter did not respond. Is it plugged into the car with the ignition on?	Der Adapter hat nicht geantwortet. Steckt er im Auto und ist die Zündung an?	El adaptador no respondió. ¿Está conectado al coche y con el contacto puesto?
+Branje ni uspelo ({0}).	Reading failed ({0}).	Lesen fehlgeschlagen ({0}).	Falló la lectura ({0}).
+Najprej v nastavitvah izberite napravo Bluetooth (vmesnik).	First choose the Bluetooth device (adapter) in Settings.	Wählen Sie zuerst in den Einstellungen das Bluetooth-Gerät (Adapter).	Primero elija el dispositivo Bluetooth (adaptador) en Ajustes.
+Najprej v nastavitvah izberite vmesnik OBD.	First choose an OBD adapter in Settings.	Wählen Sie zuerst in den Einstellungen einen OBD-Adapter.	Primero elija un adaptador OBD en Ajustes.
+Povezava je prekinjena: {0}	Connection lost: {0}	Verbindung unterbrochen: {0}	Conexión perdida: {0}
+Povezujem z vmesnikom …	Connecting to the adapter …	Verbindung zum Adapter …	Conectando con el adaptador …
+, pripravljenih {0}/{1} sistemov	, {0}/{1} systems ready	, {0}/{1} Systeme bereit	, {0}/{1} sistemas listos
+Akumulator je delno izpraznjen ({0})	Battery partly discharged ({0})	Batterie teilweise entladen ({0})	Batería parcialmente descargada ({0})
+Akumulator je napolnjen ({0})	Battery charged ({0})	Batterie geladen ({0})	Batería cargada ({0})
+Akumulator je skoraj prazen ({0})	Battery almost flat ({0})	Batterie fast leer ({0})	Batería casi descargada ({0})
+Alternator ne polni ({0})	Alternator not charging ({0})	Lichtmaschine lädt nicht ({0})	El alternador no carga ({0})
+Avto prek OBD ne sporoča VIN (pogosto pri vozilih pred letom 2005).	The car does not report its VIN over OBD (common before 2005).	Das Auto meldet die FIN nicht über OBD (häufig vor 2005).	El coche no informa del VIN por OBD (habitual antes de 2005).
+Avto sporoča {0}, v aplikaciji je {1}. Ali ste priključeni na pravo vozilo?	The car reports {0}, the app has {1}. Are you connected to the right vehicle?	Das Auto meldet {0}, in der App steht {1}. Sind Sie mit dem richtigen Fahrzeug verbunden?	El coche indica {0} y la aplicación tiene {1}. ¿Está conectado al vehículo correcto?
+Berem kode napak …	Reading trouble codes …	Fehlercodes werden gelesen …	Leyendo códigos de avería …
+Berem podatke o vozilu …	Reading vehicle data …	Fahrzeugdaten werden gelesen …	Leyendo datos del vehículo …
+Berem posnetek stanja ob napaki …	Reading the freeze frame …	Freeze Frame wird gelesen …	Leyendo la imagen congelada …
+Berem pripravljenost sistemov …	Reading system readiness …	Bereitschaft der Systeme wird gelesen …	Leyendo la disponibilidad de los sistemas …
+Berem števce in podatke v živo …	Reading counters and live data …	Zähler und Live-Daten werden gelesen …	Leyendo contadores y datos en vivo …
+Filter je morda zamašen. Daljša vožnja po avtocesti omogoči regeneracijo; če ostane visok, ga dajte preveriti.	The filter may be clogged. A longer motorway drive lets it regenerate; if it stays high, have it checked.	Der Filter ist möglicherweise verstopft. Eine längere Autobahnfahrt ermöglicht die Regeneration; bleibt der Wert hoch, lassen Sie ihn prüfen.	Puede que el filtro esté obstruido. Un trayecto largo por autopista permite regenerarlo; si sigue alto, hágalo revisar.
+Kilometri se ne ujemajo	Mileage does not match	Kilometerstand stimmt nicht überein	El kilometraje no coincide
+Koda je {0}.	The code is {0}.	Status des Codes: {0}.	Estado del código: {0}.
+Končano.	Done.	Fertig.	Terminado.
+Krmilna enota je zaznala napako, ki vpliva na emisije ali delovanje motorja.	The control unit found a fault that affects emissions or how the engine runs.	Das Steuergerät hat einen Fehler erkannt, der die Abgase oder den Motorlauf beeinflusst.	La unidad de control detectó una avería que afecta a las emisiones o al funcionamiento del motor.
+Krmilna enota: {0}, v aplikaciji: {1}. Popravite stanje v aplikaciji ali preverite števec (pri rabljenem vozilu tudi zaradi možne manipulacije).	Control unit: {0}, in the app: {1}. Correct the mileage in the app or check the odometer (on a used car also for possible tampering).	Steuergerät: {0}, in der App: {1}. Korrigieren Sie den Stand in der App oder prüfen Sie den Tacho (beim Gebrauchtwagen auch auf mögliche Manipulation).	Unidad de control: {0}, en la aplicación: {1}. Corrija el kilometraje en la aplicación o revise el cuentakilómetros (en un coche usado, también por posible manipulación).
+Lučka motorja sveti	Engine light is on	Motorkontrollleuchte leuchtet	El testigo del motor está encendido
+Med delovanjem motorja mora biti napetost 13,5 do 14,8 V. Preverite alternator, jermen in kable.	With the engine running the voltage should be 13.5 to 14.8 V. Check the alternator, belt and cables.	Bei laufendem Motor sollte die Spannung 13,5 bis 14,8 V betragen. Prüfen Sie Lichtmaschine, Riemen und Kabel.	Con el motor en marcha la tensión debe ser de 13,5 a 14,8 V. Revise el alternador, la correa y los cables.
+Mešanica je prebogata (banka {0}: %+.0f %%)	Mixture too rich (bank {0}: %+.0f %%)	Gemisch zu fett (Bank {0}: %+.0f %%)	Mezcla demasiado rica (banco {0}: %+.0f %%)
+Mešanica je presiromašna (banka {0}: %+.0f %%)	Mixture too lean (bank {0}: %+.0f %%)	Gemisch zu mager (Bank {0}: %+.0f %%)	Mezcla demasiado pobre (banco {0}: %+.0f %%)
+Motor dodaja gorivo: pogosto zaradi puščanja zraka, umazanega senzorja pretoka zraka ali šibke črpalke goriva.	The engine is adding fuel: often from an air leak, a dirty air flow sensor or a weak fuel pump.	Der Motor fettet an: häufig wegen Falschluft, eines verschmutzten Luftmassenmessers oder einer schwachen Kraftstoffpumpe.	El motor está añadiendo combustible: a menudo por una toma de aire, un caudalímetro sucio o una bomba de combustible débil.
+Motor in menjalnik nimata shranjenih napak.	The engine and gearbox have no stored codes.	Motor und Getriebe haben keine gespeicherten Fehler.	El motor y la caja de cambios no tienen códigos almacenados.
+Motor odvzema gorivo: pogosto zaradi puščajočih šob, tlaka goriva ali lambda sonde.	The engine is removing fuel: often from leaking injectors, fuel pressure or the lambda sensor.	Der Motor magert ab: häufig wegen undichter Einspritzdüsen, des Kraftstoffdrucks oder der Lambdasonde.	El motor está quitando combustible: a menudo por inyectores que gotean, la presión de combustible o la sonda lambda.
+Motor se ne ogreje ({0} °C po {1} min)	The engine is not warming up ({0} °C after {1} min)	Der Motor wird nicht warm ({0} °C nach {1} min)	El motor no se calienta ({0} °C tras {1} min)
+Motor se pregreva ({0} °C)	The engine is overheating ({0} °C)	Der Motor überhitzt ({0} °C)	El motor se está sobrecalentando ({0} °C)
+Napake so bile nedavno izbrisane	Codes were cleared recently	Fehler wurden vor Kurzem gelöscht	Los códigos se borraron hace poco
+Napetost akumulatorja	Battery voltage	Batteriespannung	Tensión de la batería
+Nepripravljeni sistemi: {0} od {1}	Systems not ready: {0} of {1}	Nicht bereite Systeme: {0} von {1}	Sistemas no listos: {0} de {1}
+Ni kod napak	No trouble codes	Keine Fehlercodes	Sin códigos de avería
+Od brisanja: {0}	Since clearing: {0}	Seit dem Löschen: {0}	Desde el borrado: {0}
+Okvirna cena popravila: {0} do {1} €.	Rough repair cost: {0} to {1} €.	Ungefähre Reparaturkosten: {0} bis {1} €.	Coste aproximado de la reparación: {0} a {1} €.
+Pogosti vzroki: {0}.	Common causes: {0}.	Häufige Ursachen: {0}.	Causas habituales: {0}.
+Polnjenje akumulatorja v redu ({0})	Battery charging OK ({0})	Batterieladung in Ordnung ({0})	Carga de la batería correcta ({0})
+Previsoka napetost polnjenja ({0})	Charging voltage too high ({0})	Ladespannung zu hoch ({0})	Tensión de carga demasiado alta ({0})
+Pri izklopljenem motorju naj bo vsaj 12,4 V. Napolnite ga ali dajte preveriti; zagon je lahko težaven.	With the engine off it should be at least 12.4 V. Charge it or have it checked; starting may be difficult.	Bei ausgeschaltetem Motor sollten es mindestens 12,4 V sein. Laden Sie sie oder lassen Sie sie prüfen; der Start kann schwierig sein.	Con el motor apagado debe tener al menos 12,4 V. Cárguela o hágala revisar; puede costar arrancar.
+Pri izklopljenem motorju naj bo vsaj 12,4 V. Če se to ponavlja, je akumulator morda izrabljen.	With the engine off it should be at least 12.4 V. If this keeps happening, the battery may be worn out.	Bei ausgeschaltetem Motor sollten es mindestens 12,4 V sein. Wenn das öfter vorkommt, ist die Batterie vielleicht verschlissen.	Con el motor apagado debe tener al menos 12,4 V. Si se repite, puede que la batería esté gastada.
+Pri nakupu rabljenega vozila je to lahko znak, da je bila napaka prikrita. Ponovite branje po nekaj dneh vožnje.	When buying a used car this may be a sign that a fault was hidden. Read again after a few days of driving.	Beim Gebrauchtwagenkauf kann das ein Zeichen sein, dass ein Fehler verschleiert wurde. Lesen Sie nach einigen Tagen Fahrt erneut aus.	Al comprar un coche usado puede indicar que se ocultó una avería. Vuelva a leer tras unos días de conducción.
+Regulator alternatorja je morda okvarjen; to lahko poškoduje akumulator in elektroniko.	The alternator regulator may be faulty; this can damage the battery and electronics.	Der Lichtmaschinenregler ist möglicherweise defekt; das kann Batterie und Elektronik beschädigen.	Puede que el regulador del alternador esté averiado; esto puede dañar la batería y la electrónica.
+Stanja števca kilometrov avto prek standardnega OBD ne sporoča (večina vozil pred letom 2019).	The car does not report the odometer over standard OBD (most vehicles before 2019).	Den Kilometerstand meldet das Auto über Standard-OBD nicht (die meisten Fahrzeuge vor 2019).	El coche no informa del cuentakilómetros por OBD estándar (la mayoría de vehículos anteriores a 2019).
+Termostat je morda ostal odprt; to poveča porabo in obrabo.	The thermostat may be stuck open; this raises consumption and wear.	Das Thermostat ist möglicherweise offen hängen geblieben; das erhöht Verbrauch und Verschleiß.	Puede que el termostato se haya quedado abierto; esto aumenta el consumo y el desgaste.
+Ustavite in preverite hladilno tekočino, ventilator in termostat.	Stop and check the coolant, fan and thermostat.	Halten Sie an und prüfen Sie Kühlmittel, Lüfter und Thermostat.	Deténgase y revise el refrigerante, el ventilador y el termostato.
+VIN se ne ujema	VIN does not match	FIN stimmt nicht überein	El VIN no coincide
+Visok tlak na filtru trdnih delcev (%.1f kPa)	High pressure across the particulate filter (%.1f kPa)	Hoher Druck am Partikelfilter (%.1f kPa)	Presión alta en el filtro de partículas (%.1f kPa)
+Vsi sistemi pripravljeni za tehnični pregled	All systems ready for the roadworthiness test	Alle Systeme bereit für die Hauptuntersuchung	Todos los sistemas listos para la inspección técnica
+Z lučko ste prevozili {0} km.	You have driven {0} km with the light on.	Sie sind {0} km mit leuchtender Kontrollleuchte gefahren.	Ha recorrido {0} km con el testigo encendido.
+Za preverjanje polnjenja zaženite motor in ponovite branje.	To check charging, start the engine and read again.	Starten Sie zum Prüfen der Ladung den Motor und lesen Sie erneut aus.	Para comprobar la carga, arranque el motor y vuelva a leer.
+brez kod napak	no trouble codes	keine Fehlercodes	sin códigos de avería
+shranjena	stored	gespeichert	almacenado
+trajna: izbriše se sama, ko avto preveri, da je napaka odpravljena	permanent: clears itself once the car verifies the fault is fixed	permanent: wird automatisch gelöscht, wenn das Auto feststellt, dass der Fehler behoben ist	permanente: se borra solo cuando el coche comprueba que la avería está reparada
+{0} je znana težava tega modela: {1}	{0} is a known issue of this model: {1}	{0} ist ein bekanntes Problem dieses Modells: {1}	{0} es un problema conocido de este modelo: {1}
+{0} koda napake|{0} kodi napak|{0} kode napak|{0} kod napak	{0} trouble code|{0} trouble codes	{0} Fehlercode|{0} Fehlercodes	{0} código de avería|{0} códigos de avería
+{0} ogrevanje motorja|{0} ogrevanji motorja|{0} ogrevanja motorja|{0} ogrevanj motorja	{0} engine warm-up|{0} engine warm-ups	{0} Warmlauf|{0} Warmläufe	{0} calentamiento del motor|{0} calentamientos del motor
+{0} samodiagnostičnih testov je zaključenih.	{0} self-diagnostic tests are complete.	{0} Eigendiagnose-Tests sind abgeschlossen.	{0} pruebas de autodiagnóstico están completadas.
+{0}. Ti testi se zaključijo med običajno vožnjo (mesto, avtocesta, ohlajen motor).	{0}. These tests complete during normal driving (town, motorway, cold engine).	{0}. Diese Tests schließen bei normaler Fahrt ab (Stadt, Autobahn, kalter Motor).	{0}. Estas pruebas se completan con la conducción normal (ciudad, autopista, motor frío).
+čakajoča (še ni potrjena)	pending (not confirmed yet)	ausstehend (noch nicht bestätigt)	pendiente (aún sin confirmar)
+Abs. obremenitev	Abs. load	Abs. Last	Carga abs.
+Abs. tlak goriva	Abs. fuel pressure	Abs. Kraftstoffdruck	Presión abs. de combustible
+Absolutna obremenitev	Absolute load	Absolute Last	Carga absoluta
+Absolutni tlak goriva v razdelilniku	Absolute fuel rail pressure	Absoluter Kraftstoffdruck im Verteiler	Presión absoluta en la rampa de combustible
+Barometer	Barometer	Barometer	Barómetro
+DPF	DPF	DPF	DPF
+Dejanski navor motorja	Actual engine torque	Tatsächliches Motordrehmoment	Par motor real
+Delež etanola v gorivu	Ethanol share in fuel	Ethanolanteil im Kraftstoff	Proporción de etanol en el combustible
+Dolgoročna korekcija goriva, banka 1	Long-term fuel trim, bank 1	Langzeit-Gemischkorrektur, Bank 1	Corrección de combustible a largo plazo, banco 1
+Dolgoročna korekcija goriva, banka 2	Long-term fuel trim, bank 2	Langzeit-Gemischkorrektur, Bank 2	Corrección de combustible a largo plazo, banco 2
+EGR	EGR	AGR	EGR
+EGR napaka	EGR error	AGR-Fehler	Error EGR
+EVAP	EVAP	EVAP	EVAP
+Gorivo v rezervoarju	Fuel in tank	Kraftstoff im Tank	Combustible en el depósito
+Hibridna baterija	Hybrid battery	Hybridbatterie	Batería híbrida
+Hitrost	Speed	Geschwindigkeit	Velocidad
+Izpuh B1	Exhaust B1	Abgas B1	Escape B1
+Izpuh in emisije	Exhaust and emissions	Abgas und Emissionen	Escape y emisiones
+Katalizator B1	Catalyst B1	Kat B1	Catalizador B1
+Katalizator B1S2	Catalyst B1S2	Kat B1S2	Catalizador B1S2
+Katalizator B2	Catalyst B2	Kat B2	Catalizador B2
+Kolektor	Manifold	Krümmer	Colector
+Korekcija dolga B1	Long trim B1	Langzeitkorr. B1	Corr. larga B1
+Korekcija dolga B2	Long trim B2	Langzeitkorr. B2	Corr. larga B2
+Korekcija kratka B1	Short trim B1	Kurzzeitkorr. B1	Corr. corta B1
+Korekcija kratka B2	Short trim B2	Kurzzeitkorr. B2	Corr. corta B2
+Kratkoročna korekcija goriva, banka 1	Short-term fuel trim, bank 1	Kurzzeit-Gemischkorrektur, Bank 1	Corrección de combustible a corto plazo, banco 1
+Kratkoročna korekcija goriva, banka 2	Short-term fuel trim, bank 2	Kurzzeit-Gemischkorrektur, Bank 2	Corrección de combustible a corto plazo, banco 2
+Lambda B1S1	Lambda B1S1	Lambda B1S1	Lambda B1S1
+Lambda B1S2	Lambda B1S2	Lambda B1S2	Lambda B1S2
+Lambda sonda B1S1 (napetost)	Lambda sensor B1S1 (voltage)	Lambdasonde B1S1 (Spannung)	Sonda lambda B1S1 (tensión)
+Lambda sonda B1S2 (napetost)	Lambda sensor B1S2 (voltage)	Lambdasonde B1S2 (Spannung)	Sonda lambda B1S2 (tensión)
+Lambda zahtevana	Lambda requested	Lambda Soll	Lambda solicitada
+Loputa	Throttle	Drosselklappe	Mariposa
+Na cilinder	Per cylinder	Pro Zylinder	Por cilindro
+Napaka EGR	EGR error	AGR-Fehler	Error EGR
+Napetost akumulatorja (krmilna enota)	Battery voltage (control unit)	Batteriespannung (Steuergerät)	Tensión de la batería (unidad de control)
+Navor	Torque	Drehmoment	Par
+Navor trenja motorja	Engine friction torque	Reibmoment des Motors	Par de fricción del motor
+Obremenitev	Load	Last	Carga
+Obremenitev motorja	Engine load	Motorlast	Carga del motor
+Od brisanja	Since clearing	Seit Löschen	Desde el borrado
+Od zagona	Since start	Seit Start	Desde el arranque
+Ogrevanj	Warm-ups	Warmläufe	Calentamientos
+Ogrevanj motorja od brisanja napak	Engine warm-ups since codes were cleared	Warmläufe seit dem Löschen der Fehler	Calentamientos del motor desde el borrado de códigos
+Olje	Oil	Öl	Aceite
+Pedal	Pedal	Pedal	Pedal
+Položaj lopute za plin	Throttle position	Drosselklappenstellung	Posición de la mariposa
+Položaj pedala za plin	Accelerator pedal position	Fahrpedalstellung	Posición del acelerador
+Poraba	Consumption	Verbrauch	Consumo
+Poraba goriva na cilinder	Fuel per cylinder	Kraftstoff pro Zylinder	Combustible por cilindro
+Poraba goriva na uro	Fuel consumption per hour	Kraftstoffverbrauch pro Stunde	Consumo de combustible por hora
+Poraba na uro	Consumption per hour	Verbrauch pro Stunde	Consumo por hora
+Predvžig	Ignition timing	Zündzeitpunkt	Avance del encendido
+Predvžig (cilinder 1)	Ignition timing (cylinder 1)	Zündzeitpunkt (Zylinder 1)	Avance del encendido (cilindro 1)
+Preostala življenjska doba hibridne baterije	Hybrid battery remaining life	Restlebensdauer der Hybridbatterie	Vida restante de la batería híbrida
+Pretok izpuha	Exhaust flow	Abgasstrom	Caudal de escape
+Pretok izpušnih plinov	Exhaust gas flow	Abgasmassenstrom	Caudal de gases de escape
+Pretok zraka	Air flow	Luftmasse	Caudal de aire
+Pretok zraka (MAF)	Air flow (MAF)	Luftmasse (LMM)	Caudal de aire (MAF)
+Prevoženo od brisanja napak	Distance since codes were cleared	Gefahren seit dem Löschen der Fehler	Distancia desde el borrado de códigos
+Prevoženo s prižgano lučko motorja	Distance with the engine light on	Gefahren mit leuchtender Motorkontrollleuchte	Distancia con el testigo del motor encendido
+Razlika tlaka na filtru trdnih delcev (DPF)	Pressure difference across the particulate filter (DPF)	Differenzdruck am Partikelfilter (DPF)	Diferencia de presión en el filtro de partículas (DPF)
+Ref. navor	Ref. torque	Ref.-Drehmoment	Par de ref.
+Referenčni navor motorja	Engine reference torque	Referenzdrehmoment des Motors	Par de referencia del motor
+Rel. loputa	Rel. throttle	Rel. Drosselkl.	Mariposa rel.
+Rel. pedal	Rel. pedal	Rel. Pedal	Pedal rel.
+Relativni položaj lopute	Relative throttle position	Relative Drosselklappenstellung	Posición relativa de la mariposa
+Relativni položaj pedala	Relative pedal position	Relative Pedalstellung	Posición relativa del pedal
+Rezervoar	Tank	Tank	Depósito
+Sesalni tlak	Intake pressure	Saugrohrdruck	Presión de admisión
+Stanje števca kilometrov	Odometer	Kilometerstand	Cuentakilómetros
+Temperatura filtra trdnih delcev (DPF, vstop)	Particulate filter temperature (DPF, inlet)	Partikelfiltertemperatur (DPF, Eingang)	Temperatura del filtro de partículas (DPF, entrada)
+Temperatura hladilne tekočine	Coolant temperature	Kühlmitteltemperatur	Temperatura del refrigerante
+Temperatura izpušnih plinov, banka 1	Exhaust gas temperature, bank 1	Abgastemperatur, Bank 1	Temperatura de gases de escape, banco 1
+Temperatura katalizatorja, banka 1 senzor 1	Catalyst temperature, bank 1 sensor 1	Katalysatortemperatur, Bank 1 Sensor 1	Temperatura del catalizador, banco 1 sensor 1
+Temperatura katalizatorja, banka 1 senzor 2	Catalyst temperature, bank 1 sensor 2	Katalysatortemperatur, Bank 1 Sensor 2	Temperatura del catalizador, banco 1 sensor 2
+Temperatura katalizatorja, banka 2 senzor 1	Catalyst temperature, bank 2 sensor 1	Katalysatortemperatur, Bank 2 Sensor 1	Temperatura del catalizador, banco 2 sensor 1
+Temperatura olja	Oil temperature	Öltemperatur	Temperatura del aceite
+Temperatura površine kolektorja	Manifold surface temperature	Oberflächentemperatur des Krümmers	Temperatura de la superficie del colector
+Temperatura vsesanega zraka	Intake air temperature	Ansauglufttemperatur	Temperatura del aire de admisión
+Tlak DPF	DPF pressure	DPF-Druck	Presión DPF
+Tlak common rail	Common rail pressure	Common-Rail-Druck	Presión common rail
+Tlak goriva	Fuel pressure	Kraftstoffdruck	Presión de combustible
+Tlak goriva v razdelilniku (common rail, direktni vbrizg)	Fuel rail pressure (common rail, direct injection)	Kraftstoffdruck im Verteiler (Common Rail, Direkteinspritzung)	Presión en la rampa de combustible (common rail, inyección directa)
+Tlak goriva v razdelilniku (relativni)	Fuel rail pressure (relative)	Kraftstoffdruck im Verteiler (relativ)	Presión en la rampa de combustible (relativa)
+Tlak polnjenja (turbo)	Boost pressure (turbo)	Ladedruck (Turbo)	Presión de sobrealimentación (turbo)
+Tlak razdelilnika	Rail pressure	Raildruck	Presión de la rampa
+Tlak v sesalnem kolektorju	Intake manifold pressure	Saugrohrdruck	Presión del colector de admisión
+Trenje	Friction	Reibung	Fricción
+Trenutna poraba	Instant consumption	Momentanverbrauch	Consumo instantáneo
+Turbo	Turbo	Turbo	Turbo
+Vbrizg	Injection	Einspritzung	Inyección
+Vožnja	Driving	Fahrt	Conducción
+Vrtljaji	RPM	Drehzahl	RPM
+Vrtljaji motorja	Engine speed	Motordrehzahl	Régimen del motor
+Vsesan zrak	Intake air	Ansaugluft	Aire de admisión
+Z lučko	With light	Mit Leuchte	Con testigo
+Zaht. loputa	Req. throttle	Soll-Drosselkl.	Mariposa sol.
+Zahtevan EGR	EGR requested	AGR Soll	EGR solicitada
+Zahtevani navor	Requested torque	Soll-Drehmoment	Par solicitado
+Zahtevani navor (voznik)	Requested torque (driver)	Soll-Drehmoment (Fahrer)	Par solicitado (conductor)
+Zahtevani položaj lopute	Requested throttle position	Soll-Drosselklappenstellung	Posición solicitada de la mariposa
+Zahtevano razmerje zrak-gorivo (lambda)	Requested air-fuel ratio (lambda)	Soll-Luft-Kraftstoff-Verhältnis (Lambda)	Relación aire-combustible solicitada (lambda)
+Zahtevano čiščenje posode z ogljem (EVAP)	Requested canister purge (EVAP)	Soll-Tankentlüftung (EVAP)	Purga del cánister solicitada (EVAP)
+Zrak in polnjenje	Air and boost	Luft und Ladedruck	Aire y sobrealimentación
+Zračni tlak (barometer)	Air pressure (barometer)	Luftdruck (Barometer)	Presión atmosférica (barómetro)
+Zunaj	Outside	Außen	Exterior
+Zunanja temperatura	Outside temperature	Außentemperatur	Temperatura exterior
+Čas delovanja od zagona	Run time since start	Laufzeit seit Start	Tiempo de funcionamiento desde el arranque
+Čas od brisanja	Time since clearing	Zeit seit Löschen	Tiempo desde el borrado
+Čas od brisanja napak	Time since codes were cleared	Zeit seit dem Löschen der Fehler	Tiempo desde el borrado de códigos
+Čas s prižgano lučko motorja	Time with the engine light on	Zeit mit leuchtender Motorkontrollleuchte	Tiempo con el testigo del motor encendido
+Čas vbrizga goriva	Fuel injection time	Einspritzzeit	Tiempo de inyección
+Čas z lučko	Time with light	Zeit mit Leuchte	Tiempo con testigo
+Širokopasovna lambda B1S1 (napetostni tip)	Wideband lambda B1S1 (voltage type)	Breitband-Lambda B1S1 (Spannungstyp)	Lambda de banda ancha B1S1 (tipo tensión)
+Širokopasovna lambda B1S1 (tokovni tip)	Wideband lambda B1S1 (current type)	Breitband-Lambda B1S1 (Stromtyp)	Lambda de banda ancha B1S1 (tipo corriente)
+Števci	Counters	Zähler	Contadores
+Števec	Counter	Zähler	Contador
+λ B1S1	λ B1S1	λ B1S1	λ B1S1
+λ B1S1 (tok)	λ B1S1 (current)	λ B1S1 (Strom)	λ B1S1 (corriente)
+Aplikacija prek vmesnika OBD prebere kode napak, pripravljenost za tehnični pregled, stanje akumulatorja in podatke motorja v živo.	Through an OBD adapter the app reads trouble codes, readiness for the roadworthiness test, battery condition and live engine data.	Über einen OBD-Adapter liest die App Fehlercodes, die Bereitschaft für die Hauptuntersuchung, den Batteriezustand und Live-Motordaten.	Con un adaptador OBD la aplicación lee los códigos de avería, la disponibilidad para la inspección técnica, el estado de la batería y datos del motor en vivo.
+Aplikacija samo bere podatke in v avtu ničesar ne spreminja; kod napak ne briše, ker se z njimi izbriše tudi podatek za servis. Opisi kod so iz odprte zbirke OBDex (CC0), v angleščini. Kode proizvajalca (npr. P1xxx) in sistemi, kot so ABS, zračne blazine ali servisni interval, niso del standardnega OBD in jih splošni vmesniki ne preberejo.	The app only reads data and changes nothing in the car; it does not clear trouble codes, because that also deletes information the workshop needs. Code descriptions come from the open OBDex collection (CC0), in English. Manufacturer codes (e.g. P1xxx) and systems such as ABS, airbags or the service interval are not part of standard OBD and generic adapters cannot read them.	Die App liest nur Daten und ändert nichts am Auto; sie löscht keine Fehlercodes, weil damit auch Informationen für die Werkstatt verloren gehen. Die Codebeschreibungen stammen aus der offenen Sammlung OBDex (CC0), auf Englisch. Herstellercodes (z. B. P1xxx) und Systeme wie ABS, Airbags oder das Serviceintervall gehören nicht zum Standard-OBD und allgemeine Adapter können sie nicht lesen.	La aplicación solo lee datos y no cambia nada en el coche; no borra los códigos de avería, porque con ellos también se borra información para el taller. Las descripciones de los códigos son de la colección abierta OBDex (CC0), en inglés. Los códigos del fabricante (p. ej., P1xxx) y sistemas como ABS, airbags o el intervalo de mantenimiento no forman parte del OBD estándar y los adaptadores genéricos no los leen.
+Avto je brez napak	The car has no faults	Das Auto ist fehlerfrei	El coche no tiene averías
+Branje je ustavljeno	Reading stopped	Auslesen gestoppt	Lectura detenida
+Brez dovoljenja za naprave v bližini (Bluetooth) se aplikacija ne more povezati z vmesnikom.	Without the nearby devices (Bluetooth) permission the app cannot connect to the adapter.	Ohne die Berechtigung für Geräte in der Nähe (Bluetooth) kann sich die App nicht mit dem Adapter verbinden.	Sin el permiso de dispositivos cercanos (Bluetooth) la aplicación no puede conectarse al adaptador.
+Carly uradno podpira samo svojo aplikacijo. Če se vmesnik ne odzove kot ELM327, se ga drugje ne da uporabiti; preizkus to pokaže v nekaj sekundah. Vmesnika ne more hkrati uporabljati druga aplikacija.	Carly officially supports only its own app. If the adapter does not answer like an ELM327, it cannot be used elsewhere; a test shows this within a few seconds. No other app can use the adapter at the same time.	Carly unterstützt offiziell nur die eigene App. Antwortet der Adapter nicht wie ein ELM327, kann er anderswo nicht genutzt werden; ein Test zeigt das in wenigen Sekunden. Keine andere App darf den Adapter gleichzeitig nutzen.	Carly solo admite oficialmente su propia aplicación. Si el adaptador no responde como un ELM327, no se puede usar en otra; una prueba lo muestra en pocos segundos. Ninguna otra aplicación puede usar el adaptador a la vez.
+Datum branja	Reading date	Datum der Messung	Fecha de la lectura
+Diagnostika OBD	OBD diagnostics	OBD-Diagnose	Diagnóstico OBD
+Izberi	Choose	Wählen	Elegir
+Izberite ga v nastavitvah.	Choose it in Settings.	Wählen Sie ihn in den Einstellungen.	Elíjalo en Ajustes.
+Izbrišem meritev?	Delete the reading?	Messung löschen?	¿Borrar la lectura?
+Izbriši	Delete	Löschen	Borrar
+Izbriši meritev	Delete reading	Messung löschen	Borrar lectura
+Kako začeti	Getting started	Erste Schritte	Cómo empezar
+Kode napak	Trouble codes	Fehlercodes	Códigos de avería
+Kode napak, pripravljenost za tehnični pregled in podatki v živo prek vmesnika (Carly, ELM327 …)	Trouble codes, roadworthiness readiness and live data through an adapter (Carly, ELM327 …)	Fehlercodes, HU-Bereitschaft und Live-Daten über einen Adapter (Carly, ELM327 …)	Códigos de avería, disponibilidad para la ITV y datos en vivo con un adaptador (Carly, ELM327 …)
+Kontrolna vsota (CVN)	Calibration checksum (CVN)	Kalibrierungsprüfsumme (CVN)	Suma de verificación (CVN)
+Krmilne enote	Control units	Steuergeräte	Unidades de control
+Med vožnjo telefona ne upravljajte; pritrdite ga v držalo. Vrednosti so standardni podatki OBD-II (SAE J1979). Poraba je ocena iz pretoka zraka ali goriva, kolikor ju avto sporoča.	Do not operate the phone while driving; put it in a holder. Values are standard OBD-II data (SAE J1979). Consumption is an estimate from air or fuel flow, as far as the car reports them.	Bedienen Sie das Telefon nicht während der Fahrt; befestigen Sie es in einer Halterung. Die Werte sind Standard-OBD-II-Daten (SAE J1979). Der Verbrauch ist eine Schätzung aus Luft- oder Kraftstoffstrom, soweit das Auto sie meldet.	No maneje el teléfono mientras conduce; colóquelo en un soporte. Los valores son datos OBD-II estándar (SAE J1979). El consumo es una estimación a partir del caudal de aire o de combustible, en la medida en que el coche los informe.
+Meritev z dne {0} bo izbrisana iz zgodovine.	The reading of {0} will be deleted from the history.	Die Messung vom {0} wird aus dem Verlauf gelöscht.	La lectura del {0} se borrará del historial.
+Nadzorna plošča v živo	Live dashboard	Live-Dashboard	Panel en vivo
+Najdene napake	Faults found	Gefundene Fehler	Averías encontradas
+Napaka, ki se po popravilu ali brisanju vrne, kaže na vzrok, ki ni bil odpravljen.	A fault that comes back after a repair or after clearing points to a cause that was not fixed.	Ein Fehler, der nach einer Reparatur oder dem Löschen zurückkommt, weist auf eine nicht behobene Ursache hin.	Una avería que vuelve tras una reparación o un borrado indica una causa que no se reparó.
+Nastavitve vmesnika	Adapter settings	Adapter-Einstellungen	Ajustes del adaptador
+Ni povezave. Vmesnik v vtičnico OBD, vklopite kontakt.	Not connected. Plug the adapter into the OBD socket and switch on the ignition.	Nicht verbunden. Adapter in die OBD-Buchse stecken, Zündung einschalten.	Sin conexión. Conecte el adaptador a la toma OBD y dé el contacto.
+Ogrevanj od brisanja	Warm-ups since clearing	Warmläufe seit Löschen	Calentamientos desde el borrado
+Okvirna cena popravila: {0} do {1} €	Rough repair cost: {0} to {1} €	Ungefähre Reparaturkosten: {0} bis {1} €	Coste aproximado de la reparación: {0} a {1} €
+Osveževanje %.1f-krat na sekundo · %d vrednosti	Refreshing %.1f times per second · %d values	Aktualisierung %.1f-mal pro Sekunde · %d Werte	Actualización %.1f veces por segundo · %d valores
+Podprtih vrednosti	Supported values	Unterstützte Werte	Valores admitidos
+Pogosti vzroki	Common causes	Häufige Ursachen	Causas habituales
+Ponavljajoče se napake	Recurring faults	Wiederkehrende Fehler	Averías repetidas
+Povezano	Connected	Verbunden	Conectado
+Povezava z vmesnikom	Adapter connection	Verbindung zum Adapter	Conexión con el adaptador
+Poveži	Connect	Verbinden	Conectar
+Preberi	Read	Auslesen	Leer
+Prebrano {0}	Read {0}	Ausgelesen {0}	Leído {0}
+Pregled	Overview	Übersicht	Resumen
+Preizkus brez vmesnika: izmišljeni podatki, ne shranijo se	Test without an adapter: made-up data, not saved	Test ohne Adapter: erfundene Daten, nicht gespeichert	Prueba sin adaptador: datos inventados, no se guardan
+Prekini	Disconnect	Trennen	Desconectar
+Prevoženo z lučko motorja	Distance with the engine light on	Gefahren mit Motorkontrollleuchte	Distancia con el testigo del motor
+Priporočen pregled	Inspection recommended	Prüfung empfohlen	Revisión recomendada
+Pripravljenost za tehnični pregled	Readiness for the roadworthiness test	Bereitschaft für die Hauptuntersuchung	Disponibilidad para la inspección técnica
+Pritisnite Poveži. Branje traja 10 do 30 sekund in se shrani v zgodovino.	Press Connect. Reading takes 10 to 30 seconds and is saved to the history.	Tippen Sie auf Verbinden. Das Auslesen dauert 10 bis 30 Sekunden und wird im Verlauf gespeichert.	Pulse Conectar. La lectura tarda de 10 a 30 segundos y se guarda en el historial.
+Programska oprema (CAL ID)	Software (CAL ID)	Software (CAL ID)	Software (CAL ID)
+Protokol	Protocol	Protokoll	Protocolo
+Samodiagnostični testi, ki jih avto opravi med vožnjo. Na tehničnem pregledu morajo biti zaključeni.	Self-diagnostic tests the car runs while driving. They must be complete for the roadworthiness test.	Eigendiagnose-Tests, die das Auto während der Fahrt durchführt. Zur Hauptuntersuchung müssen sie abgeschlossen sein.	Pruebas de autodiagnóstico que el coche hace durante la conducción. Deben estar completadas para la inspección técnica.
+Standard	Standard	Standard	Estándar
+Stanje ob napaki {0}	Freeze frame for {0}	Freeze Frame für {0}	Imagen congelada de {0}
+Ta telefon nima Bluetootha.	This phone has no Bluetooth.	Dieses Telefon hat kein Bluetooth.	Este teléfono no tiene Bluetooth.
+Tapnite za opis in pogoste vzroke	Tap for the description and common causes	Tippen für Beschreibung und häufige Ursachen	Toque para ver la descripción y las causas habituales
+Te vrednosti je krmilna enota shranila v trenutku, ko je zaznala napako.	The control unit stored these values at the moment it found the fault.	Diese Werte hat das Steuergerät in dem Moment gespeichert, als es den Fehler erkannt hat.	La unidad de control guardó estos valores en el momento en que detectó la avería.
+Ugotovitve	Findings	Ergebnisse	Hallazgos
+V nastavitvah izberite model vmesnika (Carly, Vgate, OBDLink, Veepeak, splošni ELM327 …) in napravo Bluetooth.	In Settings choose the adapter model (Carly, Vgate, OBDLink, Veepeak, generic ELM327 …) and the Bluetooth device.	Wählen Sie in den Einstellungen das Adaptermodell (Carly, Vgate, OBDLink, Veepeak, allgemeiner ELM327 …) und das Bluetooth-Gerät.	En Ajustes elija el modelo de adaptador (Carly, Vgate, OBDLink, Veepeak, ELM327 genérico …) y el dispositivo Bluetooth.
+V živo	Live	Live	En vivo
+Vklopite kontakt ali zaženite motor. Za podatke v živo naj motor teče.	Switch on the ignition or start the engine. For live data the engine should be running.	Schalten Sie die Zündung ein oder starten Sie den Motor. Für Live-Daten sollte der Motor laufen.	Dé el contacto o arranque el motor. Para datos en vivo el motor debe estar en marcha.
+Vmesnik	Adapter	Adapter	Adaptador
+Vmesnik ni izbran	No adapter chosen	Kein Adapter gewählt	Ningún adaptador elegido
+Vmesnik vtaknite v vtičnico OBD, običajno pod volanom levo.	Plug the adapter into the OBD socket, usually under the steering wheel on the left.	Stecken Sie den Adapter in die OBD-Buchse, meist links unter dem Lenkrad.	Conecte el adaptador a la toma OBD, normalmente bajo el volante a la izquierda.
+Vozilo in krmilna enota	Vehicle and control unit	Fahrzeug und Steuergerät	Vehículo y unidad de control
+Vrednosti ob branju	Values at reading	Werte beim Auslesen	Valores en la lectura
+Vrtljaji, hitrost, temperature, poraba, tlak turbine, akumulator, korekcije goriva, lambda sonde, katalizator in filter trdnih delcev, kolikor jih vaš avto sporoča. Najprej se povežite z vmesnikom.	RPM, speed, temperatures, consumption, boost pressure, battery, fuel trims, lambda sensors, catalyst and particulate filter, as far as your car reports them. Connect to the adapter first.	Drehzahl, Geschwindigkeit, Temperaturen, Verbrauch, Ladedruck, Batterie, Gemischkorrektur, Lambdasonden, Katalysator und Partikelfilter, soweit Ihr Auto sie meldet. Verbinden Sie sich zuerst mit dem Adapter.	RPM, velocidad, temperaturas, consumo, presión del turbo, batería, correcciones de combustible, sondas lambda, catalizador y filtro de partículas, en la medida en que su coche los informe. Primero conéctese al adaptador.
+Vsako branje kod napak se shrani sem, da vidite, katere napake se ponavljajo.	Every trouble code reading is saved here, so you can see which faults keep coming back.	Jedes Auslesen der Fehlercodes wird hier gespeichert, damit Sie sehen, welche Fehler wiederkehren.	Cada lectura de códigos se guarda aquí para que vea qué averías se repiten.
+Zgodovina	History	Verlauf	Historial
+Zgodovina je prazna	The history is empty	Der Verlauf ist leer	El historial está vacío
+akumulator	battery	Batterie	batería
+brez napak	no faults	keine Fehler	sin averías
+kode napak	trouble codes	Fehlercodes	códigos de avería
+min {0} · maks {1}	min {0} · max {1}	min {0} · max {1}	mín. {0} · máx. {1}
+ni zaključen	not complete	nicht abgeschlossen	no completada
+od brisanja	since clearing	seit Löschen	desde el borrado
+pripravljeno	ready	bereit	listo
+prižge lučko motorja	turns on the engine light	schaltet die Motorkontrollleuchte ein	enciende el testigo del motor
+trajna	permanent	permanent	permanente
+vpliva na emisije in tehnični pregled	affects emissions and the roadworthiness test	beeinflusst Abgase und Hauptuntersuchung	afecta a las emisiones y a la inspección técnica
+zaključen	complete	abgeschlossen	completada
+{0} dan|{0} dneva|{0} dni|{0} dni	{0} day|{0} days	{0} Tag|{0} Tage	{0} día|{0} días
+{0} h {1} min	{0} h {1} min	{0} h {1} min	{0} h {1} min
+{0} koda|{0} kodi|{0} kode|{0} kod	{0} code|{0} codes	{0} Code|{0} Codes	{0} código|{0} códigos
+{0} min	{0} min	{0} min	{0} min
+Čakajoče napake	Pending faults	Ausstehende Fehler	Averías pendientes
+čakajoča	pending	ausstehend	pendiente
+Še ni meritev	No readings yet	Noch keine Messungen	Aún no hay lecturas
+Števec km	Odometer	Kilometerstand	Cuentakilómetros
+Dovoli	Allow	Erlauben	Permitir
+Izberi model	Choose model	Modell wählen	Elegir modelo
+Iščem …	Searching …	Suche …	Buscando …
+Išči naprave	Find devices	Geräte suchen	Buscar dispositivos
+Model vmesnika	Adapter model	Adaptermodell	Modelo de adaptador
+Naprava Bluetooth	Bluetooth device	Bluetooth-Gerät	Dispositivo Bluetooth
+Naprava ni izbrana	No device chosen	Kein Gerät gewählt	Ningún dispositivo elegido
+Naprave Bluetooth LE v bližini	Bluetooth LE devices nearby	Bluetooth-LE-Geräte in der Nähe	Dispositivos Bluetooth LE cercanos
+Naslov vmesnika (Wi-Fi)	Adapter address (Wi-Fi)	Adapteradresse (WLAN)	Dirección del adaptador (wifi)
+Nastavitve Bluetooth	Bluetooth settings	Bluetooth-Einstellungen	Ajustes de Bluetooth
+Ni izbran	Not chosen	Nicht gewählt	Sin elegir
+Ni najdenih naprav. Je vmesnik v vtičnici in kontakt vklopljen?	No devices found. Is the adapter in the socket and the ignition on?	Keine Geräte gefunden. Steckt der Adapter und ist die Zündung an?	No se encontraron dispositivos. ¿Está el adaptador en la toma y el contacto puesto?
+Ni seznanjenih naprav. Klasične vmesnike seznanite v nastavitvah telefona (PIN je običajno 1234 ali 0000).	No paired devices. Pair classic adapters in the phone's settings (the PIN is usually 1234 or 0000).	Keine gekoppelten Geräte. Klassische Adapter koppeln Sie in den Telefoneinstellungen (PIN meist 1234 oder 0000).	No hay dispositivos vinculados. Vincule los adaptadores clásicos en los ajustes del teléfono (el PIN suele ser 1234 o 0000).
+Ni vašega modela? Skoraj vsi poceni vmesniki so ELM327: izberite splošnega z enako vrsto povezave.	Your model is not listed? Almost all low-cost adapters are ELM327: choose the generic one with the same connection type.	Ihr Modell fehlt? Fast alle günstigen Adapter sind ELM327: Wählen Sie den allgemeinen mit derselben Verbindungsart.	¿No está su modelo? Casi todos los adaptadores baratos son ELM327: elija el genérico con el mismo tipo de conexión.
+Osveži	Refresh	Aktualisieren	Actualizar
+Pustite prazno za {0}:{1}. Telefon se mora prej povezati v Wi-Fi omrežje vmesnika.	Leave empty for {0}:{1}. The phone must first join the adapter's Wi-Fi network.	Leer lassen für {0}:{1}. Das Telefon muss vorher mit dem WLAN des Adapters verbunden sein.	Déjelo vacío para {0}:{1}. Antes el teléfono debe conectarse a la red wifi del adaptador.
+Seznanjene naprave	Paired devices	Gekoppelte Geräte	Dispositivos vinculados
+Vklopi Bluetooth	Turn on Bluetooth	Bluetooth einschalten	Activar Bluetooth
+Vmesnik OBD	OBD adapter	OBD-Adapter	Adaptador OBD
+Vmesnik v vtičnici OBD (pod volanom) sporoča kode napak, pripravljenost za tehnični pregled in podatke motorja v živo. Podprti so vmesniki ELM327 prek Bluetootha, Bluetootha LE in Wi-Fi: Carly, Vgate, vLinker, OBDLink, Veepeak, Konnwei in splošni.	An adapter in the OBD socket (under the steering wheel) reports trouble codes, readiness for the roadworthiness test and live engine data. ELM327 adapters over Bluetooth, Bluetooth LE and Wi-Fi are supported: Carly, Vgate, vLinker, OBDLink, Veepeak, Konnwei and generic ones.	Ein Adapter in der OBD-Buchse (unter dem Lenkrad) meldet Fehlercodes, die HU-Bereitschaft und Live-Motordaten. Unterstützt werden ELM327-Adapter über Bluetooth, Bluetooth LE und WLAN: Carly, Vgate, vLinker, OBDLink, Veepeak, Konnwei und allgemeine.	Un adaptador en la toma OBD (bajo el volante) informa de los códigos de avería, la disponibilidad para la ITV y los datos del motor en vivo. Se admiten adaptadores ELM327 por Bluetooth, Bluetooth LE y wifi: Carly, Vgate, vLinker, OBDLink, Veepeak, Konnwei y genéricos.
+Vmesniki Bluetooth LE (npr. Carly, iCar Pro BLE, OBDLink CX) se ne seznanijo v nastavitvah telefona: poiščite jih tukaj, ko so v vtičnici.	Bluetooth LE adapters (e.g. Carly, iCar Pro BLE, OBDLink CX) are not paired in the phone's settings: find them here while they are in the socket.	Bluetooth-LE-Adapter (z. B. Carly, iCar Pro BLE, OBDLink CX) werden nicht in den Telefoneinstellungen gekoppelt: Suchen Sie sie hier, wenn sie eingesteckt sind.	Los adaptadores Bluetooth LE (p. ej., Carly, iCar Pro BLE, OBDLink CX) no se vinculan en los ajustes del teléfono: búsquelos aquí cuando estén en la toma.
+Za iskanje vmesnika aplikacija potrebuje dovoljenje za naprave v bližini.	To find the adapter, the app needs the nearby devices permission.	Um den Adapter zu finden, braucht die App die Berechtigung für Geräte in der Nähe.	Para encontrar el adaptador, la aplicación necesita el permiso de dispositivos cercanos.
+Zamenjaj	Change	Ändern	Cambiar
+Zapri	Close	Schließen	Cerrar
+ta model	this model	dieses Modell	este modelo
+Barva (R)	Colour (R)	Farbe (R)	Color (R)
+CO2 (V.7)	CO2 (V.7)	CO2 (V.7)	CO2 (V.7)
+Emisijski razred (V.9)	Emission class (V.9)	Abgasnorm (V.9)	Clase de emisiones (V.9)
+Hrup v mirovanju (U.1)	Stationary noise (U.1)	Standgeräusch (U.1)	Ruido en parado (U.1)
+Kategorija vozila (J)	Vehicle category (J)	Fahrzeugklasse (J)	Categoría del vehículo (J)
+Masa vozila (G)	Vehicle mass (G)	Fahrzeugmasse (G)	Masa del vehículo (G)
+Na dokumentu ni bilo prepoznanih znanih del. Dodajte jih ročno.	No known work items were found on the document. Add them by hand.	Auf dem Dokument wurden keine bekannten Arbeiten erkannt. Fügen Sie sie von Hand hinzu.	No se reconocieron trabajos conocidos en el documento. Añádalos a mano.
+Na sliki ni bilo mogoče najti VIN-a ali polj prometnega dovoljenja.	No VIN or registration fields could be found in the picture.	Auf dem Bild wurden keine FIN und keine Felder des Fahrzeugscheins gefunden.	No se encontró ningún VIN ni campos del permiso de circulación en la imagen.
+Največja dovoljena masa (F.2)	Maximum permitted mass (F.2)	Zulässige Gesamtmasse (F.2)	Masa máxima autorizada (F.2)
+Največja hitrost (T)	Top speed (T)	Höchstgeschwindigkeit (T)	Velocidad máxima (T)
+Največja masa nezavirane prikolice (O.2)	Maximum unbraked trailer mass (O.2)	Max. Anhängelast ungebremst (O.2)	Masa máxima de remolque sin freno (O.2)
+Največja masa zavirane prikolice (O.1)	Maximum braked trailer mass (O.1)	Max. Anhängelast gebremst (O.1)	Masa máxima de remolque con freno (O.1)
+Največja tehnično dovoljena masa (F.1)	Technically permissible maximum mass (F.1)	Technisch zulässige Gesamtmasse (F.1)	Masa máxima técnicamente admisible (F.1)
+Nazivna vrtilna frekvenca (P.4)	Rated engine speed (P.4)	Nenndrehzahl (P.4)	Régimen nominal (P.4)
+Poraba goriva (V.8)	Fuel consumption (V.8)	Kraftstoffverbrauch (V.8)	Consumo de combustible (V.8)
+Prebrano brez AI (prepoznava besedila na telefonu). Preverite vsa polja.	Read without AI (text recognition on the phone). Check every field.	Ohne KI gelesen (Texterkennung auf dem Telefon). Prüfen Sie alle Felder.	Leído sin IA (reconocimiento de texto en el teléfono). Compruebe todos los campos.
+Prebrano brez AI: razvrstitev del, cene in priporočila so približni. Preverite vse.	Read without AI: work grouping, prices and recommendations are approximate. Check everything.	Ohne KI gelesen: Zuordnung der Arbeiten, Preise und Empfehlungen sind ungefähr. Prüfen Sie alles.	Leído sin IA: la clasificación de trabajos, los precios y las recomendaciones son aproximados. Compruébelo todo.
+Prometno dovoljenje	Registration certificate	Fahrzeugschein	Permiso de circulación
+Prostornina rezervoarja (W)	Tank capacity (W)	Tankinhalt (W)	Capacidad del depósito (W)
+Razmerje moč/masa (Q)	Power-to-weight ratio (Q)	Leistungsgewicht (Q)	Relación potencia/peso (Q)
+Stanje kilometrov ni bilo prepoznano.	The mileage was not recognised.	Der Kilometerstand wurde nicht erkannt.	No se reconoció el kilometraje.
+Tip / različica / izvedenka (D.2)	Type / variant / version (D.2)	Typ / Variante / Version (D.2)	Tipo / variante / versión (D.2)
+spredaj	front	vorne	delante
+zadaj	rear	hinten	detrás
+Številka homologacije (K)	Type-approval number (K)	Typgenehmigungsnummer (K)	Número de homologación (K)
+Število osi (L)	Number of axles (L)	Anzahl der Achsen (L)	Número de ejes (L)
+Število sedežev (S.1)	Number of seats (S.1)	Anzahl der Sitzplätze (S.1)	Número de asientos (S.1)
+Število stojišč (S.2)	Number of standing places (S.2)	Anzahl der Stehplätze (S.2)	Número de plazas de pie (S.2)
+Bočni trk	Side impact	Seitenaufprall	Impacto lateral
+Iz VIN-a in brezplačnih baz (NHTSA, Wikipedia) lahko zberem več podatkov o vozilu.	From the VIN and free databases (NHTSA, Wikipedia) I can collect more data about the vehicle.	Aus der FIN und kostenlosen Datenbanken (NHTSA, Wikipedia) kann ich weitere Fahrzeugdaten sammeln.	Con el VIN y bases gratuitas (NHTSA, Wikipedia) puedo reunir más datos del vehículo.
+Ocene varnosti NHTSA (ZDA)	NHTSA safety ratings (US)	NHTSA-Sicherheitsbewertung (USA)	Calificaciones de seguridad NHTSA (EE. UU.)
+Osveži podatke	Refresh data	Daten aktualisieren	Actualizar datos
+Podatki o vozilu	Vehicle data	Fahrzeugdaten	Datos del vehículo
+Posodobljeno {0}	Updated {0}	Aktualisiert {0}	Actualizado {0}
+Prevrnitev	Rollover	Überschlag	Vuelco
+Prikaži vse podatke	Show all data	Alle Daten anzeigen	Mostrar todos los datos
+Skupaj	Overall	Gesamt	Total
+Test ameriške različice; evropska ocena je Euro NCAP.	Test of the US version; the European rating is Euro NCAP.	Test der US-Version; die europäische Bewertung ist Euro NCAP.	Prueba de la versión estadounidense; la calificación europea es Euro NCAP.
+Wikipedia (angleško)	Wikipedia (English)	Wikipedia (Englisch)	Wikipedia (inglés)
+Zberi podatke	Collect data	Daten sammeln	Reunir datos
+Čelni trk	Frontal impact	Frontalaufprall	Impacto frontal
+… še {0}	… {0} more	… noch {0}	… {0} más
+ ali 	 or 	 oder 	 o 
+Datum	Date	Datum	Fecha
+Dokument	Document	Dokument	Documento
+Izbrišem zapis?	Delete the record?	Eintrag löschen?	¿Borrar el registro?
+Naslednji servis	Next service	Nächster Service	Próximo mantenimiento
+Ni vpisanih del.	No work entered.	Keine Arbeiten eingetragen.	No hay trabajos anotados.
+Opombe	Notes	Notizen	Notas
+Opravljena dela	Work done	Durchgeführte Arbeiten	Trabajos realizados
+Priporočila servisa	Workshop recommendations	Empfehlungen der Werkstatt	Recomendaciones del taller
+Servis	Service	Service	Mantenimiento
+Skenirane strani	Scanned pages	Gescannte Seiten	Páginas escaneadas
+Uredi	Edit	Bearbeiten	Editar
+Zapis z dne {0} in njegove skenirane strani bodo izbrisani. Tega ni mogoče razveljaviti.	The record of {0} and its scanned pages will be deleted. This cannot be undone.	Der Eintrag vom {0} und seine gescannten Seiten werden gelöscht. Das kann nicht rückgängig gemacht werden.	Se borrarán el registro del {0} y sus páginas escaneadas. No se puede deshacer.
+ročni vnos	entered by hand	von Hand eingegeben	introducido a mano
+skenirano, prebral AI	scanned, read by AI	gescannt, von KI gelesen	escaneado, leído por IA
+št. dela {0}	part no. {0}	Teilenr. {0}	ref. {0}
+ Dodaj delo	 Add work	 Arbeit hinzufügen	 Añadir trabajo
+Branje je negotovo: preverite vse podatke.	The reading is uncertain: check all data.	Das Auslesen ist unsicher: Prüfen Sie alle Daten.	La lectura es dudosa: compruebe todos los datos.
+Cena	Price	Preis	Precio
+Dodajte vsaj eno delo, da se izračunajo naslednji roki.	Add at least one work item so the next dates can be calculated.	Fügen Sie mindestens eine Arbeit hinzu, damit die nächsten Termine berechnet werden.	Añada al menos un trabajo para que se calculen las próximas fechas.
+Dokument je prebran	The document has been read	Das Dokument wurde gelesen	Se ha leído el documento
+Kar je servis priporočil, a ni opravil. Ena vrstica = eno priporočilo; prikažejo se kot opomniki "Preveri".	What the workshop recommended but did not do. One line = one recommendation; they show up as "Check" reminders.	Was die Werkstatt empfohlen, aber nicht gemacht hat. Eine Zeile = eine Empfehlung; sie erscheinen als Erinnerungen „Prüfen“.	Lo que el taller recomendó pero no hizo. Una línea = una recomendación; aparecen como recordatorios «Revisar».
+Nadaljuj urejanje	Keep editing	Weiter bearbeiten	Seguir editando
+Nov zapis	New record	Neuer Eintrag	Nuevo registro
+Odstrani delo	Remove work	Arbeit entfernen	Quitar trabajo
+Opis	Description	Beschreibung	Descripción
+Podatki in skenirane strani tega vnosa ne bodo shranjeni.	The data and scanned pages of this entry will not be saved.	Die Daten und gescannten Seiten dieses Eintrags werden nicht gespeichert.	No se guardarán los datos ni las páginas escaneadas de esta entrada.
+Preveri prebrano	Check what was read	Gelesenes prüfen	Revisar lo leído
+Pri km	At km	Bei km	A los km
+Priporočila	Recommendations	Empfehlungen	Recomendaciones
+Servis / delavnica	Service / workshop	Service / Werkstatt	Servicio / taller
+Shrani v zgodovino	Save to history	Im Verlauf speichern	Guardar en el historial
+Uredi zapis	Edit record	Eintrag bearbeiten	Editar registro
+VIN na dokumentu ({0}) se ne ujema z VIN vozila ({1}).	The VIN on the document ({0}) does not match the vehicle's VIN ({1}).	Die FIN auf dem Dokument ({0}) stimmt nicht mit der FIN des Fahrzeugs ({1}) überein.	El VIN del documento ({0}) no coincide con el VIN del vehículo ({1}).
+Zavrzi	Discard	Verwerfen	Descartar
+Zavržem vnos?	Discard the entry?	Eingabe verwerfen?	¿Descartar la entrada?
+{0} je prebral dokument. Preverite in popravite podatke, nato shranite.	{0} has read the document. Check and correct the data, then save.	{0} hat das Dokument gelesen. Prüfen und korrigieren Sie die Daten, dann speichern Sie.	{0} ha leído el documento. Revise y corrija los datos y después guarde.
+{0} meni, da to ni servisni dokument.	{0} thinks this is not a service document.	{0} meint, dass dies kein Servicedokument ist.	{0} cree que no es un documento del taller.
+{0} ni vrnil strukturiranih podatkov:\n{1}	{0} returned no structured data:\n{1}	{0} hat keine strukturierten Daten geliefert:\n{1}	{0} no devolvió datos estructurados:\n{1}
+Če je na dokumentu naveden, ima prednost pred splošnim intervalom.	If stated on the document, it takes precedence over the general interval.	Wenn auf dem Dokument angegeben, hat es Vorrang vor dem allgemeinen Intervall.	Si figura en el documento, tiene prioridad sobre el intervalo general.
+Št. dela	Part no.	Teilenr.	Ref.
+Št. dokumenta	Document no.	Belegnr.	N.º de documento
+Opomniki za vzdrževanje	Maintenance reminders	Wartungserinnerungen	Recordatorios de mantenimiento
+Servis, menjave, pnevmatike, registracija in zavarovanje	Service, replacements, tyres, registration and insurance	Service, Wechsel, Reifen, Zulassung und Versicherung	Mantenimiento, cambios, neumáticos, matriculación y seguro
+{0} opomnik|{0} opomnika|{0} opomniki|{0} opomnikov	{0} reminder|{0} reminders	{0} Erinnerung|{0} Erinnerungen	{0} recordatorio|{0} recordatorios
+(kar prej nastopi)	(whichever comes first)	(je nachdem, was zuerst eintritt)	(lo que llegue antes)
+Brez stanja kilometrov ni mogoče izračunati opomnikov po prevoženih km.	Without the mileage, reminders by distance cannot be calculated.	Ohne Kilometerstand können Erinnerungen nach gefahrenen km nicht berechnet werden.	Sin el kilometraje no se pueden calcular los recordatorios por distancia.
+Interval: {0}	Interval: {0}	Intervall: {0}	Intervalo: {0}
+Kmalu	Soon	Bald	Pronto
+Na zimske ste zamenjali {0}.	You changed to winter tyres on {0}.	Auf Winterreifen gewechselt am {0}.	Cambió a neumáticos de invierno el {0}.
+Naslednji servis (po servisnem nalogu)	Next service (from the service order)	Nächster Service (laut Werkstattauftrag)	Próximo mantenimiento (según la orden de trabajo)
+Ni podatka	No data	Keine Angabe	Sin datos
+Ni zapisa o menjavi, vozilo pa je že čez interval ({0}). Vnesite zadnjo menjavo ali preverite.	No replacement on record, and the vehicle is already past the interval ({0}). Enter the last replacement or check.	Kein Wechsel eingetragen, das Fahrzeug ist aber schon über dem Intervall ({0}). Tragen Sie den letzten Wechsel ein oder prüfen Sie.	No hay registro del cambio y el vehículo ya ha pasado el intervalo ({0}). Anote el último cambio o revíselo.
+Ni zapisa o menjavi.	No replacement on record.	Kein Wechsel eingetragen.	No hay registro del cambio.
+Ni zapisa. Interval: {0}.	No record. Interval: {0}.	Kein Eintrag. Intervall: {0}.	Sin registro. Intervalo: {0}.
+Obdobje zimske opreme se je končalo 15. 3. Zimske pnevmatike se poleti hitreje obrabijo in slabše zavirajo.	The winter tyre period ended on 15 March. Winter tyres wear faster in summer and brake worse.	Die Winterreifenzeit endete am 15. März. Winterreifen verschleißen im Sommer schneller und bremsen schlechter.	El periodo de neumáticos de invierno terminó el 15 de marzo. En verano se desgastan más rápido y frenan peor.
+Odpoklici: {0} za ta model	Recalls: {0} for this model	Rückrufe: {0} für dieses Modell	Llamadas a revisión: {0} para este modelo
+Posodobite stanje kilometrov	Update the mileage	Kilometerstand aktualisieren	Actualice el kilometraje
+Poteče {0} ({1})	Expires {0} ({1})	Läuft ab {0} ({1})	Vence el {0} ({1})
+Preveri	Check	Prüfen	Revisar
+Pri pooblaščenem servisu po VIN preverite, ali so bili opravljeni ({0}). Podrobnosti so v zavihku Težave.	Have an authorised workshop check from the VIN whether they were done ({0}). Details are in the Issues tab.	Lassen Sie in einer Vertragswerkstatt anhand der FIN prüfen, ob sie durchgeführt wurden ({0}). Details im Tab Probleme.	Pida a un taller oficial que compruebe con el VIN si se hicieron ({0}). Los detalles están en la pestaña Problemas.
+Pri tem modelu se pogosto pojavi pri {0} (vir: {1}). Ob naslednjem servisu naj preverijo.	On this model it often appears at {0} (source: {1}). Have it checked at the next service.	Bei diesem Modell tritt es oft bei {0} auf (Quelle: {1}). Beim nächsten Service prüfen lassen.	En este modelo suele aparecer a los {0} (fuente: {1}). Que lo revisen en el próximo mantenimiento.
+Priporočilo servisa	Workshop recommendation	Empfehlung der Werkstatt	Recomendación del taller
+Registracija in tehnični pregled	Registration and roadworthiness test	Zulassung und Hauptuntersuchung	Matriculación e inspección técnica
+Servis: {0}	Service: {0}	Service: {0}	Mantenimiento: {0}
+Vnesite stanje kilometrov	Enter the mileage	Kilometerstand eingeben	Introduzca el kilometraje
+Zadnja menjava na letne: {0}.	Last change to summer tyres: {0}.	Letzter Wechsel auf Sommerreifen: {0}.	Último cambio a neumáticos de verano: {0}.
+Zadnji vpis: {0} ({1}). Ocena danes: {2}. Opomniki po km so točni le s svežim stanjem.	Last entry: {0} ({1}). Estimate today: {2}. Reminders by km are only accurate with a fresh reading.	Letzter Eintrag: {0} ({1}). Schätzung heute: {2}. Erinnerungen nach km stimmen nur mit aktuellem Stand.	Última anotación: {0} ({1}). Estimación hoy: {2}. Los recordatorios por km solo son exactos con un dato reciente.
+Zadnjič: {0}	Last: {0}	Zuletzt: {0}	Última vez: {0}
+Zapadlo	Overdue	Überfällig	Vencido
+Zavarovanje (AO / kasko)	Insurance (liability / comprehensive)	Versicherung (Haftpflicht / Kasko)	Seguro (obligatorio / todo riesgo)
+Zimska oprema je obvezna od 15. 11. do 15. 3. (v zimskih razmerah).	Winter equipment is mandatory from 15 November to 15 March (in winter conditions).	Winterausrüstung ist vom 15. November bis 15. März Pflicht (bei winterlichen Verhältnissen).	El equipamiento de invierno es obligatorio del 15 de noviembre al 15 de marzo (en condiciones invernales).
+Znana težava: {0}	Known issue: {0}	Bekanntes Problem: {0}	Problema conocido: {0}
+danes	today	heute	hoy
+do {0} ({1})	by {0} ({1})	bis {0} ({1})	hasta el {0} ({1})
+glede na vožnjo okoli {0}	at your driving rate around {0}	bei Ihrer Fahrleistung etwa {0}	según su uso, hacia el {0}
+jutri	tomorrow	morgen	mañana
+okoli {0}	around {0}	etwa {0}	hacia {0}
+pred {0} dnevom|pred {0} dnevoma|pred {0} dnevi|pred {0} dnevi	{0} day ago|{0} days ago	vor {0} Tag|vor {0} Tagen	hace {0} día|hace {0} días
+pri {0}	at {0}	bei {0}	a los {0}
+{0} do {1}	{0} to {1}	{0} bis {1}	{0} a {1}
+{0} leto|{0} leti|{0} leta|{0} let	{0} year|{0} years	{0} Jahr|{0} Jahre	{0} año|{0} años
+{0} mes.	{0} mo.	{0} Mon.	{0} meses
+{0} čez	{0} over	{0} überschritten	{0} pasado
+čez {0} dan|čez {0} dneva|čez {0} dni|čez {0} dni	in {0} day|in {0} days	in {0} Tag|in {0} Tagen	en {0} día|en {0} días
+še {0}	{0} left	noch {0}	faltan {0}
+Ali velja za vaše vozilo, potrdi servis po VIN.	Whether it applies to your vehicle is confirmed by a workshop from the VIN.	Ob es Ihr Fahrzeug betrifft, bestätigt eine Werkstatt anhand der FIN.	Si afecta a su vehículo lo confirma un taller con el VIN.
+EU Safety Gate (Evropska komisija): {0} odpoklicev za {1}.	EU Safety Gate (European Commission): {0} recalls for {1}.	EU Safety Gate (Europäische Kommission): {0} Rückrufe für {1}.	EU Safety Gate (Comisión Europea): {0} llamadas a revisión para {1}.
+EU Safety Gate ni dosegljiv: {0}	EU Safety Gate is not reachable: {0}	EU Safety Gate ist nicht erreichbar: {0}	EU Safety Gate no está disponible: {0}
+Električni udar	Electric shock	Stromschlag	Descarga eléctrica
+Kemična nevarnost	Chemical hazard	Chemische Gefahr	Riesgo químico
+Nevarnost poškodb	Risk of injury	Verletzungsgefahr	Riesgo de lesiones
+Nevarnost požara	Fire hazard	Brandgefahr	Riesgo de incendio
+Nobeno ne navaja tega modela in letnika.	None of them names this model and year.	Keiner nennt dieses Modell und Baujahr.	Ninguna menciona este modelo y año.
+Odpoklic	Recall	Rückruf	Llamada a revisión
+Okolje	Environment	Umwelt	Medio ambiente
+Opekline	Burns	Verbrennungen	Quemaduras
+Poškodbe vida	Eye injuries	Augenverletzungen	Lesiones oculares
+Pregledanih {0} evropskih opozoril za vozila, od tega {1} za znamko {2}.	{0} European vehicle alerts checked, {1} of them for the make {2}.	{0} europäische Fahrzeugwarnungen geprüft, davon {1} für die Marke {2}.	Se revisaron {0} alertas europeas de vehículos, {1} de ellas de la marca {2}.
+Ureznine	Cuts	Schnittverletzungen	Cortes
+Znamka in model se ujemata	Make and model match	Marke und Modell stimmen überein	La marca y el modelo coinciden
+distributer	distributor	Händler	distribuidor
+homologacija/tip: {0}	type approval/type: {0}	Typgenehmigung/Typ: {0}	homologación/tipo: {0}
+izdelano {0}	built {0}	gebaut {0}	fabricado en {0}
+izdelava {0}–{1}	built {0}–{1}	gebaut {0}–{1}	fabricado {0}–{1}
+izvaja: {0}	carried out by: {0}	durchgeführt von: {0}	realizado por: {0}
+obdobje izdelave ni navedeno	production period not stated	Bauzeitraum nicht angegeben	periodo de fabricación no indicado
+od {0}	from {0}	ab {0}	desde {0}
+odpoklic vozil pri lastnikih	recall of vehicles from owners	Rückruf der Fahrzeuge bei Haltern	llamada a revisión de vehículos a los propietarios
+pooblaščeni zastopnik	authorised representative	Bevollmächtigter	representante autorizado
+prepoved prodaje	sales ban	Verkaufsverbot	prohibición de venta
+proizvajalec	manufacturer	Hersteller	fabricante
+seznam poročil je prazen	the report list is empty	die Berichtsliste ist leer	la lista de informes está vacía
+seznam poročil ni na voljo	the report list is not available	die Berichtsliste ist nicht verfügbar	la lista de informes no está disponible
+umik s trga	withdrawal from the market	Rücknahme vom Markt	retirada del mercado
+uvoznik	importer	Importeur	importador
+Številka homologacije {0} se ujema s prometnim dovoljenjem (polje K).	Type-approval number {0} matches the registration certificate (field K).	Typgenehmigungsnummer {0} stimmt mit dem Fahrzeugschein (Feld K) überein.	El número de homologación {0} coincide con el permiso de circulación (campo K).
+ADAC statistika okvar	ADAC breakdown statistics	ADAC-Pannenstatistik	Estadística de averías ADAC
+CarComplaints (ZDA)	CarComplaints (US)	CarComplaints (USA)	CarComplaints (EE. UU.)
+EU Safety Gate (odpoklici v EU)	EU Safety Gate (recalls in the EU)	EU Safety Gate (Rückrufe in der EU)	EU Safety Gate (llamadas a revisión en la UE)
+KBA Rückrufe (Nemčija)	KBA recalls (Germany)	KBA-Rückrufe (Deutschland)	Llamadas a revisión KBA (Alemania)
+Nemški forumi (motor-talk)	German forums (motor-talk)	Deutsche Foren (motor-talk)	Foros alemanes (motor-talk)
+Odpoklici in tovarniške napake	Recalls and factory faults	Rückrufe und Werksmängel	Llamadas a revisión y defectos de fábrica
+Proizvajalec: preverjanje odpoklica po VIN	Manufacturer: recall check by VIN	Hersteller: Rückrufprüfung per FIN	Fabricante: comprobar llamadas a revisión por VIN
+Slovenski forumi	Slovenian forums	Slowenische Foren	Foros eslovenos
+TÜV Report (napake na tehničnem pregledu)	TÜV Report (roadworthiness test faults)	TÜV-Report (Mängel bei der Hauptuntersuchung)	TÜV Report (defectos en la inspección técnica)
+Zanesljivost (statistike)	Reliability (statistics)	Zuverlässigkeit (Statistik)	Fiabilidad (estadísticas)
+Znane težave na forumih	Known issues on forums	Bekannte Probleme in Foren	Problemas conocidos en foros
+{0} težave okvara km forum	{0} problems fault km forum	{0} Probleme Defekt km Forum	{0} problemas avería km foro
+Branje na telefonu je brezplačno in deluje brez interneta: pri jasni sliki običajno najde datum, kilometre in VIN, dela in cene pa le približno. Za natančnejše branje vnesite API ključ (Claude ali ChatGPT) v Nastavitvah.	Reading on the phone is free and works offline: with a clear picture it usually finds the date, mileage and VIN, but work and prices only roughly. For more accurate reading enter an API key (Claude or ChatGPT) in Settings.	Das Lesen auf dem Telefon ist kostenlos und funktioniert offline: Bei einem klaren Bild findet es meist Datum, Kilometerstand und FIN, Arbeiten und Preise aber nur ungefähr. Für genaueres Lesen geben Sie in den Einstellungen einen API-Schlüssel (Claude oder ChatGPT) ein.	La lectura en el teléfono es gratuita y funciona sin internet: con una imagen clara suele encontrar la fecha, los kilómetros y el VIN, pero los trabajos y precios solo aproximadamente. Para una lectura más precisa, introduzca una clave API (Claude o ChatGPT) en Ajustes.
+Branje z AI je natančnejše. Branje na telefonu je brezplačno in deluje brez interneta, a dela, cene in priporočila prepozna le približno.	Reading with AI is more accurate. Reading on the phone is free and works offline, but it recognises work, prices and recommendations only roughly.	Das Lesen mit KI ist genauer. Das Lesen auf dem Telefon ist kostenlos und funktioniert offline, erkennt Arbeiten, Preise und Empfehlungen aber nur ungefähr.	La lectura con IA es más precisa. La lectura en el teléfono es gratuita y funciona sin internet, pero reconoce trabajos, precios y recomendaciones solo aproximadamente.
+Nasvet: dokument naj bo raven, dobro osvetljen in naj zapolni sliko.	Tip: the document should be flat, well lit and fill the picture.	Tipp: Das Dokument sollte flach liegen, gut beleuchtet sein und das Bild ausfüllen.	Consejo: el documento debe estar plano, bien iluminado y ocupar toda la imagen.
+Preberi na telefonu (brezplačno)	Read on the phone (free)	Auf dem Telefon lesen (kostenlos)	Leer en el teléfono (gratis)
+Preberi na telefonu (brezplačno, brez AI)	Read on the phone (free, no AI)	Auf dem Telefon lesen (kostenlos, ohne KI)	Leer en el teléfono (gratis, sin IA)
+Preberi s {0}	Read with {0}	Mit {0} lesen	Leer con {0}
+Pri branju z AI se slike pošljejo ponudniku {0} samo za branje tega dokumenta. Shranjene ostanejo le na tem telefonu.	When reading with AI, the pictures are sent to {0} only to read this document. They are stored only on this phone.	Beim Lesen mit KI werden die Bilder nur zum Lesen dieses Dokuments an {0} gesendet. Gespeichert bleiben sie nur auf diesem Telefon.	Al leer con IA, las imágenes se envían a {0} solo para leer este documento. Se guardan únicamente en este teléfono.
+Shrani slike in vpiši ročno	Save the pictures and enter by hand	Bilder speichern und von Hand eingeben	Guardar las imágenes e introducir a mano
+Skeniraj dokument	Scan document	Dokument scannen	Escanear documento
+Slikaj naslednjo stran	Photograph the next page	Nächste Seite fotografieren	Fotografiar la página siguiente
+Slikajte servisni nalog, račun, potrdilo vulkanizerja, zapisnik tehničnega pregleda ali žig v servisni knjižici. Večstranski dokument slikajte stran za stranjo. Lahko izberete tudi slike ali PDF iz telefona.	Photograph a service order, invoice, tyre shop receipt, roadworthiness test report or a stamp in the service book. Photograph a multi-page document page by page. You can also choose pictures or a PDF from the phone.	Fotografieren Sie einen Werkstattauftrag, eine Rechnung, einen Beleg vom Reifenservice, einen HU-Bericht oder einen Stempel im Serviceheft. Mehrseitige Dokumente Seite für Seite fotografieren. Sie können auch Bilder oder ein PDF vom Telefon wählen.	Fotografíe una orden de trabajo, una factura, un recibo del taller de neumáticos, un informe de la ITV o un sello del libro de mantenimiento. Fotografíe un documento de varias páginas página a página. También puede elegir imágenes o un PDF del teléfono.
+AI prebere prometno dovoljenje, VIN, servisne naloge in račune ter poišče servisne intervale proizvajalca. Brez ključa aplikacija deluje z branjem na telefonu, spletnim preverjanjem VIN in splošnimi intervali.	AI reads the registration certificate, VIN, service orders and invoices, and finds the manufacturer's service intervals. Without a key the app works with reading on the phone, online VIN checks and general intervals.	Die KI liest Fahrzeugschein, FIN, Werkstattaufträge und Rechnungen und sucht die Wartungsintervalle des Herstellers. Ohne Schlüssel arbeitet die App mit Lesen auf dem Telefon, Online-FIN-Prüfung und allgemeinen Intervallen.	La IA lee el permiso de circulación, el VIN, las órdenes de trabajo y las facturas, y busca los intervalos de mantenimiento del fabricante. Sin clave la aplicación funciona con lectura en el teléfono, comprobación del VIN en línea e intervalos generales.
+Anthropic API ključ	Anthropic API key	Anthropic-API-Schlüssel	Clave API de Anthropic
+Avto Dnevnik	AutoDiary	AutoDiary	AutoDiary
+Avto Dnevnik je brezplačen in odprtokoden. Podatki o vozilih prihajajo iz javnih baz (NHTSA, EU Safety Gate, Wikipedia).	AutoDiary is free and open source. Vehicle data comes from public databases (NHTSA, EU Safety Gate, Wikipedia).	AutoDiary ist kostenlos und quelloffen. Die Fahrzeugdaten stammen aus öffentlichen Datenbanken (NHTSA, EU Safety Gate, Wikipedia).	AutoDiary es gratuito y de código abierto. Los datos de vehículos proceden de bases públicas (NHTSA, EU Safety Gate, Wikipedia).
+Datoteke ni mogoče prebrati: {0}	The file cannot be read: {0}	Die Datei kann nicht gelesen werden: {0}	No se puede leer el archivo: {0}
+Izvoz ni uspel: {0}	Export failed: {0}	Export fehlgeschlagen: {0}	Falló la exportación: {0}
+Izvozi	Export	Exportieren	Exportar
+Jezik	Language	Sprache	Idioma
+Kdaj naj opomnik preide v "Kmalu" in pošlje obvestilo.	When a reminder turns "Soon" and sends a notification.	Wann eine Erinnerung auf „Bald“ wechselt und eine Benachrichtigung sendet.	Cuándo un recordatorio pasa a «Pronto» y envía una notificación.
+Ključ ustvarite na platform.claude.com (API keys). API se plača ločeno od naročnine Claude.ai: na računu potrebujete dobroimetje (Billing). Za nižje stroške vpišite model claude-haiku-5-5.	Create the key at platform.claude.com (API keys). The API is billed separately from a Claude.ai subscription: the account needs credit (Billing). For lower costs enter the model claude-haiku-5-5.	Erstellen Sie den Schlüssel auf platform.claude.com (API keys). Die API wird getrennt vom Claude.ai-Abo abgerechnet: Das Konto braucht Guthaben (Billing). Für geringere Kosten tragen Sie das Modell claude-haiku-5-5 ein.	Cree la clave en platform.claude.com (API keys). La API se paga aparte de la suscripción a Claude.ai: la cuenta necesita saldo (Billing). Para reducir costes, escriba el modelo claude-haiku-5-5.
+Ključ ustvarite na platform.openai.com (API keys). API se plača ločeno od naročnine ChatGPT Plus: na računu potrebujete dobroimetje (Billing). Model mora podpirati slike; če OpenAI model umakne, tu vpišite novejšega.	Create the key at platform.openai.com (API keys). The API is billed separately from a ChatGPT Plus subscription: the account needs credit (Billing). The model must support images; if OpenAI retires it, enter a newer one here.	Erstellen Sie den Schlüssel auf platform.openai.com (API keys). Die API wird getrennt vom ChatGPT-Plus-Abo abgerechnet: Das Konto braucht Guthaben (Billing). Das Modell muss Bilder unterstützen; wenn OpenAI es einstellt, tragen Sie hier ein neueres ein.	Cree la clave en platform.openai.com (API keys). La API se paga aparte de la suscripción a ChatGPT Plus: la cuenta necesita saldo (Billing). El modelo debe admitir imágenes; si OpenAI lo retira, escriba aquí uno más nuevo.
+Kot telefon	Same as phone	Wie Telefon	Como el teléfono
+Model	Model	Modell	Modelo
+Nastavitve	Settings	Einstellungen	Ajustes
+O aplikaciji	About	Über die App	Acerca de
+Obvestila niso dovoljena. Vklopite jih v nastavitvah telefona za Avto Dnevnik.	Notifications are not allowed. Turn them on for AutoDiary in the phone's settings.	Benachrichtigungen sind nicht erlaubt. Aktivieren Sie sie in den Telefoneinstellungen für AutoDiary.	Las notificaciones no están permitidas. Actívelas para AutoDiary en los ajustes del teléfono.
+OpenAI API ključ	OpenAI API key	OpenAI-API-Schlüssel	Clave API de OpenAI
+Opomniki	Reminders	Erinnerungen	Recordatorios
+Opozori dni prej	Warn days before	Tage vorher warnen	Avisar días antes
+Opozori km prej	Warn km before	Km vorher warnen	Avisar km antes
+Preizkus obvestila	Test notification	Testbenachrichtigung	Notificación de prueba
+Preizkusi obvestilo	Send a test notification	Testbenachrichtigung senden	Enviar notificación de prueba
+Shrani nastavitve	Save settings	Einstellungen speichern	Guardar ajustes
+Spletna stran in posodobitve	Website and updates	Website und Updates	Sitio web y actualizaciones
+Stroški gredo na vaš račun pri izbranem ponudniku: branje dokumenta stane nekaj centov, raziskava intervalov (s spletnim iskanjem) nekoliko več. Pri ponudniku nastavite mesečno omejitev porabe. Ključ je shranjen samo v zasebnem prostoru te aplikacije na tem telefonu.	Costs go to your account with the chosen provider: reading a document costs a few cents, researching intervals (with web search) a bit more. Set a monthly spending limit with the provider. The key is stored only in this app's private storage on this phone.	Die Kosten gehen auf Ihr Konto beim gewählten Anbieter: Das Lesen eines Dokuments kostet einige Cent, die Recherche der Intervalle (mit Websuche) etwas mehr. Legen Sie beim Anbieter ein monatliches Ausgabenlimit fest. Der Schlüssel wird nur im privaten Speicher dieser App auf diesem Telefon gespeichert.	Los costes van a su cuenta del proveedor elegido: leer un documento cuesta unos céntimos, investigar intervalos (con búsqueda web) algo más. Fije un límite de gasto mensual en el proveedor. La clave solo se guarda en el espacio privado de esta aplicación en este teléfono.
+Umetna inteligenca (neobvezno)	Artificial intelligence (optional)	Künstliche Intelligenz (optional)	Inteligencia artificial (opcional)
+Uvoz zamenja VSE trenutne podatke v aplikaciji s podatki iz datoteke. Skenirane slike obstoječih zapisov ostanejo le, če so v kopiji isti zapisi.	Importing replaces ALL current data in the app with the data from the file. Scanned pictures of existing records stay only if the same records are in the backup.	Der Import ersetzt ALLE aktuellen Daten der App durch die Daten aus der Datei. Gescannte Bilder vorhandener Einträge bleiben nur, wenn dieselben Einträge in der Sicherung sind.	La importación sustituye TODOS los datos actuales de la aplicación por los del archivo. Las imágenes escaneadas de los registros existentes solo se conservan si esos mismos registros están en la copia.
+Uvozi	Import	Importieren	Importar
+Uvozim varnostno kopijo?	Import the backup?	Sicherung importieren?	¿Importar la copia de seguridad?
+Varnostna kopija	Backup	Datensicherung	Copia de seguridad
+Varnostna kopija shranjena.	Backup saved.	Sicherung gespeichert.	Copia de seguridad guardada.
+Vsi podatki so samo na tem telefonu. Izvoz shrani vozila in zgodovino v datoteko JSON (brez skeniranih slik). Shranite jo npr. na Google Drive ali OneDrive.	All data is only on this phone. Export saves the vehicles and history to a JSON file (without scanned pictures). Keep it on e.g. Google Drive or OneDrive.	Alle Daten sind nur auf diesem Telefon. Der Export speichert Fahrzeuge und Verlauf in einer JSON-Datei (ohne gescannte Bilder). Bewahren Sie sie z. B. auf Google Drive oder OneDrive auf.	Todos los datos están solo en este teléfono. La exportación guarda los vehículos y el historial en un archivo JSON (sin imágenes escaneadas). Guárdelo, p. ej., en Google Drive o OneDrive.
+Zamenjaj podatke	Replace data	Daten ersetzen	Sustituir datos
+dni	days	Tage	días
+Datoteke ni mogoče odpreti.	The file cannot be opened.	Die Datei kann nicht geöffnet werden.	No se puede abrir el archivo.
+PDF je prevelik (največ 20 MB).	The PDF is too large (20 MB at most).	Das PDF ist zu groß (höchstens 20 MB).	El PDF es demasiado grande (20 MB como máximo).
+Slike ni mogoče prebrati.	The picture cannot be read.	Das Bild kann nicht gelesen werden.	No se puede leer la imagen.
+Brez povezave: {0}	Offline: {0}	Offline: {0}	Sin conexión: {0}
+Država proizvodnje	Country of manufacture	Herstellungsland	País de fabricación
+Generacija iz kode v VIN	Generation from the VIN code	Generation aus dem FIN-Code	Generación según el código del VIN
+Kontrolna številka (9. znak)	Check digit (character 9)	Prüfziffer (9. Zeichen)	Dígito de control (carácter 9)
+Modelno leto (10. znak)	Model year (character 10)	Modelljahr (10. Zeichen)	Año del modelo (carácter 10)
+NHTSA vPIC ni dosegljiva: {0}	NHTSA vPIC is not reachable: {0}	NHTSA vPIC ist nicht erreichbar: {0}	NHTSA vPIC no está disponible: {0}
+Ocene varnosti NHTSA niso dosegljive.	NHTSA safety ratings are not available.	NHTSA-Sicherheitsbewertungen sind nicht erreichbar.	Las calificaciones de seguridad NHTSA no están disponibles.
+Ocene varnosti NHTSA: model ni bil testiran v ZDA (preverite Euro NCAP).	NHTSA safety ratings: the model was not tested in the US (check Euro NCAP).	NHTSA-Sicherheitsbewertung: Das Modell wurde in den USA nicht getestet (siehe Euro NCAP).	Calificaciones de seguridad NHTSA: el modelo no se probó en EE. UU. (consulte Euro NCAP).
+Ocene varnosti NHTSA: {0}	NHTSA safety ratings: {0}	NHTSA-Sicherheitsbewertung: {0}	Calificaciones de seguridad NHTSA: {0}
+Ocene varnosti: manjka letnik.	Safety ratings: the year is missing.	Sicherheitsbewertung: Baujahr fehlt.	Calificaciones de seguridad: falta el año.
+Opisni del VDS (4.–9. znak)	Descriptor section VDS (characters 4–9)	Beschreibender Teil VDS (4.–9. Zeichen)	Sección descriptiva VDS (caracteres 4–9)
+Oznaka tovarne (11. znak)	Plant code (character 11)	Werkscode (11. Zeichen)	Código de la planta (carácter 11)
+Proizvajalec (WMI)	Manufacturer (WMI)	Hersteller (WMI)	Fabricante (WMI)
+Serijska številka (12.–17. znak)	Serial number (characters 12–17)	Seriennummer (12.–17. Zeichen)	Número de serie (caracteres 12–17)
+VIN (brez povezave)	VIN (offline)	FIN (offline)	VIN (sin conexión)
+Wikipedia ni dosegljiva.	Wikipedia is not reachable.	Wikipedia ist nicht erreichbar.	Wikipedia no está disponible.
+Wikipedia: ni članka za ta model.	Wikipedia: no article for this model.	Wikipedia: kein Artikel zu diesem Modell.	Wikipedia: no hay artículo de este modelo.
+Za ocene varnosti in opis modela manjkata znamka in model.	The make and model are needed for safety ratings and the model description.	Für Sicherheitsbewertung und Modellbeschreibung fehlen Marke und Modell.	Faltan la marca y el modelo para las calificaciones de seguridad y la descripción del modelo.
+brez skupne ocene	no overall rating	keine Gesamtbewertung	sin calificación global
+negotovo pri tej znamki	uncertain for this make	bei dieser Marke unsicher	dudoso en esta marca
+ni uporabljena (običajno pri evropskih vozilih)	not used (usual on European vehicles)	nicht verwendet (bei europäischen Fahrzeugen üblich)	no se usa (habitual en vehículos europeos)
+pravilna	correct	korrekt	correcto
+se ne ujema (preverite VIN)	does not match (check the VIN)	stimmt nicht (FIN prüfen)	no coincide (compruebe el VIN)
+{0}/5 zvezdic	{0}/5 stars	{0}/5 Sterne	{0}/5 estrellas
+ · približno {0} na leto	 · about {0} per year	 · etwa {0} pro Jahr	 · unos {0} al año
+Letnik	Year	Baujahr	Año
+Moč	Power	Leistung	Potencia
+Ni aplikacije za koledar.	No calendar app.	Keine Kalender-App.	No hay aplicación de calendario.
+Ni podatka o kilometrih.	No mileage data.	Keine Kilometerangabe.	Sin datos de kilometraje.
+Ni zapisov.	No records.	Keine Einträge.	No hay registros.
+Nobeno opravilo ni zapadlo ali kmalu na vrsti.	Nothing is overdue or due soon.	Nichts ist überfällig oder bald fällig.	Nada está vencido ni próximo.
+Nov vnos	New entry	Neuer Eintrag	Nueva entrada
+Novo stanje	New reading	Neuer Stand	Nuevo kilometraje
+Ocena danes: {0}	Estimate today: {0}	Schätzung heute: {0}	Estimación hoy: {0}
+Podatki	Data	Daten	Datos
+Preverjeno, skrij	Checked, hide	Geprüft, ausblenden	Revisado, ocultar
+Prikaži samo opravila, ki zahtevajo pozornost	Show only items that need attention	Nur Punkte anzeigen, die Aufmerksamkeit brauchen	Mostrar solo lo que requiere atención
+Prikaži vse (tudi v redu in brez podatkov)	Show all (including OK and no data)	Alle anzeigen (auch in Ordnung und ohne Daten)	Mostrar todo (también correcto y sin datos)
+Prostornina	Displacement	Hubraum	Cilindrada
+Prva registracija	First registration	Erstzulassung	Primera matriculación
+Raziskaj s {0}	Research with {0}	Mit {0} recherchieren	Investigar con {0}
+Raziskaj znova	Research again	Erneut recherchieren	Investigar de nuevo
+Raziskano {0}	Researched {0}	Recherchiert {0}	Investigado {0}
+Različica	Variant	Variante	Versión
+Registracija do	Registration until	Zulassung bis	Matriculación hasta
+Registrska oznaka	Registration plate	Kennzeichen	Matrícula
+Ročni vnos	Manual entry	Manuelle Eingabe	Entrada manual
+Shrani	Save	Speichern	Guardar
+Skeniraj servisni nalog / račun	Scan service order / invoice	Werkstattauftrag / Rechnung scannen	Escanear orden de trabajo / factura
+Stroški skupaj	Total costs	Gesamtkosten	Costes totales
+Tapnite "Nov vnos" in slikajte servisni nalog, račun vulkanizerja ali zapisnik tehničnega pregleda.	Tap "New entry" and photograph a service order, a tyre shop invoice or a roadworthiness test report.	Tippen Sie auf „Neuer Eintrag“ und fotografieren Sie einen Werkstattauftrag, eine Reifenrechnung oder einen HU-Bericht.	Toque «Nueva entrada» y fotografíe una orden de trabajo, una factura del taller de neumáticos o un informe de la ITV.
+Težave	Issues	Probleme	Problemas
+Uporabljajo se splošni intervali. {0} lahko poišče intervale proizvajalca za točno ta model in motor.	General intervals are used. {0} can find the manufacturer's intervals for exactly this model and engine.	Es werden allgemeine Intervalle verwendet. {0} kann die Herstellerintervalle für genau dieses Modell und diesen Motor suchen.	Se usan intervalos generales. {0} puede buscar los intervalos del fabricante para este modelo y motor exactos.
+Uredi intervale	Edit intervals	Intervalle bearbeiten	Editar intervalos
+Uredi vozilo	Edit vehicle	Fahrzeug bearbeiten	Editar vehículo
+V koledar	Add to calendar	In den Kalender	Añadir al calendario
+Vse	All	Alle	Todo
+Vse je v redu	All OK	Alles in Ordnung	Todo en orden
+Zadnje menjave	Latest replacements	Letzte Wechsel	Últimos cambios
+Zadnji ročni vpis: {0} ({1})	Last manual entry: {0} ({1})	Letzte manuelle Eingabe: {0} ({1})	Última anotación manual: {0} ({1})
+Zavarovanje do	Insurance until	Versicherung bis	Seguro hasta
+Znamka in model	Make and model	Marke und Modell	Marca y modelo
+apr	Apr	Apr.	abr.
+avg	Aug	Aug.	ago.
+celoletne	all-season	Ganzjahresreifen	todo tiempo
+dec	Dec	Dez.	dic.
+feb	Feb	Feb.	feb.
+jan	Jan	Jan.	ene.
+jul	Jul	Juli	jul.
+jun	Jun	Juni	jun.
+kmalu na vrsti	due soon	bald fällig	próximo
+letne in zimske	summer and winter	Sommer- und Winterreifen	verano e invierno
+maj	May	Mai	may.
+mar	Mar	März	mar.
+nov	Nov	Nov.	nov.
+ocena km	estimated km	geschätzte km	km estimados
+odpoklici	recalls	Rückrufe	llamadas a revisión
+okt	Oct	Okt.	oct.
+sep	Sep	Sep.	sept.
+stroški skupaj	total costs	Gesamtkosten	costes totales
+zapadlo	overdue	überfällig	vencido
+zapisov	records	Einträge	registros
+{0} ccm	{0} cc	{0} cm³	{0} cc
+{0} stran dokumenta|{0} strani dokumenta|{0} strani dokumenta|{0} strani dokumenta	{0} document page|{0} document pages	{0} Dokumentseite|{0} Dokumentseiten	{0} página del documento|{0} páginas del documento
+Še ni servisnih zapisov. Tapnite "Nov vnos" in slikajte zadnji servisni nalog ali račun, da se izračunajo naslednji roki.	No service records yet. Tap "New entry" and photograph your last service order or invoice so the next dates can be calculated.	Noch keine Serviceeinträge. Tippen Sie auf „Neuer Eintrag“ und fotografieren Sie den letzten Werkstattauftrag oder die letzte Rechnung, damit die nächsten Termine berechnet werden.	Aún no hay registros de mantenimiento. Toque «Nueva entrada» y fotografíe la última orden de trabajo o factura para que se calculen las próximas fechas.
+Še ni zapisov	No records yet	Noch keine Einträge	Aún no hay registros
+še {0} del	{0} more items	noch {0} Arbeiten	{0} trabajos más
+, ocene varnosti	, safety ratings	, Sicherheitsbewertung	, calificaciones de seguridad
+, opis modela	, model description	, Modellbeschreibung	, descripción del modelo
+. Po shranjevanju so v zavihku Podatki.	. After saving they are in the Data tab.	. Nach dem Speichern finden Sie sie im Tab Daten.	. Tras guardar están en la pestaña Datos.
+Dekoder se odpre v aplikaciji, sam vpiše VIN in prevzame rezultat. Če stran tega ne dovoli, rezultat kopirajte in tapnite "Prilepi rezultat".	The decoder opens in the app, enters the VIN itself and takes over the result. If the page does not allow this, copy the result and tap "Paste result".	Der Decoder öffnet sich in der App, trägt die FIN selbst ein und übernimmt das Ergebnis. Erlaubt die Seite das nicht, kopieren Sie das Ergebnis und tippen Sie auf „Ergebnis einfügen“.	El decodificador se abre en la aplicación, escribe el VIN y recoge el resultado. Si la página no lo permite, copie el resultado y toque «Pegar resultado».
+Hitri vnos	Quick entry	Schnelleingabe	Entrada rápida
+Iskanje Google	Google search	Google-Suche	Búsqueda en Google
+Iz VIN-a brezplačno pridobim znamko, model, letnik, motor in še več.	From the VIN I get the make, model, year, engine and more for free.	Aus der FIN ermittle ich kostenlos Marke, Modell, Baujahr, Motor und mehr.	Con el VIN obtengo gratis la marca, el modelo, el año, el motor y más.
+Iz teh podatkov nastanejo opomniki za registracijo, zavarovanje in pnevmatike.	These dates create the reminders for registration, insurance and tyres.	Aus diesen Angaben entstehen die Erinnerungen für Zulassung, Versicherung und Reifen.	Con estos datos se crean los recordatorios de matriculación, seguro y neumáticos.
+Izbrišem vozilo?	Delete the vehicle?	Fahrzeug löschen?	¿Borrar el vehículo?
+Izklopite za celoletne pnevmatike.	Turn off for all-season tyres.	Für Ganzjahresreifen ausschalten.	Desactívelo si usa neumáticos todo tiempo.
+Motor (npr. 2.0 TDI)	Engine (e.g. 2.0 TDI)	Motor (z. B. 2.0 TDI)	Motor (p. ej., 2.0 TDI)
+Ni brskalnika.	No browser.	Kein Browser.	No hay navegador.
+Novo vozilo	New vehicle	Neues Fahrzeug	Nuevo vehículo
+Oznaka motorja	Engine code	Motorkennbuchstaben	Código de motor
+Preberi podatke na telefonu (brezplačno)	Read data on the phone (free)	Daten auf dem Telefon lesen (kostenlos)	Leer datos en el teléfono (gratis)
+Preberi podatke s {0}	Read data with {0}	Daten mit {0} lesen	Leer datos con {0}
+Pridobi podatke iz VIN	Get data from the VIN	Daten aus der FIN holen	Obtener datos del VIN
+Prilepi rezultat	Paste result	Ergebnis einfügen	Pegar resultado
+Različica / generacija	Variant / generation	Variante / Generation	Versión / generación
+Registracija / tehnični pregled velja do	Registration / roadworthiness test valid until	Zulassung / HU gültig bis	Matriculación / ITV válida hasta
+Sezonska menjava pnevmatik	Seasonal tyre change	Saisonaler Reifenwechsel	Cambio de neumáticos de temporada
+Shrani vozilo	Save vehicle	Fahrzeug speichern	Guardar vehículo
+Slikaj dokument	Photograph document	Dokument fotografieren	Fotografiar documento
+Slikajte dokument ali vpišite VIN, ostalo izpolnim sam.	Photograph a document or enter the VIN, I fill in the rest.	Fotografieren Sie ein Dokument oder geben Sie die FIN ein, den Rest fülle ich aus.	Fotografíe un documento o escriba el VIN, yo completo el resto.
+Slikajte prometno dovoljenje, tablico z VIN (pod vetrobranskim steklom, na stebričku vrat) ali števec kilometrov. Aplikacija prebere podatke in izpolni polja spodaj, ki jih nato preverite.	Photograph the registration certificate, the VIN plate (under the windscreen, on the door pillar) or the odometer. The app reads the data and fills in the fields below for you to check.	Fotografieren Sie den Fahrzeugschein, das FIN-Schild (unter der Windschutzscheibe, an der Türsäule) oder den Kilometerzähler. Die App liest die Daten und füllt die Felder unten aus, die Sie dann prüfen.	Fotografíe el permiso de circulación, la placa del VIN (bajo el parabrisas, en el pilar de la puerta) o el cuentakilómetros. La aplicación lee los datos y rellena los campos de abajo para que los revise.
+Spletni dekoderji	Online decoders	Online-Decoder	Decodificadores online
+Stanje in roki	Status and dates	Stand und Termine	Estado y fechas
+Trenutni kilometri	Current mileage	Aktueller Kilometerstand	Kilometraje actual
+VIN (17 znakov)	VIN (17 characters)	FIN (17 Zeichen)	VIN (17 caracteres)
+VIN (številka šasije)	VIN (chassis number)	FIN (Fahrgestellnummer)	VIN (número de bastidor)
+VIN decoder {0}	VIN decoder {0}	FIN-Decoder {0}	Decodificador VIN {0}
+VIN kopiran: prilepite ga na strani	VIN copied: paste it on the page	FIN kopiert: auf der Seite einfügen	VIN copiado: péguelo en la página
+Vozilo {0} in vsa njegova zgodovina (tudi skenirani dokumenti) bodo izbrisani s telefona. Tega ni mogoče razveljaviti.	Vehicle {0} and all its history (including scanned documents) will be deleted from the phone. This cannot be undone.	Fahrzeug {0} und sein gesamter Verlauf (auch gescannte Dokumente) werden vom Telefon gelöscht. Das kann nicht rückgängig gemacht werden.	El vehículo {0} y todo su historial (también los documentos escaneados) se borrarán del teléfono. No se puede deshacer.
+Zavarovanje velja do	Insurance valid until	Versicherung gültig bis	Seguro válido hasta
+Zbranih {0} podatkov	{0} details collected	{0} Angaben gesammelt	{0} datos reunidos
+Znamka	Make	Marke	Marca
+carVertical (osnovni podatki)	carVertical (basic data)	carVertical (Basisdaten)	carVertical (datos básicos)
+ccm	cc	cm³	cc
+Dodaj vozilo	Add vehicle	Fahrzeug hinzufügen	Añadir vehículo
+Dodajte svoje prvo vozilo	Add your first vehicle	Fügen Sie Ihr erstes Fahrzeug hinzu	Añada su primer vehículo
+Kmalu: {0}	Soon: {0}	Bald: {0}	Pronto: {0}
+Moja vozila	My vehicles	Meine Fahrzeuge	Mis vehículos
+Odpoklici: {0}	Recalls: {0}	Rückrufe: {0}	Llamadas a revisión: {0}
+Opomniki in odpoklici	Reminders and recalls	Erinnerungen und Rückrufe	Recordatorios y llamadas a revisión
+Podatki o vozilu brez tipkanja, brezplačno	Vehicle data without typing, for free	Fahrzeugdaten ohne Tippen, kostenlos	Datos del vehículo sin teclear, gratis
+Servis, pnevmatike, registracija, evropski odpoklici	Service, tyres, registration, European recalls	Service, Reifen, Zulassung, europäische Rückrufe	Mantenimiento, neumáticos, matriculación, llamadas a revisión europeas
+Servisna zgodovina	Service history	Servicehistorie	Historial de mantenimiento
+Slikajte nalog ali račun, besedilo prebere telefon	Photograph an order or invoice, the phone reads the text	Auftrag oder Rechnung fotografieren, das Telefon liest den Text	Fotografíe una orden o factura, el teléfono lee el texto
+VIN in prometno dovoljenje	VIN and registration certificate	FIN und Fahrzeugschein	VIN y permiso de circulación
+Vpišite VIN ali slikajte prometno dovoljenje. Nato slikajte servisne naloge, aplikacija pa sestavi zgodovino in vas opomni na servis, pnevmatike in registracijo.	Enter the VIN or photograph the registration certificate. Then photograph service orders, and the app builds the history and reminds you of service, tyres and registration.	Geben Sie die FIN ein oder fotografieren Sie den Fahrzeugschein. Fotografieren Sie dann Werkstattaufträge; die App erstellt den Verlauf und erinnert Sie an Service, Reifen und Zulassung.	Escriba el VIN o fotografíe el permiso de circulación. Después fotografíe las órdenes de trabajo y la aplicación crea el historial y le recuerda el mantenimiento, los neumáticos y la matriculación.
+Vse v redu	All OK	Alles in Ordnung	Todo en orden
+Zapadlo: {0}	Overdue: {0}	Überfällig: {0}	Vencido: {0}
+Afrika	Africa	Afrika	África
+Avstrija	Austria	Österreich	Austria
+Azija	Asia	Asien	Asia
+Evropa	Europe	Europa	Europa
+Finska	Finland	Finnland	Finlandia
+Francija	France	Frankreich	Francia
+Indija	India	Indien	India
+Italija	Italy	Italien	Italia
+Japonska	Japan	Japan	Japón
+Južna Amerika	South America	Südamerika	Sudamérica
+Južna Koreja	South Korea	Südkorea	Corea del Sur
+Kanada	Canada	Kanada	Canadá
+Kitajska	China	China	China
+Madžarska	Hungary	Ungarn	Hungría
+Mehika	Mexico	Mexiko	México
+Mercedes-Benz gospodarska vozila	Mercedes-Benz commercial vehicles	Mercedes-Benz Nutzfahrzeuge	Mercedes-Benz vehículos comerciales
+Nemčija	Germany	Deutschland	Alemania
+Neznan proizvajalec	Unknown manufacturer	Unbekannter Hersteller	Fabricante desconocido
+Oceanija	Oceania	Ozeanien	Oceanía
+Romunija	Romania	Rumänien	Rumanía
+Severna Amerika	North America	Nordamerika	Norteamérica
+Slovaška	Slovakia	Slowakei	Eslovaquia
+Turčija	Turkey	Türkei	Turquía
+VIN mora imeti 17 znakov (ima {0}).	The VIN must have 17 characters (it has {0}).	Die FIN muss 17 Zeichen haben (sie hat {0}).	El VIN debe tener 17 caracteres (tiene {0}).
+VIN vsebuje nedovoljene znake.	The VIN contains characters that are not allowed.	Die FIN enthält unzulässige Zeichen.	El VIN contiene caracteres no permitidos.
+Velika Britanija	United Kingdom	Großbritannien	Reino Unido
+Volkswagen gospodarska vozila	Volkswagen commercial vehicles	Volkswagen Nutzfahrzeuge	Volkswagen vehículos comerciales
+ZDA	USA	USA	EE. UU.
+letnik verjetno {0}	probably model year {0}	Modelljahr wahrscheinlich {0}	probablemente año {0}
+Češka	Czech Republic	Tschechien	Chequia
+Španija	Spain	Spanien	España
+Švedska	Sweden	Schweden	Suecia
+Švedska / Finska	Sweden / Finland	Schweden / Finnland	Suecia / Finlandia
+ABS	ABS	ABS	ABS
+Baterija (kWh)	Battery (kWh)	Batterie (kWh)	Batería (kWh)
+Blazine za kolena	Knee airbags	Knieairbags	Airbags de rodilla
+Dnevne luči	Daytime running lights	Tagfahrlicht	Luces de circulación diurna
+Drugo gorivo	Secondary fuel	Zweiter Kraftstoff	Combustible secundario
+Drugo o motorju	Other engine details	Weitere Motordaten	Otros datos del motor
+Elektrifikacija	Electrification	Elektrifizierung	Electrificación
+Infozabavni sistem	Infotainment	Infotainment	Infoentretenimiento
+Izvedba	Trim	Ausstattungslinie	Acabado
+Izvedba 2	Trim 2	Ausstattungslinie 2	Acabado 2
+Kolotek (in)	Track width (in)	Spurweite (in)	Ancho de vía (in)
+Krmiljenje ventilov	Valve train	Ventilsteuerung	Distribución
+Masa praznega vozila (lb)	Curb weight (lb)	Leergewicht (lb)	Peso en vacío (lb)
+Medosna razdalja (in)	Wheelbase (in)	Radstand (in)	Batalla (in)
+Moč (KM, SAE)	Power (hp, SAE)	Leistung (PS, SAE)	Potencia (CV, SAE)
+Moč (kW)	Power (kW)	Leistung (kW)	Potencia (kW)
+Nadzor mrtvega kota	Blind spot monitoring	Totwinkel-Assistent	Vigilancia del ángulo muerto
+Nadzor tlaka v pnevmatikah	Tyre pressure monitoring	Reifendruckkontrolle	Control de presión de neumáticos
+Nadzor zdrsa	Traction control	Traktionskontrolle	Control de tracción
+Najdeno v spletni bazi NHTSA.	Found in the NHTSA online database.	In der NHTSA-Onlinedatenbank gefunden.	Encontrado en la base online de NHTSA.
+Največja masa (razred ZDA)	Maximum mass (US class)	Höchstmasse (US-Klasse)	Masa máxima (clase EE. UU.)
+Opomba	Note	Hinweis	Nota
+Opozorilo pred trkom	Forward collision warning	Kollisionswarnung	Aviso de colisión frontal
+Opozorilo za prečni promet zadaj	Rear cross traffic alert	Querverkehrswarner hinten	Alerta de tráfico cruzado trasero
+Opozorilo za zapustitev pasu	Lane departure warning	Spurverlassenswarnung	Aviso de salida de carril
+Osnovna cena (USD)	Base price (USD)	Grundpreis (USD)	Precio base (USD)
+Platišča spredaj (in)	Front wheels (in)	Felgen vorne (in)	Llantas delanteras (in)
+Platišča zadaj (in)	Rear wheels (in)	Felgen hinten (in)	Llantas traseras (in)
+Pogon	Drive	Antrieb	Tracción
+Pomoč pri parkiranju	Parking assist	Parkassistent	Asistente de aparcamiento
+Prilagodljive dolge luči	Adaptive high beams	Adaptives Fernlicht	Luces largas adaptativas
+Prilagodljivi tempomat	Adaptive cruise control	Adaptiver Tempomat	Control de crucero adaptativo
+Proizvajalec motorja	Engine manufacturer	Motorhersteller	Fabricante del motor
+Prostornina (ccm)	Displacement (cc)	Hubraum (cm³)	Cilindrada (cc)
+Prostornina (l)	Displacement (l)	Hubraum (l)	Cilindrada (l)
+Razporeditev valjev	Cylinder layout	Zylinderanordnung	Disposición de los cilindros
+Samodejno zaviranje v sili	Automatic emergency braking	Notbremsassistent	Frenada automática de emergencia
+Serija	Series	Baureihe	Serie
+Serija 2	Series 2	Baureihe 2	Serie 2
+Spletna baza (NHTSA) tega VIN-a ne pozna. Pogosto pri vozilih za evropski trg.	The online database (NHTSA) does not know this VIN. Common for vehicles for the European market.	Die Onlinedatenbank (NHTSA) kennt diese FIN nicht. Häufig bei Fahrzeugen für den europäischen Markt.	La base online (NHTSA) no conoce este VIN. Es habitual en vehículos del mercado europeo.
+Spletna baza NHTSA pozna le del podatkov.	The NHTSA online database knows only part of the data.	Die NHTSA-Onlinedatenbank kennt nur einen Teil der Daten.	La base online de NHTSA solo conoce parte de los datos.
+Spletna baza VIN je vrnila nepričakovan odgovor.	The online VIN database returned an unexpected answer.	Die Online-FIN-Datenbank hat eine unerwartete Antwort geliefert.	La base de VIN online devolvió una respuesta inesperada.
+Spletna baza VIN ni dosegljiva (HTTP {0}).	The online VIN database is not reachable (HTTP {0}).	Die Online-FIN-Datenbank ist nicht erreichbar (HTTP {0}).	La base de VIN online no está disponible (HTTP {0}).
+Stranske zračne blazine	Side airbags	Seitenairbags	Airbags laterales
+Tovarna (država)	Plant (country)	Werk (Land)	Fábrica (país)
+Tovarna (mesto)	Plant (city)	Werk (Stadt)	Fábrica (ciudad)
+Tovarna (podjetje)	Plant (company)	Werk (Unternehmen)	Fábrica (empresa)
+Tovarna (regija)	Plant (region)	Werk (Region)	Fábrica (región)
+Tovarna: {0}.	Plant: {0}.	Werk: {0}.	Fábrica: {0}.
+Vbrizg goriva	Fuel injection	Kraftstoffeinspritzung	Inyección de combustible
+Vir: NHTSA vPIC (brezplačna spletna baza).	Source: NHTSA vPIC (free online database).	Quelle: NHTSA vPIC (kostenlose Onlinedatenbank).	Fuente: NHTSA vPIC (base online gratuita).
+Vrsta baterije	Battery type	Batterietyp	Tipo de batería
+Vrsta vozila	Vehicle type	Fahrzeugtyp	Tipo de vehículo
+Vrste sedežev	Seat types	Sitzarten	Tipos de asiento
+Vžig brez ključa	Keyless ignition	Schlüssellose Zündung	Arranque sin llave
+Zategovalniki pasov	Belt pretensioners	Gurtstraffer	Pretensores de cinturón
+Zavese	Curtain airbags	Kopfairbags	Airbags de cortina
+Zaviranje za pešce	Pedestrian braking	Fußgänger-Notbremsung	Frenada ante peatones
+Zavorni sistem	Brake system	Bremssystem	Sistema de frenos
+Zračne blazine spredaj	Front airbags	Frontairbags	Airbags frontales
+bencin	petrol	Benzin	gasolina
+da	yes	ja	sí
+dizel	diesel	Diesel	diésel
+elektrika	electric	elektrisch	eléctrico
+hibrid	hybrid	Hybrid	híbrido
+ne	no	nein	no
+opcijsko	optional	optional	opcional
+standardno	standard	serienmäßig	de serie
+{0}-stopenjski	{0}-speed	{0}-Gang	de {0} velocidades
+Število prestav	Number of gears	Anzahl der Gänge	Número de marchas
+Število sedežev	Number of seats	Anzahl der Sitze	Número de asientos
+Število valjev	Number of cylinders	Anzahl der Zylinder	Número de cilindros
+Število vrat	Number of doors	Anzahl der Türen	Número de puertas
+Žarometi (vir svetlobe)	Headlights (light source)	Scheinwerfer (Lichtquelle)	Faros (fuente de luz)
+Na strani je {0} podatkov ({1} osnovnih). {2}	The page has {0} details ({1} basic). {2}	Die Seite hat {0} Angaben ({1} Basisangaben). {2}	La página tiene {0} datos ({1} básicos). {2}
+Odpiram stran …	Opening the page …	Seite wird geöffnet …	Abriendo la página …
+Polja za VIN nisem našel. Prilepite VIN na strani (že je kopiran).	I did not find the VIN field. Paste the VIN on the page (it is already copied).	Das FIN-Feld wurde nicht gefunden. Fügen Sie die FIN auf der Seite ein (sie ist schon kopiert).	No encontré el campo del VIN. Pegue el VIN en la página (ya está copiado).
+Prevzemi podatke	Take over data	Daten übernehmen	Importar datos
+VIN vpisan, čakam na rezultat …	VIN entered, waiting for the result …	FIN eingetragen, warte auf das Ergebnis …	VIN escrito, esperando el resultado …
+VIN vpisan. Če se rezultat ne prikaže, tapnite gumb za iskanje na strani.	VIN entered. If the result does not appear, tap the search button on the page.	FIN eingetragen. Wenn das Ergebnis nicht erscheint, tippen Sie auf der Seite auf die Suchtaste.	VIN escrito. Si no aparece el resultado, toque el botón de búsqueda de la página.
+Vpiši VIN	Enter VIN	FIN eintragen	Escribir VIN
+Oznaka motorja (P.5)	Engine code (P.5)	Motorkennbuchstaben (P.5)	Código de motor (P.5)

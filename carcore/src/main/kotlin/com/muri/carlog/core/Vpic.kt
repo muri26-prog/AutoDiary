@@ -31,7 +31,7 @@ object VpicClient {
             setRequestProperty("Accept", "application/json")
         }
         try {
-            if (conn.responseCode != 200) return@withContext VinLookup(null, "Spletna baza VIN ni dosegljiva (HTTP ${conn.responseCode}).")
+            if (conn.responseCode != 200) return@withContext VinLookup(null, tr("Spletna baza VIN ni dosegljiva (HTTP {0}).", conn.responseCode))
             parse(conn.inputStream.bufferedReader().use { it.readText() })
         } finally {
             conn.disconnect()
@@ -41,12 +41,12 @@ object VpicClient {
     fun parse(text: String): VinLookup {
         val root = runCatching { Json.parseToJsonElement(text) as? JsonObject }.getOrNull()
         val r = (root?.get("Results") as? JsonArray)?.firstOrNull() as? JsonObject
-            ?: return VinLookup(null, "Spletna baza VIN je vrnila nepričakovan odgovor.")
+            ?: return VinLookup(null, tr("Spletna baza VIN je vrnila nepričakovan odgovor."))
 
         val make = r.s("Make").titleCase()
         val model = r.s("Model")
         if (make.isBlank() && model.isBlank()) {
-            return VinLookup(null, "Spletna baza (NHTSA) tega VIN-a ne pozna. Pogosto pri vozilih za evropski trg.")
+            return VinLookup(null, tr("Spletna baza (NHTSA) tega VIN-a ne pozna. Pogosto pri vozilih za evropski trg."))
         }
         val kw = r.s("EngineKW").toDoubleOrNull()?.toInt()
             ?: r.s("EngineHP").toDoubleOrNull()?.let { (it * 0.7457).toInt() }
@@ -57,7 +57,7 @@ object VpicClient {
             r.s("EngineConfiguration").ifBlank { null }?.let { cfg -> r.s("EngineCylinders").ifBlank { null }?.let { "$cfg $it" } ?: cfg },
             kw?.let { "$it kW" },
         ).joinToString(" ")
-        val transmission = listOf(r.s("TransmissionStyle"), r.s("TransmissionSpeeds").ifBlank { null }?.let { "$it-stopenjski" }.orEmpty())
+        val transmission = listOf(r.s("TransmissionStyle"), r.s("TransmissionSpeeds").ifBlank { null }?.let { tr("{0}-stopenjski", it) }.orEmpty())
             .filter { it.isNotBlank() }.joinToString(", ")
         val info = VehicleInfo(
             make = make,
@@ -70,13 +70,13 @@ object VpicClient {
             powerKw = kw,
             displacementCcm = ccm,
             transmission = transmission,
-            notes = "Vir: NHTSA vPIC (brezplačna spletna baza)." +
-                r.s("PlantCountry").ifBlank { null }?.let { " Tovarna: ${it.titleCase()}." }.orEmpty(),
+            notes = tr("Vir: NHTSA vPIC (brezplačna spletna baza).") +
+                r.s("PlantCountry").ifBlank { null }?.let { " " + tr("Tovarna: {0}.", it.titleCase()) }.orEmpty(),
             specs = specs(r),
             specsSource = SOURCE,
         )
         val found = listOf(info.make, info.model, info.year?.toString(), info.engine).count { !it.isNullOrBlank() }
-        return VinLookup(info, if (found >= 3) "Najdeno v spletni bazi NHTSA." else "Spletna baza NHTSA pozna le del podatkov.")
+        return VinLookup(info, if (found >= 3) tr("Najdeno v spletni bazi NHTSA.") else tr("Spletna baza NHTSA pozna le del podatkov."))
     }
 
     /** Every filled-in field of the answer, with Slovenian labels for the known ones. */
@@ -94,41 +94,41 @@ object VpicClient {
     )
 
     private val LABELS = linkedMapOf(
-        "Manufacturer" to "Proizvajalec", "VehicleType" to "Vrsta vozila", "BodyClass" to "Karoserija",
-        "Series" to "Serija", "Series2" to "Serija 2", "Trim" to "Izvedba", "Trim2" to "Izvedba 2",
-        "Doors" to "Število vrat", "Seats" to "Število sedežev", "SeatRows" to "Vrste sedežev",
-        "DriveType" to "Pogon", "EngineModel" to "Oznaka motorja", "EngineManufacturer" to "Proizvajalec motorja",
-        "EngineConfiguration" to "Razporeditev valjev", "EngineCylinders" to "Število valjev",
-        "DisplacementCC" to "Prostornina (ccm)", "DisplacementL" to "Prostornina (l)",
-        "EngineKW" to "Moč (kW)", "EngineHP" to "Moč (KM, SAE)", "FuelTypePrimary" to "Gorivo",
-        "FuelTypeSecondary" to "Drugo gorivo", "FuelInjectionType" to "Vbrizg goriva", "Turbo" to "Turbo",
-        "ValveTrainDesign" to "Krmiljenje ventilov", "OtherEngineInfo" to "Drugo o motorju",
-        "ElectrificationLevel" to "Elektrifikacija", "BatteryKWh" to "Baterija (kWh)", "BatteryType" to "Vrsta baterije",
-        "TransmissionStyle" to "Menjalnik", "TransmissionSpeeds" to "Število prestav",
-        "WheelBaseShort" to "Medosna razdalja (in)", "TrackWidth" to "Kolotek (in)",
-        "WheelSizeFront" to "Platišča spredaj (in)", "WheelSizeRear" to "Platišča zadaj (in)",
-        "GVWR" to "Največja masa (razred ZDA)", "CurbWeightLB" to "Masa praznega vozila (lb)",
-        "BrakeSystemType" to "Zavorni sistem", "ABS" to "ABS", "ESC" to "ESP", "TractionControl" to "Nadzor zdrsa",
-        "TPMS" to "Nadzor tlaka v pnevmatikah", "AirBagLocFront" to "Zračne blazine spredaj",
-        "AirBagLocSide" to "Stranske zračne blazine", "AirBagLocCurtain" to "Zavese", "AirBagLocKnee" to "Blazine za kolena",
-        "SeatBeltsAll" to "Varnostni pasovi", "Pretensioner" to "Zategovalniki pasov",
-        "AdaptiveCruiseControl" to "Prilagodljivi tempomat", "ForwardCollisionWarning" to "Opozorilo pred trkom",
-        "CIB" to "Samodejno zaviranje v sili", "PedestrianAutomaticEmergencyBraking" to "Zaviranje za pešce",
-        "BlindSpotMon" to "Nadzor mrtvega kota", "LaneDepartureWarning" to "Opozorilo za zapustitev pasu",
-        "LaneKeepSystem" to "Ohranjanje pasu", "RearCrossTrafficAlert" to "Opozorilo za prečni promet zadaj",
-        "RearVisibilitySystem" to "Vzvratna kamera", "ParkAssist" to "Pomoč pri parkiranju",
-        "DaytimeRunningLight" to "Dnevne luči", "LowerBeamHeadlampLightSource" to "Žarometi (vir svetlobe)",
-        "AdaptiveDrivingBeam" to "Prilagodljive dolge luči", "KeylessIgnition" to "Vžig brez ključa",
-        "EntertainmentSystem" to "Infozabavni sistem", "PlantCompanyName" to "Tovarna (podjetje)",
-        "PlantCity" to "Tovarna (mesto)", "PlantState" to "Tovarna (regija)", "PlantCountry" to "Tovarna (država)",
-        "BasePrice" to "Osnovna cena (USD)", "Note" to "Opomba",
+        "Manufacturer" to N("Proizvajalec"), "VehicleType" to N("Vrsta vozila"), "BodyClass" to N("Karoserija"),
+        "Series" to N("Serija"), "Series2" to N("Serija 2"), "Trim" to N("Izvedba"), "Trim2" to N("Izvedba 2"),
+        "Doors" to N("Število vrat"), "Seats" to N("Število sedežev"), "SeatRows" to N("Vrste sedežev"),
+        "DriveType" to N("Pogon"), "EngineModel" to N("Oznaka motorja"), "EngineManufacturer" to N("Proizvajalec motorja"),
+        "EngineConfiguration" to N("Razporeditev valjev"), "EngineCylinders" to N("Število valjev"),
+        "DisplacementCC" to N("Prostornina (ccm)"), "DisplacementL" to N("Prostornina (l)"),
+        "EngineKW" to N("Moč (kW)"), "EngineHP" to N("Moč (KM, SAE)"), "FuelTypePrimary" to N("Gorivo"),
+        "FuelTypeSecondary" to N("Drugo gorivo"), "FuelInjectionType" to N("Vbrizg goriva"), "Turbo" to N("Turbo"),
+        "ValveTrainDesign" to N("Krmiljenje ventilov"), "OtherEngineInfo" to N("Drugo o motorju"),
+        "ElectrificationLevel" to N("Elektrifikacija"), "BatteryKWh" to N("Baterija (kWh)"), "BatteryType" to N("Vrsta baterije"),
+        "TransmissionStyle" to N("Menjalnik"), "TransmissionSpeeds" to N("Število prestav"),
+        "WheelBaseShort" to N("Medosna razdalja (in)"), "TrackWidth" to N("Kolotek (in)"),
+        "WheelSizeFront" to N("Platišča spredaj (in)"), "WheelSizeRear" to N("Platišča zadaj (in)"),
+        "GVWR" to N("Največja masa (razred ZDA)"), "CurbWeightLB" to N("Masa praznega vozila (lb)"),
+        "BrakeSystemType" to N("Zavorni sistem"), "ABS" to N("ABS"), "ESC" to N("ESP"), "TractionControl" to N("Nadzor zdrsa"),
+        "TPMS" to N("Nadzor tlaka v pnevmatikah"), "AirBagLocFront" to N("Zračne blazine spredaj"),
+        "AirBagLocSide" to N("Stranske zračne blazine"), "AirBagLocCurtain" to N("Zavese"), "AirBagLocKnee" to N("Blazine za kolena"),
+        "SeatBeltsAll" to N("Varnostni pasovi"), "Pretensioner" to N("Zategovalniki pasov"),
+        "AdaptiveCruiseControl" to N("Prilagodljivi tempomat"), "ForwardCollisionWarning" to N("Opozorilo pred trkom"),
+        "CIB" to N("Samodejno zaviranje v sili"), "PedestrianAutomaticEmergencyBraking" to N("Zaviranje za pešce"),
+        "BlindSpotMon" to N("Nadzor mrtvega kota"), "LaneDepartureWarning" to N("Opozorilo za zapustitev pasu"),
+        "LaneKeepSystem" to N("Ohranjanje pasu"), "RearCrossTrafficAlert" to N("Opozorilo za prečni promet zadaj"),
+        "RearVisibilitySystem" to N("Vzvratna kamera"), "ParkAssist" to N("Pomoč pri parkiranju"),
+        "DaytimeRunningLight" to N("Dnevne luči"), "LowerBeamHeadlampLightSource" to N("Žarometi (vir svetlobe)"),
+        "AdaptiveDrivingBeam" to N("Prilagodljive dolge luči"), "KeylessIgnition" to N("Vžig brez ključa"),
+        "EntertainmentSystem" to N("Infozabavni sistem"), "PlantCompanyName" to N("Tovarna (podjetje)"),
+        "PlantCity" to N("Tovarna (mesto)"), "PlantState" to N("Tovarna (regija)"), "PlantCountry" to N("Tovarna (država)"),
+        "BasePrice" to N("Osnovna cena (USD)"), "Note" to N("Opomba"),
     )
 
     private fun translate(v: String): String = when (v) {
-        "Standard" -> "standardno"
-        "Optional" -> "opcijsko"
-        "Yes" -> "da"
-        "No" -> "ne"
+        "Standard" -> N("standardno")
+        "Optional" -> N("opcijsko")
+        "Yes" -> N("da")
+        "No" -> N("ne")
         else -> v
     }
 
@@ -138,10 +138,10 @@ object VpicClient {
 
     private fun fuel(value: String): String = when {
         value.isBlank() -> ""
-        value.contains("Diesel", true) -> "dizel"
-        value.contains("Gasoline", true) -> "bencin"
-        value.contains("Electric", true) -> "elektrika"
-        value.contains("Hybrid", true) -> "hibrid"
+        value.contains("Diesel", true) -> N("dizel")
+        value.contains("Gasoline", true) -> N("bencin")
+        value.contains("Electric", true) -> N("elektrika")
+        value.contains("Hybrid", true) -> N("hibrid")
         else -> value
     }
 

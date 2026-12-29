@@ -149,7 +149,7 @@ data class LookupReport(val vehicle: Vehicle, val lines: List<String>)
  * already filled in are never overwritten; everything else goes into the vehicle's profile.
  */
 object VehicleLookup {
-    const val OFFLINE = "VIN (brez povezave)"
+    val OFFLINE = N("VIN (brez povezave)")
 
     suspend fun fromVin(vehicle: Vehicle, today: LocalDate): LookupReport = coroutineScope {
         val info = VinDecoder.decode(vehicle.vin, today)
@@ -163,13 +163,13 @@ object VehicleLookup {
                 variant = v.variant.ifBlank { info.generation.orEmpty() },
                 year = v.year ?: info.modelYearGuess.takeUnless { info.yearUncertain },
             ).withSpecs(OFFLINE, offlineSpecs(info), today)
-            lines += "Brez povezave: ${info.summary()}"
+            lines += tr("Brez povezave: {0}", info.summary())
 
             val vpic = runCatching { VpicClient.lookup(info.vin) }
             vpic.getOrNull()?.let { found ->
                 found.info?.let { v = it.fillMissing(v, today) }
-                lines += "NHTSA vPIC: ${found.message}" + (found.info?.specs?.size?.takeIf { it > 0 }?.let { " ($it podatkov)" }.orEmpty())
-            } ?: run { lines += "NHTSA vPIC ni dosegljiva: ${vpic.exceptionOrNull()?.message ?: "napaka omrežja"}" }
+                lines += "NHTSA vPIC: ${found.message}" + (found.info?.specs?.size?.takeIf { it > 0 }?.let { " (" + trn(it, "{0} podatek|{0} podatka|{0} podatki|{0} podatkov") + ")" }.orEmpty())
+            } ?: run { lines += tr("NHTSA vPIC ni dosegljiva: {0}", vpic.exceptionOrNull()?.message ?: tr("napaka omrežja")) }
         } else {
             lines += info.problems.joinToString(" ")
         }
@@ -181,12 +181,12 @@ object VehicleLookup {
             val rating = safety.await()
             rating?.getOrNull()?.let { r ->
                 v = v.withProfile(today) { it.copy(safety = r, imageUrl = it.imageUrl.ifBlank { r.pictureUrl }) }
-                lines += "Ocene varnosti NHTSA: " + (r.overall?.let { "$it/5 zvezdic" } ?: "brez skupne ocene")
+                lines += tr("Ocene varnosti NHTSA: {0}", r.overall?.let { tr("{0}/5 zvezdic", it) } ?: tr("brez skupne ocene"))
             } ?: run {
                 lines += when {
-                    year == null -> "Ocene varnosti: manjka letnik."
-                    rating?.isFailure == true -> "Ocene varnosti NHTSA niso dosegljive."
-                    else -> "Ocene varnosti NHTSA: model ni bil testiran v ZDA (preverite Euro NCAP)."
+                    year == null -> tr("Ocene varnosti: manjka letnik.")
+                    rating?.isFailure == true -> tr("Ocene varnosti NHTSA niso dosegljive.")
+                    else -> tr("Ocene varnosti NHTSA: model ni bil testiran v ZDA (preverite Euro NCAP).")
                 }
             }
             val article = wiki.await()
@@ -198,9 +198,9 @@ object VehicleLookup {
                     )
                 }
                 lines += "Wikipedia: ${a.title}"
-            } ?: run { lines += if (article.isFailure) "Wikipedia ni dosegljiva." else "Wikipedia: ni članka za ta model." }
+            } ?: run { lines += if (article.isFailure) tr("Wikipedia ni dosegljiva.") else tr("Wikipedia: ni članka za ta model.") }
         } else {
-            lines += "Za ocene varnosti in opis modela manjkata znamka in model."
+            lines += tr("Za ocene varnosti in opis modela manjkata znamka in model.")
         }
         LookupReport(v, lines)
     }
@@ -210,22 +210,22 @@ object VehicleLookup {
         val vin = info.vin
         if (vin.length != 17) return emptyList()
         return buildList {
-            info.manufacturer?.let { add(Spec("Proizvajalec (WMI ${vin.take(3)})", it)) }
-            info.country?.let { add(Spec("Država proizvodnje", it)) }
-            info.generation?.let { add(Spec("Generacija iz kode v VIN", it)) }
+            info.manufacturer?.let { add(Spec(N("Proizvajalec (WMI)"), it)) }
+            info.country?.let { add(Spec(N("Država proizvodnje"), it)) }
+            info.generation?.let { add(Spec(N("Generacija iz kode v VIN"), it)) }
             info.modelYearGuess?.let {
-                add(Spec("Modelno leto (10. znak '${vin[9]}')", if (info.yearUncertain) "$it (negotovo pri tej znamki)" else it.toString()))
+                add(Spec(N("Modelno leto (10. znak)"), if (info.yearUncertain) "$it (${tr("negotovo pri tej znamki")})" else it.toString()))
             }
-            add(Spec("Opisni del VDS (4.–9. znak)", vin.substring(3, 9)))
-            add(Spec("Oznaka tovarne (11. znak)", vin[10].toString()))
-            add(Spec("Serijska številka (12.–17. znak)", vin.substring(11)))
+            add(Spec(N("Opisni del VDS (4.–9. znak)"), vin.substring(3, 9)))
+            add(Spec(N("Oznaka tovarne (11. znak)"), vin[10].toString()))
+            add(Spec(N("Serijska številka (12.–17. znak)"), vin.substring(11)))
             add(
                 Spec(
-                    "Kontrolna številka (9. znak)",
+                    N("Kontrolna številka (9. znak)"),
                     when (info.checkDigitOk) {
-                        true -> "pravilna"
-                        false -> "se ne ujema (preverite VIN)"
-                        null -> "ni uporabljena (običajno pri evropskih vozilih)"
+                        true -> N("pravilna")
+                        false -> N("se ne ujema (preverite VIN)")
+                        null -> N("ni uporabljena (običajno pri evropskih vozilih)")
                     },
                 ),
             )

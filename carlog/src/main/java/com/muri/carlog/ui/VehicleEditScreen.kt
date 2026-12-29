@@ -52,6 +52,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import com.muri.carlog.core.tr
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -65,15 +66,15 @@ fun VehicleEditScreen(vm: AppViewModel, draft: VehicleDraft) {
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(if (draft.isNew) "Novo vozilo" else "Uredi vozilo") },
-                navigationIcon = { IconButton(onClick = { vm.back() }) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Nazaj") } },
+                title = { Text(if (draft.isNew) tr("Novo vozilo") else tr("Uredi vozilo")) },
+                navigationIcon = { IconButton(onClick = { vm.back() }) { Icon(Icons.AutoMirrored.Filled.ArrowBack, tr("Nazaj")) } },
                 actions = {
-                    if (!draft.isNew) IconButton(onClick = { confirmDelete = true }) { Icon(Icons.Default.Delete, "Izbriši") }
+                    if (!draft.isNew) IconButton(onClick = { confirmDelete = true }) { Icon(Icons.Default.Delete, tr("Izbriši")) }
                 },
             )
         },
         bottomBar = {
-            SaveBar("Shrani vozilo", { vm.saveVehicle() }, enabled = v.make.isNotBlank() || v.model.isNotBlank() || v.vin.isNotBlank())
+            SaveBar(tr("Shrani vozilo"), { vm.saveVehicle() }, enabled = v.make.isNotBlank() || v.model.isNotBlank() || v.vin.isNotBlank())
         },
     ) { padding ->
         AppDialogs(vm)
@@ -88,11 +89,11 @@ fun VehicleEditScreen(vm: AppViewModel, draft: VehicleDraft) {
                     Spacer(Modifier.width(14.dp))
                     Column(Modifier.weight(1f)) {
                         Text(
-                            v.title.ifBlank { if (draft.isNew) "Novo vozilo" else "Vozilo" },
+                            v.title.ifBlank { if (draft.isNew) tr("Novo vozilo") else tr("Vozilo") },
                             style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onPrimaryContainer,
                         )
                         Text(
-                            v.subtitle.ifBlank { "Slikajte dokument ali vpišite VIN, ostalo izpolnim sam." },
+                            v.subtitle.ifBlank { tr("Slikajte dokument ali vpišite VIN, ostalo izpolnim sam.") },
                             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onPrimaryContainer,
                         )
                     }
@@ -100,29 +101,28 @@ fun VehicleEditScreen(vm: AppViewModel, draft: VehicleDraft) {
             }
 
             FormSection(
-                "Hitri vnos", CameraIcon,
-                hint = "Slikajte prometno dovoljenje, tablico z VIN (pod vetrobranskim steklom, na stebričku vrat) " +
-                    "ali števec kilometrov. Aplikacija prebere podatke in izpolni polja spodaj, ki jih nato preverite.",
+                tr("Hitri vnos"), CameraIcon,
+                hint = tr("Slikajte prometno dovoljenje, tablico z VIN (pod vetrobranskim steklom, na stebričku vrat) ali števec kilometrov. Aplikacija prebere podatke in izpolni polja spodaj, ki jih nato preverite."),
             ) {
-                PageCollector(vm, cameraLabel = "Slikaj dokument")
+                PageCollector(vm, cameraLabel = tr("Slikaj dokument"))
                 if (vm.pages.isNotEmpty()) {
                     Button(onClick = { vm.readVehicleFromPages() }, modifier = Modifier.fillMaxWidth()) {
-                        Text(if (vm.hasAi) "Preberi podatke s ${vm.aiName}" else "Preberi podatke na telefonu (brezplačno)")
+                        Text(if (vm.hasAi) tr("Preberi podatke s {0}", vm.aiName) else tr("Preberi podatke na telefonu (brezplačno)"))
                     }
                     if (vm.hasAi) {
                         OutlinedButton(onClick = { vm.readVehicleFromPages(useAi = false) }, modifier = Modifier.fillMaxWidth()) {
-                            Text("Preberi na telefonu (brezplačno, brez AI)")
+                            Text(tr("Preberi na telefonu (brezplačno, brez AI)"))
                         }
                     }
                 }
             }
 
-            FormSection("VIN (številka šasije)", Icons.Default.Search, hint = "Iz VIN-a brezplačno pridobim znamko, model, letnik, motor in še več.") {
-                TextInput("VIN (17 znakov)", v.vin, { value -> vm.updateVehicleDraft { it.copy(vin = value.uppercase()) } })
+            FormSection(tr("VIN (številka šasije)"), Icons.Default.Search, hint = tr("Iz VIN-a brezplačno pridobim znamko, model, letnik, motor in še več.")) {
+                TextInput(tr("VIN (17 znakov)"), v.vin, { value -> vm.updateVehicleDraft { it.copy(vin = value.uppercase()) } })
                 FilledTonalButton(onClick = { vm.decodeVin() }, modifier = Modifier.fillMaxWidth(), enabled = v.vin.isNotBlank()) {
                     Icon(Icons.Default.Search, null, Modifier.size(18.dp))
                     Spacer(Modifier.width(8.dp))
-                    Text("Pridobi podatke iz VIN")
+                    Text(tr("Pridobi podatke iz VIN"))
                 }
                 draft.aiNote?.takeIf { it.isNotBlank() }?.let { note ->
                     Surface(color = MaterialTheme.colorScheme.secondaryContainer, shape = MaterialTheme.shapes.small) {
@@ -131,8 +131,8 @@ fun VehicleEditScreen(vm: AppViewModel, draft: VehicleDraft) {
                 }
                 v.profile?.takeIf { it.specs.isNotEmpty() }?.let { p ->
                     Text(
-                        "Zbranih ${p.specs.size} podatkov" + (if (p.safety != null) ", ocene varnosti" else "") +
-                            (if (p.about.isNotBlank()) ", opis modela" else "") + ". Po shranjevanju so v zavihku Podatki.",
+                        tr("Zbranih {0} podatkov", p.specs.size) + (if (p.safety != null) tr(", ocene varnosti") else "") +
+                            (if (p.about.isNotBlank()) tr(", opis modela") else "") + tr(". Po shranjevanju so v zavihku Podatki."),
                         style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary,
                     )
                 }
@@ -140,7 +140,7 @@ fun VehicleEditScreen(vm: AppViewModel, draft: VehicleDraft) {
                     var decoders by remember { mutableStateOf(false) }
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Column {
-                            TextButton(onClick = { decoders = true }) { Text("Spletni dekoderji") }
+                            TextButton(onClick = { decoders = true }) { Text(tr("Spletni dekoderji")) }
                             DropdownMenu(expanded = decoders, onDismissRequest = { decoders = false }) {
                                 WEB_DECODERS.forEach { (name, url) ->
                                     DropdownMenuItem(text = { Text(name) }, onClick = {
@@ -159,52 +159,51 @@ fun VehicleEditScreen(vm: AppViewModel, draft: VehicleDraft) {
                         TextButton(onClick = {
                             val clip = context.getSystemService(ClipboardManager::class.java)?.primaryClip
                             vm.applyDecoderText(clip?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.coerceToText(context)?.toString())
-                        }) { Text("Prilepi rezultat") }
+                        }) { Text(tr("Prilepi rezultat")) }
                     }
                     Text(
-                        "Dekoder se odpre v aplikaciji, sam vpiše VIN in prevzame rezultat. Če stran tega ne dovoli, " +
-                            "rezultat kopirajte in tapnite \"Prilepi rezultat\".",
+                        tr("Dekoder se odpre v aplikaciji, sam vpiše VIN in prevzame rezultat. Če stran tega ne dovoli, rezultat kopirajte in tapnite \"Prilepi rezultat\"."),
                         style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
             }
 
-            FormSection("Vozilo", CarIcon) {
+            FormSection(tr("Vozilo"), CarIcon) {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    TextInput("Znamka", v.make, { value -> vm.updateVehicleDraft { it.copy(make = value) } }, Modifier.weight(1f))
-                    TextInput("Model", v.model, { value -> vm.updateVehicleDraft { it.copy(model = value) } }, Modifier.weight(1f))
+                    TextInput(tr("Znamka"), v.make, { value -> vm.updateVehicleDraft { it.copy(make = value) } }, Modifier.weight(1f))
+                    TextInput(tr("Model"), v.model, { value -> vm.updateVehicleDraft { it.copy(model = value) } }, Modifier.weight(1f))
                 }
-                TextInput("Različica / generacija", v.variant, { value -> vm.updateVehicleDraft { it.copy(variant = value) } })
+                TextInput(tr("Različica / generacija"), v.variant, { value -> vm.updateVehicleDraft { it.copy(variant = value) } })
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    NumberField("Letnik", v.year, { value -> vm.updateVehicleDraft { it.copy(year = value) } }, Modifier.weight(1f))
-                    TextInput("Registrska oznaka", v.plate, { value -> vm.updateVehicleDraft { it.copy(plate = value.uppercase()) } }, Modifier.weight(1f))
+                    NumberField(tr("Letnik"), v.year, { value -> vm.updateVehicleDraft { it.copy(year = value) } }, Modifier.weight(1f))
+                    TextInput(tr("Registrska oznaka"), v.plate, { value -> vm.updateVehicleDraft { it.copy(plate = value.uppercase()) } }, Modifier.weight(1f))
                 }
-                TextInput("Motor (npr. 2.0 TDI)", v.engine, { value -> vm.updateVehicleDraft { it.copy(engine = value) } })
+                TextInput(tr("Motor (npr. 2.0 TDI)"), v.engine, { value -> vm.updateVehicleDraft { it.copy(engine = value) } })
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    TextInput("Oznaka motorja", v.engineCode, { value -> vm.updateVehicleDraft { it.copy(engineCode = value.uppercase()) } }, Modifier.weight(1f))
-                    TextInput("Gorivo", v.fuel, { value -> vm.updateVehicleDraft { it.copy(fuel = value) } }, Modifier.weight(1f))
+                    TextInput(tr("Oznaka motorja"), v.engineCode, { value -> vm.updateVehicleDraft { it.copy(engineCode = value.uppercase()) } }, Modifier.weight(1f))
+                    TextInput(tr("Gorivo"), v.fuel, { value -> vm.updateVehicleDraft { it.copy(fuel = value) } }, Modifier.weight(1f))
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    NumberField("Moč", v.powerKw, { value -> vm.updateVehicleDraft { it.copy(powerKw = value) } }, Modifier.weight(1f), suffix = "kW")
-                    NumberField("Prostornina", v.displacementCcm, { value -> vm.updateVehicleDraft { it.copy(displacementCcm = value) } }, Modifier.weight(1f), suffix = "ccm")
+                    NumberField(tr("Moč"), v.powerKw, { value -> vm.updateVehicleDraft { it.copy(powerKw = value) } }, Modifier.weight(1f), suffix = "kW")
+                    NumberField(tr("Prostornina"), v.displacementCcm, { value -> vm.updateVehicleDraft { it.copy(displacementCcm = value) } }, Modifier.weight(1f), suffix = tr("ccm"))
                 }
-                TextInput("Menjalnik", v.transmission, { value -> vm.updateVehicleDraft { it.copy(transmission = value) } })
-                DateField("Prva registracija", v.firstRegistration, { value -> vm.updateVehicleDraft { it.copy(firstRegistration = value) } })
+                TextInput(tr("Menjalnik"), v.transmission, { value -> vm.updateVehicleDraft { it.copy(transmission = value) } })
+                DateField(tr("Prva registracija"), v.firstRegistration, { value -> vm.updateVehicleDraft { it.copy(firstRegistration = value) } })
             }
 
-            FormSection("Stanje in roki", SpeedIcon, hint = "Iz teh podatkov nastanejo opomniki za registracijo, zavarovanje in pnevmatike.") {
-                NumberField("Trenutni kilometri", v.currentKm, { value ->
+            FormSection(tr("Stanje in roki"), SpeedIcon, hint = tr("Iz teh podatkov nastanejo opomniki za registracijo, zavarovanje in pnevmatike.")) {
+                NumberField(tr("Trenutni kilometri"), v.currentKm, { value ->
                     vm.updateVehicleDraft { it.copy(currentKm = value, currentKmDate = java.time.LocalDate.now()) }
                 }, suffix = "km")
-                DateField("Registracija / tehnični pregled velja do", v.registrationExpiry, { value -> vm.updateVehicleDraft { it.copy(registrationExpiry = value) } })
-                DateField("Zavarovanje velja do", v.insuranceExpiry, { value -> vm.updateVehicleDraft { it.copy(insuranceExpiry = value) } })
+                DateField(tr("Registracija / tehnični pregled velja do"), v.registrationExpiry, { value -> vm.updateVehicleDraft { it.copy(registrationExpiry = value) } })
+                DateField(tr("Zavarovanje velja do"), v.insuranceExpiry, { value -> vm.updateVehicleDraft { it.copy(insuranceExpiry = value) } })
                 SwitchRow(
-                    "Sezonska menjava pnevmatik", "Izklopite za celoletne pnevmatike.", v.seasonalTyres,
+                    tr("Sezonska menjava pnevmatik"), tr("Izklopite za celoletne pnevmatike."), v.seasonalTyres,
                 ) { value -> vm.updateVehicleDraft { it.copy(seasonalTyres = value) } }
             }
 
-            FormSection("Opombe", Icons.Default.Create) {
-                TextInput("Opombe", v.notes, { value -> vm.updateVehicleDraft { it.copy(notes = value) } }, singleLine = false)
+            FormSection(tr("Opombe"), Icons.Default.Create) {
+                TextInput(tr("Opombe"), v.notes, { value -> vm.updateVehicleDraft { it.copy(notes = value) } }, singleLine = false)
             }
             Spacer(Modifier.size(8.dp))
         }
@@ -213,10 +212,10 @@ fun VehicleEditScreen(vm: AppViewModel, draft: VehicleDraft) {
     if (confirmDelete) {
         AlertDialog(
             onDismissRequest = { confirmDelete = false },
-            title = { Text("Izbrišem vozilo?") },
-            text = { Text("Vozilo ${v.title} in vsa njegova zgodovina (tudi skenirani dokumenti) bodo izbrisani s telefona. Tega ni mogoče razveljaviti.") },
-            confirmButton = { TextButton(onClick = { vm.deleteVehicle(v.id) }) { Text("Izbriši") } },
-            dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text("Prekliči") } },
+            title = { Text(tr("Izbrišem vozilo?")) },
+            text = { Text(tr("Vozilo {0} in vsa njegova zgodovina (tudi skenirani dokumenti) bodo izbrisani s telefona. Tega ni mogoče razveljaviti.", v.title)) },
+            confirmButton = { TextButton(onClick = { vm.deleteVehicle(v.id) }) { Text(tr("Izbriši")) } },
+            dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text(tr("Prekliči")) } },
         )
     }
 }
@@ -226,9 +225,9 @@ fun VehicleEditScreen(vm: AppViewModel, draft: VehicleDraft) {
 private val WEB_DECODERS = listOf(
     "vindecoder.pl" to "https://vindecoder.pl/en",
     "VINDecoderz" to "https://www.vindecoderz.com/",
-    "carVertical (osnovni podatki)" to "https://www.carvertical.com/vin-decoder",
+    tr("carVertical (osnovni podatki)") to "https://www.carvertical.com/vin-decoder",
     "Vincario (vindecoder.eu)" to "https://vincario.com/vin-decoder/",
-    "Iskanje Google" to "",
+    tr("Iskanje Google") to "",
 )
 
 private fun copyVin(context: Context, vin: String): String {
@@ -239,11 +238,11 @@ private fun copyVin(context: Context, vin: String): String {
 
 private fun openDecoder(context: Context, vin: String, url: String) {
     val clean = copyVin(context, vin)
-    Toast.makeText(context, "VIN kopiran: prilepite ga na strani", Toast.LENGTH_SHORT).show()
-    val uri = Uri.parse(url.ifBlank { "https://www.google.com/search?q=" + Uri.encode("VIN decoder $clean") })
+    Toast.makeText(context, tr("VIN kopiran: prilepite ga na strani"), Toast.LENGTH_SHORT).show()
+    val uri = Uri.parse(url.ifBlank { "https://www.google.com/search?q=" + Uri.encode(tr("VIN decoder {0}", clean)) })
     try {
         context.startActivity(Intent(Intent.ACTION_VIEW, uri))
     } catch (e: ActivityNotFoundException) {
-        Toast.makeText(context, "Ni brskalnika.", Toast.LENGTH_SHORT).show()
+        Toast.makeText(context, tr("Ni brskalnika."), Toast.LENGTH_SHORT).show()
     }
 }

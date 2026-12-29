@@ -41,6 +41,7 @@ import com.muri.carlog.core.VinDecoder
 import kotlinx.coroutines.delay
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonPrimitive
+import com.muri.carlog.core.tr
 
 /**
  * A web VIN decoder in an in-app browser. The page stays visible (cookie banners, captchas), the
@@ -56,7 +57,7 @@ fun WebDecoderScreen(vm: AppViewModel, screen: Screen.WebDecoder, rawVin: String
     var loading by remember { mutableStateOf(true) }
     var pageCount by remember { mutableIntStateOf(0) }
     var found by remember { mutableStateOf<VehicleInfo?>(null) }
-    var status by remember { mutableStateOf("Odpiram stran …") }
+    var status by remember { mutableStateOf(tr("Odpiram stran …")) }
     var autoFillTries by remember { mutableIntStateOf(0) }
     var taken by remember { mutableStateOf(false) }
 
@@ -70,9 +71,9 @@ fun WebDecoderScreen(vm: AppViewModel, screen: Screen.WebDecoder, rawVin: String
         autoFillTries++
         view.evaluateJavascript(fillScript(vin)) { result ->
             status = when (unquote(result)) {
-                "submitted" -> "VIN vpisan, čakam na rezultat …"
-                "filled" -> "VIN vpisan. Če se rezultat ne prikaže, tapnite gumb za iskanje na strani."
-                else -> "Polja za VIN nisem našel. Prilepite VIN na strani (že je kopiran)."
+                "submitted" -> tr("VIN vpisan, čakam na rezultat …")
+                "filled" -> tr("VIN vpisan. Če se rezultat ne prikaže, tapnite gumb za iskanje na strani.")
+                else -> tr("Polja za VIN nisem našel. Prilepite VIN na strani (že je kopiran).")
             }
         }
     }
@@ -103,8 +104,8 @@ fun WebDecoderScreen(vm: AppViewModel, screen: Screen.WebDecoder, rawVin: String
         topBar = {
             TopAppBar(
                 title = { Text(screen.name) },
-                navigationIcon = { IconButton(onClick = { vm.back() }) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Nazaj") } },
-                actions = { TextButton(onClick = { webView?.let(::fillVin) }) { Text("Vpiši VIN") } },
+                navigationIcon = { IconButton(onClick = { vm.back() }) { Icon(Icons.AutoMirrored.Filled.ArrowBack, tr("Nazaj")) } },
+                actions = { TextButton(onClick = { webView?.let(::fillVin) }) { Text(tr("Vpiši VIN")) } },
             )
         },
         bottomBar = {
@@ -112,12 +113,12 @@ fun WebDecoderScreen(vm: AppViewModel, screen: Screen.WebDecoder, rawVin: String
                 Column(Modifier.fillMaxWidth().padding(12.dp)) {
                     val info = found
                     Text(
-                        if (info != null) "Na strani je ${info.specs.size} podatkov (${DecoderText.basicFields(info)} osnovnih). $status" else status,
+                        if (info != null) tr("Na strani je {0} podatkov ({1} osnovnih). {2}", info.specs.size, DecoderText.basicFields(info), status) else status,
                         style = MaterialTheme.typography.bodySmall,
                     )
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(vin, style = MaterialTheme.typography.labelMedium, modifier = Modifier.weight(1f))
-                        Button(enabled = info != null, onClick = { info?.let(::take) }) { Text("Prevzemi podatke") }
+                        Button(enabled = info != null, onClick = { info?.let(::take) }) { Text(tr("Prevzemi podatke")) }
                     }
                 }
             }

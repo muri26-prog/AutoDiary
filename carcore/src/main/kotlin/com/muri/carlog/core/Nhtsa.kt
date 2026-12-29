@@ -59,7 +59,7 @@ object NhtsaSafety {
             val r = runCatching { get("/recalls/recallsByVehicle", nhtsaMake, candidate, year) }
             val c = runCatching { get("/complaints/complaintsByVehicle", nhtsaMake, candidate, year) }
             if (r.isFailure && c.isFailure) {
-                notes += "NHTSA ni dosegljiva: ${r.exceptionOrNull()?.message ?: "napaka omrežja"}"
+                notes += tr("NHTSA ni dosegljiva: {0}", r.exceptionOrNull()?.message ?: tr("napaka omrežja"))
                 break
             }
             reached = true
@@ -70,11 +70,9 @@ object NhtsaSafety {
         }
         if (reached) {
             if (recalls.isEmpty() && complaints.isEmpty()) {
-                notes += "NHTSA (ZDA) nima podatkov za $make $model $year. Model verjetno ni bil prodajan v ZDA " +
-                    "ali ima tam drugo ime."
+                notes += tr("NHTSA (ZDA) nima podatkov za {0} {1} {2}. Model verjetno ni bil prodajan v ZDA ali ima tam drugo ime.", make, model, year)
             } else {
-                notes += "NHTSA (ZDA), $nhtsaMake $usedModel $year: ${recalls.size} odpoklicev, ${complaints.size} pritožb lastnikov. " +
-                    "Podatki so za ameriško različico; evropska ima lahko drug motor in druge akcije."
+                notes += tr("NHTSA (ZDA), {0} {1} {2}: {3} odpoklicev, {4} pritožb lastnikov. Podatki so za ameriško različico; evropska ima lahko drug motor in druge akcije.", nhtsaMake, usedModel, year, recalls.size, complaints.size)
             }
         }
         SafetyReport(recalls, summarize(complaints), notes, complaints.size)
@@ -113,7 +111,7 @@ object NhtsaSafety {
             summary = summary,
             consequence = o.s("Consequence"),
             remedy = o.s("Remedy"),
-            source = "NHTSA (ZDA)",
+            source = N("NHTSA (ZDA)"),
             url = if (id.isNotBlank()) "https://www.nhtsa.gov/recalls?nhtsaId=$id" else "",
         )
     }.distinctBy { it.id }.sortedByDescending { it.date ?: LocalDate.MIN }
@@ -201,41 +199,41 @@ object NhtsaSafety {
     }
 
     private val TERMS = listOf(
-        Term("Veriga ali jermen razvoda", "Motor", "TIMING CHAIN", "TIMING BELT", "CHAIN TENSIONERS?", "CAM ?CHAIN"),
-        Term("Vodna črpalka / termostat", "Hlajenje", "WATER PUMP", "THERMOSTAT(?: HOUSING)?"),
-        Term("Puščanje hladilne tekočine", "Hlajenje", "COOLANT LEAKS?", "LEAKING COOLANT", "LOSING COOLANT", "COOLANT LOSS"),
-        Term("Turbopuhalo", "Motor", "TURBO(?:CHARGER)?", "WASTEGATE"),
-        Term("Poraba olja", "Motor", "OIL CONSUMPTION", "BURNING OIL", "CONSUMING OIL"),
-        Term("Puščanje olja", "Motor", "OIL LEAKS?", "LEAKING OIL"),
-        Term("Vžigalne tuljave / svečke", "Motor", "IGNITION COILS?", "COIL PACKS?", "SPARK PLUGS?"),
-        Term("Vbrizgalne šobe", "Gorivo", "INJECTORS?"),
-        Term("Visokotlačna črpalka goriva", "Gorivo", "HIGH PRESSURE FUEL PUMP", "HPFP", "FUEL PUMP"),
-        Term("Ventil EGR", "Izpuh", "EGR"),
-        Term("Filter trdih delcev (DPF)", "Izpuh", "DPF", "PARTICULATE FILTER"),
-        Term("AdBlue / SCR", "Izpuh", "ADBLUE", "DEF SYSTEM", "DEF HEATER", "DIESEL EXHAUST FLUID", "SCR"),
-        Term("Katalizator / lambda sonda", "Izpuh", "CATALYTIC CONVERTERS?", "O2 SENSORS?", "OXYGEN SENSORS?"),
-        Term("Zaganjanje / ugašanje motorja", "Motor", "STALL(?:ED|S|ING)?", "WILL NOT START", "WOULD NOT START", "NO START"),
-        Term("Izguba moči (zasilni način)", "Motor", "LIMP MODE", "LOSS OF POWER", "LOST POWER", "REDUCED POWER"),
-        Term("Menjalnik DSG / mehatronika", "Menjalnik", "DSG", "MECHATRONIC", "DUAL CLUTCH", "DCT"),
-        Term("Avtomatski menjalnik", "Menjalnik", "AUTOMATIC TRANSMISSION", "TRANSMISSION SLIP\\w*", "HARSH SHIFT\\w*", "SHIFTING HARD", "JERK\\w*"),
-        Term("Sklopka / dvomasni vztrajnik", "Menjalnik", "CLUTCH(?:ES)?", "FLYWHEEL"),
-        Term("Akumulator / polnjenje", "Elektrika", "BATTERY", "BATTERIES", "ALTERNATOR"),
-        Term("Elektronika / opozorilne lučke", "Elektrika", "WARNING LIGHTS?", "ELECTRICAL", "CHECK ENGINE"),
-        Term("Infozabavni sistem / zaslon", "Elektrika", "INFOTAINMENT", "TOUCH ?SCREEN", "RADIO", "BLUETOOTH"),
-        Term("Vzvratna kamera", "Elektrika", "REAR ?VIEW CAMERA", "BACKUP CAMERA", "BACK-UP CAMERA"),
-        Term("Zavore", "Zavore", "BRAKE PEDAL", "BRAKES? FAIL\\w*", "ABS", "BRAKE BOOSTER", "VACUUM PUMP"),
-        Term("Električna ročna zavora", "Zavore", "PARKING BRAKE", "EPB"),
-        Term("Servo volan", "Krmiljenje", "POWER STEERING", "STEERING ASSIST", "STEERING RACK"),
-        Term("Podvozje / blažilniki", "Podvozje", "SUSPENSION", "STRUTS?", "SHOCK ABSORBERS?", "CONTROL ARMS?", "COIL SPRINGS?"),
-        Term("Pogonske gredi / ležaji", "Podvozje", "WHEEL BEARINGS?", "CV JOINTS?", "DRIVE ?SHAFTS?", "AXLES?"),
-        Term("Zračne blazine", "Varnost", "AIR ?BAGS?"),
-        Term("Varnostni pasovi", "Varnost", "SEAT ?BELTS?"),
-        Term("Sistem za preprečevanje trkov", "Varnost", "FORWARD COLLISION", "AUTOMATIC EMERGENCY BRAK\\w*", "PHANTOM BRAK\\w*", "FRONT ASSIST"),
-        Term("Klima naprava", "Udobje", "AIR CONDITION\\w*", "A/C", "AC COMPRESSOR", "HVAC"),
-        Term("Vdor vode / puščanje", "Karoserija", "WATER LEAKS?", "SUNROOF", "WATER IN"),
-        Term("Luči", "Elektrika", "HEADLIGHTS?", "HEADLAMPS?", "TAIL ?LIGHTS?", "BULBS?"),
-        Term("Ključavnice / vrata", "Karoserija", "DOOR LOCKS?", "DOOR HANDLES?", "LATCH(?:ES)?", "KEY FOBS?"),
-        Term("Brisalci / vidljivost", "Karoserija", "WIPERS?", "WINDSHIELD"),
+        Term(N("Veriga ali jermen razvoda"), N("Motor"), "TIMING CHAIN", "TIMING BELT", "CHAIN TENSIONERS?", "CAM ?CHAIN"),
+        Term(N("Vodna črpalka / termostat"), N("Hlajenje"), "WATER PUMP", "THERMOSTAT(?: HOUSING)?"),
+        Term(N("Puščanje hladilne tekočine"), N("Hlajenje"), "COOLANT LEAKS?", "LEAKING COOLANT", "LOSING COOLANT", "COOLANT LOSS"),
+        Term(N("Turbopuhalo"), N("Motor"), "TURBO(?:CHARGER)?", "WASTEGATE"),
+        Term(N("Poraba olja"), N("Motor"), "OIL CONSUMPTION", "BURNING OIL", "CONSUMING OIL"),
+        Term(N("Puščanje olja"), N("Motor"), "OIL LEAKS?", "LEAKING OIL"),
+        Term(N("Vžigalne tuljave / svečke"), N("Motor"), "IGNITION COILS?", "COIL PACKS?", "SPARK PLUGS?"),
+        Term(N("Vbrizgalne šobe"), N("Gorivo"), "INJECTORS?"),
+        Term(N("Visokotlačna črpalka goriva"), N("Gorivo"), "HIGH PRESSURE FUEL PUMP", "HPFP", "FUEL PUMP"),
+        Term(N("Ventil EGR"), N("Izpuh"), "EGR"),
+        Term(N("Filter trdih delcev (DPF)"), N("Izpuh"), "DPF", "PARTICULATE FILTER"),
+        Term(N("AdBlue / SCR"), N("Izpuh"), "ADBLUE", "DEF SYSTEM", "DEF HEATER", "DIESEL EXHAUST FLUID", "SCR"),
+        Term(N("Katalizator / lambda sonda"), N("Izpuh"), "CATALYTIC CONVERTERS?", "O2 SENSORS?", "OXYGEN SENSORS?"),
+        Term(N("Zaganjanje / ugašanje motorja"), N("Motor"), "STALL(?:ED|S|ING)?", "WILL NOT START", "WOULD NOT START", "NO START"),
+        Term(N("Izguba moči (zasilni način)"), N("Motor"), "LIMP MODE", "LOSS OF POWER", "LOST POWER", "REDUCED POWER"),
+        Term(N("Menjalnik DSG / mehatronika"), N("Menjalnik"), "DSG", "MECHATRONIC", "DUAL CLUTCH", "DCT"),
+        Term(N("Avtomatski menjalnik"), N("Menjalnik"), "AUTOMATIC TRANSMISSION", "TRANSMISSION SLIP\\w*", "HARSH SHIFT\\w*", "SHIFTING HARD", "JERK\\w*"),
+        Term(N("Sklopka / dvomasni vztrajnik"), N("Menjalnik"), "CLUTCH(?:ES)?", "FLYWHEEL"),
+        Term(N("Akumulator / polnjenje"), N("Elektrika"), "BATTERY", "BATTERIES", "ALTERNATOR"),
+        Term(N("Elektronika / opozorilne lučke"), N("Elektrika"), "WARNING LIGHTS?", "ELECTRICAL", "CHECK ENGINE"),
+        Term(N("Infozabavni sistem / zaslon"), N("Elektrika"), "INFOTAINMENT", "TOUCH ?SCREEN", "RADIO", "BLUETOOTH"),
+        Term(N("Vzvratna kamera"), N("Elektrika"), "REAR ?VIEW CAMERA", "BACKUP CAMERA", "BACK-UP CAMERA"),
+        Term(N("Zavore"), N("Zavore"), "BRAKE PEDAL", "BRAKES? FAIL\\w*", "ABS", "BRAKE BOOSTER", "VACUUM PUMP"),
+        Term(N("Električna ročna zavora"), N("Zavore"), "PARKING BRAKE", "EPB"),
+        Term(N("Servo volan"), N("Krmiljenje"), "POWER STEERING", "STEERING ASSIST", "STEERING RACK"),
+        Term(N("Podvozje / blažilniki"), N("Podvozje"), "SUSPENSION", "STRUTS?", "SHOCK ABSORBERS?", "CONTROL ARMS?", "COIL SPRINGS?"),
+        Term(N("Pogonske gredi / ležaji"), N("Podvozje"), "WHEEL BEARINGS?", "CV JOINTS?", "DRIVE ?SHAFTS?", "AXLES?"),
+        Term(N("Zračne blazine"), N("Varnost"), "AIR ?BAGS?"),
+        Term(N("Varnostni pasovi"), N("Varnost"), "SEAT ?BELTS?"),
+        Term(N("Sistem za preprečevanje trkov"), N("Varnost"), "FORWARD COLLISION", "AUTOMATIC EMERGENCY BRAK\\w*", "PHANTOM BRAK\\w*", "FRONT ASSIST"),
+        Term(N("Klima naprava"), N("Udobje"), "AIR CONDITION\\w*", "A/C", "AC COMPRESSOR", "HVAC"),
+        Term(N("Vdor vode / puščanje"), N("Karoserija"), "WATER LEAKS?", "SUNROOF", "WATER IN"),
+        Term(N("Luči"), N("Elektrika"), "HEADLIGHTS?", "HEADLAMPS?", "TAIL ?LIGHTS?", "BULBS?"),
+        Term(N("Ključavnice / vrata"), N("Karoserija"), "DOOR LOCKS?", "DOOR HANDLES?", "LATCH(?:ES)?", "KEY FOBS?"),
+        Term(N("Brisalci / vidljivost"), N("Karoserija"), "WIPERS?", "WINDSHIELD"),
     )
 
     /** Owner complaints grouped by fault, with the typical km range (middle half of stated readings). */
@@ -254,21 +252,21 @@ object NhtsaSafety {
                 kmTo = kms.takeIf { it.size >= 2 }?.let { percentile(it, 0.75) },
                 reports = hits.size,
                 severity = when {
-                    fires > 0 || crashes > 0 -> "visoka"
-                    hits.size >= 10 -> "srednja"
-                    else -> "nizka"
+                    fires > 0 || crashes > 0 -> N("visoka")
+                    hits.size >= 10 -> N("srednja")
+                    else -> N("nizka")
                 },
                 description = buildString {
-                    append("${hits.size} pritožb lastnikov")
-                    if (kms.isNotEmpty()) append(", km navedenih v ${kms.size}")
-                    if (crashes > 0) append(", $crashes s trkom")
-                    if (fires > 0) append(", $fires s požarom")
+                    append(tr("{0} pritožb lastnikov", hits.size))
+                    if (kms.isNotEmpty()) append(", ").append(tr("km navedenih v {0}", kms.size))
+                    if (crashes > 0) append(", ").append(tr("{0} s trkom", crashes))
+                    if (fires > 0) append(", ").append(tr("{0} s požarom", fires))
                     append(".")
                     hits.maxByOrNull { it.summary.length.coerceAtMost(400) }?.summary?.let {
-                        append(" Primer: \"").append(it.take(220).trim()).append(if (it.length > 220) "…\"" else "\"")
+                        append(" ").append(tr("Primer:")).append(" \"").append(it.take(220).trim()).append(if (it.length > 220) "…\"" else "\"")
                     }
                 },
-                source = "NHTSA pritožbe (ZDA)",
+                source = N("NHTSA pritožbe (ZDA)"),
                 examples = examples(hits),
             )
         }
@@ -281,14 +279,14 @@ object NhtsaSafety {
             .map { (name, hits) ->
                 val kms = hits.mapNotNull { it.km }.sorted()
                 KnownIssue(
-                    title = "$name (druge težave)",
+                    title = tr("{0} (druge težave)", tr(name)),
                     component = name,
                     kmFrom = kms.takeIf { it.size >= 2 }?.let { percentile(it, 0.25) },
                     kmTo = kms.takeIf { it.size >= 2 }?.let { percentile(it, 0.75) },
                     reports = hits.size,
-                    severity = if (hits.any { it.crash || it.fire }) "visoka" else "nizka",
-                    description = "${hits.size} pritožb lastnikov v skupini \"$name\".",
-                    source = "NHTSA pritožbe (ZDA)",
+                    severity = if (hits.any { it.crash || it.fire }) N("visoka") else N("nizka"),
+                    description = tr("{0} pritožb lastnikov v skupini \"{1}\".", hits.size, tr(name)),
+                    source = N("NHTSA pritožbe (ZDA)"),
                     examples = examples(hits),
                 )
             }
@@ -319,16 +317,16 @@ object NhtsaSafety {
     }
 
     private val COMPONENTS = linkedMapOf(
-        "ENGINE AND ENGINE COOLING" to "Motor in hlajenje", "ENGINE" to "Motor", "POWER TRAIN" to "Pogon in menjalnik",
-        "ELECTRICAL" to "Elektrika", "AIR BAG" to "Zračne blazine", "STEERING" to "Krmiljenje",
-        "SERVICE BRAKES" to "Zavore", "PARKING BRAKE" to "Ročna zavora", "SUSPENSION" to "Podvozje",
-        "FUEL/PROPULSION" to "Gorivni sistem", "FUEL SYSTEM" to "Gorivni sistem", "HYBRID PROPULSION" to "Hibridni pogon",
-        "EXTERIOR LIGHTING" to "Zunanje luči", "VISIBILITY" to "Vidljivost", "SEAT BELTS" to "Varnostni pasovi",
-        "SEATS" to "Sedeži", "STRUCTURE" to "Karoserija", "WHEELS" to "Platišča", "TIRES" to "Pnevmatike",
-        "VEHICLE SPEED CONTROL" to "Tempomat", "BACK OVER PREVENTION" to "Vzvratna kamera",
-        "FORWARD COLLISION" to "Preprečevanje trkov", "LANE DEPARTURE" to "Ohranjanje pasu",
-        "ELECTRONIC STABILITY" to "ESP", "LATCHES" to "Ključavnice in vrata", "EQUIPMENT" to "Oprema",
-        "COMMUNICATION" to "Komunikacija", "UNKNOWN OR OTHER" to "Drugo",
+        "ENGINE AND ENGINE COOLING" to N("Motor in hlajenje"), "ENGINE" to N("Motor"), "POWER TRAIN" to N("Pogon in menjalnik"),
+        "ELECTRICAL" to N("Elektrika"), "AIR BAG" to N("Zračne blazine"), "STEERING" to N("Krmiljenje"),
+        "SERVICE BRAKES" to N("Zavore"), "PARKING BRAKE" to N("Ročna zavora"), "SUSPENSION" to N("Podvozje"),
+        "FUEL/PROPULSION" to N("Gorivni sistem"), "FUEL SYSTEM" to N("Gorivni sistem"), "HYBRID PROPULSION" to N("Hibridni pogon"),
+        "EXTERIOR LIGHTING" to N("Zunanje luči"), "VISIBILITY" to N("Vidljivost"), "SEAT BELTS" to N("Varnostni pasovi"),
+        "SEATS" to N("Sedeži"), "STRUCTURE" to N("Karoserija"), "WHEELS" to N("Platišča"), "TIRES" to N("Pnevmatike"),
+        "VEHICLE SPEED CONTROL" to N("Tempomat"), "BACK OVER PREVENTION" to N("Vzvratna kamera"),
+        "FORWARD COLLISION" to N("Preprečevanje trkov"), "LANE DEPARTURE" to N("Ohranjanje pasu"),
+        "ELECTRONIC STABILITY" to N("ESP"), "LATCHES" to N("Ključavnice in vrata"), "EQUIPMENT" to N("Oprema"),
+        "COMMUNICATION" to N("Komunikacija"), "UNKNOWN OR OTHER" to N("Drugo"),
     )
 
     // --- Names -------------------------------------------------------------------------

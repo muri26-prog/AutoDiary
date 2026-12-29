@@ -39,6 +39,7 @@ import com.muri.carlog.core.Vehicle
 import com.muri.carlog.core.fmt
 import com.muri.carlog.core.fmtKm
 import java.time.LocalDate
+import com.muri.carlog.core.tr
 
 /** Recalls, known faults by mileage and links to forums for the vehicle. */
 @Composable
@@ -63,25 +64,23 @@ fun IssuesTab(vm: AppViewModel, vehicle: Vehicle) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         IconBubble(Icons.Default.Warning, Status.CHECK.color(), Status.CHECK.container(), 36.dp, 20.dp)
                         Spacer(Modifier.width(10.dp))
-                        Text("Odpoklici in znane težave", style = MaterialTheme.typography.titleMedium)
+                        Text(tr("Odpoklici in znane težave"), style = MaterialTheme.typography.titleMedium)
                     }
                     Text(
-                        insights?.let { "Zadnje preverjanje: ${fmt(it.updated)}" }
-                            ?: "Še ni preverjeno. Brezplačno preverjanje uporablja uradni bazi: EU Safety Gate (evropski odpoklici, " +
-                                "Evropska komisija) in NHTSA (ameriški odpoklici in pritožbe lastnikov s kilometri).",
+                        insights?.let { tr("Zadnje preverjanje: {0}", fmt(it.updated)) }
+                            ?: tr("Še ni preverjeno. Brezplačno preverjanje uporablja uradni bazi: EU Safety Gate (evropski odpoklici, Evropska komisija) in NHTSA (ameriški odpoklici in pritožbe lastnikov s kilometri)."),
                         style = MaterialTheme.typography.bodyMedium,
                     )
-                    insights?.notes?.forEach { Text(it, style = MaterialTheme.typography.bodySmall) }
+                    insights?.notes?.forEach { Text(tr(it), style = MaterialTheme.typography.bodySmall) }
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Button(onClick = { vm.checkSafety(vehicle.id) }) { Text("Preveri brezplačno") }
+                        Button(onClick = { vm.checkSafety(vehicle.id) }) { Text(tr("Preveri brezplačno")) }
                         if (vm.hasAi) {
-                            OutlinedButton(onClick = { vm.researchIssues(vehicle.id) }) { Text("Forumi (${vm.aiName})") }
+                            OutlinedButton(onClick = { vm.researchIssues(vehicle.id) }) { Text(tr("Forumi ({0})", vm.aiName)) }
                         }
                     }
                     if (!vm.hasAi) {
                         Text(
-                            "Evropske forume, TÜV, ADAC in KBA odprete s povezavami spodaj. Samodejni povzetek forumov " +
-                                "zahteva API ključ (Nastavitve).",
+                            tr("Evropske forume, TÜV, ADAC in KBA odprete s povezavami spodaj. Samodejni povzetek forumov zahteva API ključ (Nastavitve)."),
                             style = MaterialTheme.typography.bodySmall,
                         )
                     }
@@ -94,9 +93,9 @@ fun IssuesTab(vm: AppViewModel, vehicle: Vehicle) {
         }
 
         if (insights != null) {
-            item { SectionTitle("Odpoklici in tovarniške akcije (${insights.recalls.size})") }
+            item { SectionTitle(tr("Odpoklici in tovarniške akcije ({0})", insights.recalls.size)) }
             if (insights.recalls.isEmpty()) {
-                item { Text("Ni najdenih odpoklicev v preverjenih virih.", style = MaterialTheme.typography.bodyMedium) }
+                item { Text(tr("Ni najdenih odpoklicev v preverjenih virih."), style = MaterialTheme.typography.bodyMedium) }
             }
             // European campaigns first: they are the ones that apply to cars sold here.
             val recalls = insights.recalls.sortedWith(
@@ -105,18 +104,18 @@ fun IssuesTab(vm: AppViewModel, vehicle: Vehicle) {
             items(recalls) { RecallCard(it, open) }
 
             item {
-                SectionTitle("Znane težave po kilometrih (${issues.size})")
-                km?.let { Text("Vaše vozilo: približno ${fmtKm(it)}. Težave pri tem km so označene.", style = MaterialTheme.typography.bodySmall) }
+                SectionTitle(tr("Znane težave po kilometrih ({0})", issues.size))
+                km?.let { Text(tr("Vaše vozilo: približno {0}. Težave pri tem km so označene.", fmtKm(it)), style = MaterialTheme.typography.bodySmall) }
             }
             if (issues.isEmpty()) {
-                item { Text("Ni dovolj prijav za ta model.", style = MaterialTheme.typography.bodyMedium) }
+                item { Text(tr("Ni dovolj prijav za ta model."), style = MaterialTheme.typography.bodyMedium) }
             }
             val shown = if (showAllIssues) issues else issues.take(12)
             items(shown) { IssueCard(it, km != null && isNear(it, km), open) }
             if (issues.size > shown.size || showAllIssues) {
                 item {
                     TextButton(onClick = { showAllIssues = !showAllIssues }) {
-                        Text(if (showAllIssues) "Prikaži manj" else "Prikaži vse (${issues.size})")
+                        Text(if (showAllIssues) tr("Prikaži manj") else tr("Prikaži vse ({0})", issues.size))
                     }
                 }
             }
@@ -138,12 +137,11 @@ fun IssuesTab(vm: AppViewModel, vehicle: Vehicle) {
                 }
             }
         } else {
-            item { Text("Vnesite znamko in model vozila.", style = MaterialTheme.typography.bodyMedium) }
+            item { Text(tr("Vnesite znamko in model vozila."), style = MaterialTheme.typography.bodyMedium) }
         }
         item {
             Text(
-                "EU Safety Gate: odpoklici vozil v EU, ki so jih prijavili nacionalni organi. NHTSA velja za ameriški trg; " +
-                    "pritožbe lastnikov niso potrjene okvare. Ali odpoklic velja za vaše vozilo, vedno potrdi pooblaščeni servis po VIN.",
+                tr("EU Safety Gate: odpoklici vozil v EU, ki so jih prijavili nacionalni organi. NHTSA velja za ameriški trg; pritožbe lastnikov niso potrjene okvare. Ali odpoklic velja za vaše vozilo, vedno potrdi pooblaščeni servis po VIN."),
                 style = MaterialTheme.typography.labelSmall,
             )
         }
@@ -165,18 +163,18 @@ private fun RecallCard(r: Recall, open: (String) -> Unit) {
     ) {
         Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(r.component.ifBlank { r.id }, style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
+                Text(r.component.ifBlank { r.id }.let { tr(it) }, style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
                 r.date?.let { Text(fmt(it), style = MaterialTheme.typography.labelSmall) }
             }
             Text(
-                if (r.source == SafetyGate.SOURCE) "EU odpoklic" else r.source,
+                if (r.source == SafetyGate.SOURCE) tr("EU odpoklic") else tr(r.source),
                 style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary,
             )
             if (r.summary.isNotBlank()) Text(r.summary, style = MaterialTheme.typography.bodyMedium, maxLines = lines)
-            if (r.consequence.isNotBlank()) Text("Posledica: ${r.consequence}", style = MaterialTheme.typography.bodySmall, maxLines = lines)
-            if (r.remedy.isNotBlank()) Text("Ukrep: ${r.remedy}", style = MaterialTheme.typography.bodySmall, maxLines = lines)
+            if (r.consequence.isNotBlank()) Text(tr("Posledica: {0}", r.consequence), style = MaterialTheme.typography.bodySmall, maxLines = lines)
+            if (r.remedy.isNotBlank()) Text(tr("Ukrep: {0}", r.remedy), style = MaterialTheme.typography.bodySmall, maxLines = lines)
             if (expanded) {
-                if (r.affected.isNotBlank()) Text("Zajeta vozila: ${r.affected}", style = MaterialTheme.typography.bodySmall)
+                if (r.affected.isNotBlank()) Text(tr("Zajeta vozila: {0}", r.affected), style = MaterialTheme.typography.bodySmall)
                 if (r.match.isNotBlank()) Text(r.match, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.tertiary)
             }
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -184,8 +182,8 @@ private fun RecallCard(r: Recall, open: (String) -> Unit) {
                     "${r.id} · ${if (expanded) "tapnite za manj" else "tapnite za podrobnosti"}",
                     style = MaterialTheme.typography.labelSmall, modifier = Modifier.weight(1f),
                 )
-                if (r.manufacturerUrl.isNotBlank()) TextButton(onClick = { open(r.manufacturerUrl) }) { Text("Proizvajalec") }
-                if (r.url.isNotBlank()) TextButton(onClick = { open(r.url) }) { Text("Vir") }
+                if (r.manufacturerUrl.isNotBlank()) TextButton(onClick = { open(r.manufacturerUrl) }) { Text(tr("Proizvajalec")) }
+                if (r.url.isNotBlank()) TextButton(onClick = { open(r.url) }) { Text(tr("Vir")) }
             }
         }
     }
@@ -200,43 +198,43 @@ private fun IssueCard(i: KnownIssue, near: Boolean, open: (String) -> Unit) {
     Card(Modifier.fillMaxWidth().clickable { expanded = !expanded }, shape = MaterialTheme.shapes.large, colors = colors) {
         Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(i.title, style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
+                Text(tr(i.title), style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
                 if (i.severity.isNotBlank()) {
                     Spacer(Modifier.width(6.dp))
                     StatusPill(
                         when (i.severity) { "visoka" -> Status.OVERDUE; "srednja" -> Status.DUE_SOON; else -> Status.UNKNOWN },
-                        i.severity,
+                        tr(i.severity),
                     )
                 }
             }
             val range = when {
-                i.kmFrom != null && i.kmTo != null && i.kmTo != i.kmFrom -> "Običajno pri ${fmtKm(i.kmFrom)} do ${fmtKm(i.kmTo)}"
-                i.kmFrom != null -> "Običajno okoli ${fmtKm(i.kmFrom)}"
-                else -> "Kilometri niso navedeni"
+                i.kmFrom != null && i.kmTo != null && i.kmTo != i.kmFrom -> tr("Običajno pri {0} do {1}", fmtKm(i.kmFrom), fmtKm(i.kmTo))
+                i.kmFrom != null -> tr("Običajno okoli {0}", fmtKm(i.kmFrom))
+                else -> tr("Kilometri niso navedeni")
             }
-            Text(range + if (near) " · vaše vozilo je v tem območju" else "", style = MaterialTheme.typography.labelMedium)
+            Text(range + if (near) tr(" · vaše vozilo je v tem območju") else "", style = MaterialTheme.typography.labelMedium)
             if (i.description.isNotBlank()) {
                 // The examples below replace the single quote in the description.
-                val text = if (expanded && i.examples.isNotEmpty()) i.description.substringBefore(" Primer:") else i.description
+                val text = if (expanded && i.examples.isNotEmpty()) i.description.substringBefore(tr(" Primer:")) else i.description
                 Text(text, style = MaterialTheme.typography.bodyMedium, maxLines = if (expanded) Int.MAX_VALUE else 5)
             }
             if (expanded && i.examples.isNotEmpty()) {
-                Text("Prijave lastnikov (izvirnik v angleščini):", style = MaterialTheme.typography.labelMedium)
+                Text(tr("Prijave lastnikov (izvirnik v angleščini):"), style = MaterialTheme.typography.labelMedium)
                 i.examples.forEach { e ->
                     val head = listOfNotNull(
                         e.km?.let { fmtKm(it) }, e.date?.let { fmt(it) },
-                        "trk".takeIf { e.crash }, "požar".takeIf { e.fire },
-                    ).joinToString(" · ").ifBlank { "km ni naveden" }
+                        tr("trk").takeIf { e.crash }, tr("požar").takeIf { e.fire },
+                    ).joinToString(" · ").ifBlank { tr("km ni naveden") }
                     Column(Modifier.padding(start = 8.dp, top = 2.dp)) {
                         Text(head, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
                         Text(e.text, style = MaterialTheme.typography.bodySmall)
                     }
                 }
             } else if (i.examples.isNotEmpty()) {
-                Text("Tapnite za ${i.examples.size} prijave lastnikov", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
+                Text(tr("Tapnite za {0} prijave lastnikov", i.examples.size), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
             }
-            if (i.fix.isNotBlank()) Text("Popravilo: ${i.fix}", style = MaterialTheme.typography.bodySmall)
-            Text(listOfNotNull(i.component.ifBlank { null }, i.source).joinToString(" · "), style = MaterialTheme.typography.labelSmall)
+            if (i.fix.isNotBlank()) Text(tr("Popravilo: {0}", i.fix), style = MaterialTheme.typography.bodySmall)
+            Text(listOfNotNull(i.component.ifBlank { null }, i.source).joinToString(" · ") { tr(it) }, style = MaterialTheme.typography.labelSmall)
             i.links.take(3).forEach { s ->
                 Text(
                     s.title, color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.bodySmall,

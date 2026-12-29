@@ -19,26 +19,26 @@ object SafetyLinks {
         val engine = v.engineCode.ifBlank { v.engine }.trim()
         val withEngine = listOf("\"$name\"", engine).filter { it.isNotBlank() }.joinToString(" ")
 
-        val recalls = "Odpoklici in tovarniške napake"
-        val issues = "Znane težave na forumih"
-        val reliability = "Zanesljivost (statistike)"
+        val recalls = tr("Odpoklici in tovarniške napake")
+        val issues = tr("Znane težave na forumih")
+        val reliability = tr("Zanesljivost (statistike)")
         return buildList {
-            add(WebLink(recalls, "Proizvajalec: preverjanje odpoklica po VIN", google("$make recall check VIN odpoklic")))
-            add(WebLink(recalls, "EU Safety Gate (odpoklici v EU)", google("site:ec.europa.eu safety-gate $name")))
-            add(WebLink(recalls, "KBA Rückrufe (Nemčija)", google("KBA Rückruf $name $year")))
-            add(WebLink(issues, "Slovenski forumi", google("$withEngine težave okvara km forum")))
-            add(WebLink(issues, "Nemški forumi (motor-talk)", google("site:motor-talk.de $withEngine Probleme km")))
+            add(WebLink(recalls, tr("Proizvajalec: preverjanje odpoklica po VIN"), google("$make recall check VIN odpoklic")))
+            add(WebLink(recalls, tr("EU Safety Gate (odpoklici v EU)"), google("site:ec.europa.eu safety-gate $name")))
+            add(WebLink(recalls, tr("KBA Rückrufe (Nemčija)"), google("KBA Rückruf $name $year")))
+            add(WebLink(issues, tr("Slovenski forumi"), google(tr("{0} težave okvara km forum", withEngine))))
+            add(WebLink(issues, tr("Nemški forumi (motor-talk)"), google("site:motor-talk.de $withEngine Probleme km")))
             add(WebLink(issues, "Reddit", google("site:reddit.com $withEngine problems miles")))
             if (make.isNotBlank() && model.isNotBlank()) {
                 add(
                     WebLink(
-                        issues, "CarComplaints (ZDA)",
+                        issues, tr("CarComplaints (ZDA)"),
                         "https://www.carcomplaints.com/${path(make)}/${path(model.substringBefore(' '))}/" + (if (year.isNotBlank()) "$year/" else ""),
                     ),
                 )
             }
-            add(WebLink(reliability, "TÜV Report (napake na tehničnem pregledu)", google("TÜV Report $name Mängel")))
-            add(WebLink(reliability, "ADAC statistika okvar", google("ADAC Pannenstatistik $name")))
+            add(WebLink(reliability, tr("TÜV Report (napake na tehničnem pregledu)"), google("TÜV Report $name Mängel")))
+            add(WebLink(reliability, tr("ADAC statistika okvar"), google("ADAC Pannenstatistik $name")))
         }
     }
 

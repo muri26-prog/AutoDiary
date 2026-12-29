@@ -1,5 +1,9 @@
 package com.muri.carlog.ui
 
+import com.muri.carlog.core.Lang
+import androidx.compose.ui.semantics.Role
+import androidx.compose.material3.RadioButton
+import androidx.compose.foundation.selection.selectable
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
@@ -49,6 +53,7 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import com.muri.carlog.notify.ReminderWorker
 import java.time.LocalDate
+import com.muri.carlog.core.tr
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -67,27 +72,27 @@ fun SettingsScreen(vm: AppViewModel) {
         if (uri != null) {
             runCatching {
                 context.contentResolver.openOutputStream(uri)!!.use { it.write(vm.exportJson().toByteArray()) }
-            }.onSuccess { vm.message = "Varnostna kopija shranjena." }
-                .onFailure { vm.error = "Izvoz ni uspel: ${it.message}" }
+            }.onSuccess { vm.message = tr("Varnostna kopija shranjena.") }
+                .onFailure { vm.error = tr("Izvoz ni uspel: {0}", it.message) }
         }
     }
     val importer = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) {
             runCatching { context.contentResolver.openInputStream(uri)!!.use { it.readBytes().decodeToString() } }
                 .onSuccess { pendingImport = it }
-                .onFailure { vm.error = "Datoteke ni mogoče prebrati: ${it.message}" }
+                .onFailure { vm.error = tr("Datoteke ni mogoče prebrati: {0}", it.message) }
         }
     }
 
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Nastavitve") },
-                navigationIcon = { IconButton(onClick = { vm.back() }) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Nazaj") } },
+                title = { Text(tr("Nastavitve")) },
+                navigationIcon = { IconButton(onClick = { vm.back() }) { Icon(Icons.AutoMirrored.Filled.ArrowBack, tr("Nazaj")) } },
             )
         },
         bottomBar = {
-            SaveBar("Shrani nastavitve", {
+            SaveBar(tr("Shrani nastavitve"), {
                 vm.saveSettings(provider, key, model, openKey, openModel, (soonDays ?: 30).coerceIn(1, 365), (soonKm ?: 1500).coerceIn(100, 50_000))
             })
         },
@@ -97,10 +102,11 @@ fun SettingsScreen(vm: AppViewModel) {
             Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
+            LanguageSection(vm)
+
             FormSection(
-                "Umetna inteligenca (neobvezno)", Icons.Default.Star,
-                hint = "AI prebere prometno dovoljenje, VIN, servisne naloge in račune ter poišče servisne intervale " +
-                    "proizvajalca. Brez ključa aplikacija deluje z branjem na telefonu, spletnim preverjanjem VIN in splošnimi intervali.",
+                tr("Umetna inteligenca (neobvezno)"), Icons.Default.Star,
+                hint = tr("AI prebere prometno dovoljenje, VIN, servisne naloge in račune ter poišče servisne intervale proizvajalca. Brez ključa aplikacija deluje z branjem na telefonu, spletnim preverjanjem VIN in splošnimi intervali."),
             ) {
                 SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
                     SegmentedButton(
@@ -113,19 +119,16 @@ fun SettingsScreen(vm: AppViewModel) {
                     ) { Text("ChatGPT") }
                 }
                 if (provider == "openai") {
-                    KeyField("OpenAI API ključ", "sk-…", openKey) { openKey = it }
-                    TextInput("Model", openModel, { openModel = it })
+                    KeyField(tr("OpenAI API ključ"), "sk-…", openKey) { openKey = it }
+                    TextInput(tr("Model"), openModel, { openModel = it })
                     Hint(
-                        "Ključ ustvarite na platform.openai.com (API keys). API se plača ločeno od naročnine ChatGPT Plus: " +
-                            "na računu potrebujete dobroimetje (Billing). Model mora podpirati slike; če OpenAI model umakne, " +
-                            "tu vpišite novejšega.",
+                        tr("Ključ ustvarite na platform.openai.com (API keys). API se plača ločeno od naročnine ChatGPT Plus: na računu potrebujete dobroimetje (Billing). Model mora podpirati slike; če OpenAI model umakne, tu vpišite novejšega."),
                     )
                 } else {
-                    KeyField("Anthropic API ključ", "sk-ant-…", key) { key = it }
-                    TextInput("Model", model, { model = it })
+                    KeyField(tr("Anthropic API ključ"), "sk-ant-…", key) { key = it }
+                    TextInput(tr("Model"), model, { model = it })
                     Hint(
-                        "Ključ ustvarite na platform.claude.com (API keys). API se plača ločeno od naročnine Claude.ai: " +
-                            "na računu potrebujete dobroimetje (Billing). Za nižje stroške vpišite model claude-haiku-5-5.",
+                        tr("Ključ ustvarite na platform.claude.com (API keys). API se plača ločeno od naročnine Claude.ai: na računu potrebujete dobroimetje (Billing). Za nižje stroške vpišite model claude-haiku-5-5."),
                     )
                 }
                 Surface(color = MaterialTheme.colorScheme.surfaceContainerHighest, shape = MaterialTheme.shapes.small) {
@@ -133,9 +136,7 @@ fun SettingsScreen(vm: AppViewModel) {
                         Icon(Icons.Default.Lock, null, Modifier.size(18.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
                         Spacer(Modifier.width(10.dp))
                         Hint(
-                            "Stroški gredo na vaš račun pri izbranem ponudniku: branje dokumenta stane nekaj centov, raziskava " +
-                                "intervalov (s spletnim iskanjem) nekoliko več. Pri ponudniku nastavite mesečno omejitev porabe. " +
-                                "Ključ je shranjen samo v zasebnem prostoru te aplikacije na tem telefonu.",
+                            tr("Stroški gredo na vaš račun pri izbranem ponudniku: branje dokumenta stane nekaj centov, raziskava intervalov (s spletnim iskanjem) nekoliko več. Pri ponudniku nastavite mesečno omejitev porabe. Ključ je shranjen samo v zasebnem prostoru te aplikacije na tem telefonu."),
                         )
                     }
                 }
@@ -143,35 +144,34 @@ fun SettingsScreen(vm: AppViewModel) {
 
             ObdSettingsSection(vm)
 
-            FormSection("Opomniki", Icons.Default.Notifications, hint = "Kdaj naj opomnik preide v \"Kmalu\" in pošlje obvestilo.") {
+            FormSection(tr("Opomniki"), Icons.Default.Notifications, hint = tr("Kdaj naj opomnik preide v \"Kmalu\" in pošlje obvestilo.")) {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    NumberField("Opozori dni prej", soonDays, { soonDays = it }, Modifier.weight(1f), suffix = "dni")
-                    NumberField("Opozori km prej", soonKm, { soonKm = it }, Modifier.weight(1f), suffix = "km")
+                    NumberField(tr("Opozori dni prej"), soonDays, { soonDays = it }, Modifier.weight(1f), suffix = tr("dni"))
+                    NumberField(tr("Opozori km prej"), soonKm, { soonKm = it }, Modifier.weight(1f), suffix = "km")
                 }
                 OutlinedButton(onClick = {
-                    val ok = ReminderWorker.postNotification(context, "test", "Avto Dnevnik", listOf("Preizkus obvestila"))
-                    if (!ok) vm.error = "Obvestila niso dovoljena. Vklopite jih v nastavitvah telefona za Avto Dnevnik."
-                }, modifier = Modifier.fillMaxWidth()) { Text("Preizkusi obvestilo") }
+                    val ok = ReminderWorker.postNotification(context, "test", tr("Avto Dnevnik"), listOf(tr("Preizkus obvestila")))
+                    if (!ok) vm.error = tr("Obvestila niso dovoljena. Vklopite jih v nastavitvah telefona za Avto Dnevnik.")
+                }, modifier = Modifier.fillMaxWidth()) { Text(tr("Preizkusi obvestilo")) }
             }
 
             FormSection(
-                "Varnostna kopija", Icons.Default.Share,
-                hint = "Vsi podatki so samo na tem telefonu. Izvoz shrani vozila in zgodovino v datoteko JSON (brez skeniranih slik). " +
-                    "Shranite jo npr. na Google Drive ali OneDrive.",
+                tr("Varnostna kopija"), Icons.Default.Share,
+                hint = tr("Vsi podatki so samo na tem telefonu. Izvoz shrani vozila in zgodovino v datoteko JSON (brez skeniranih slik). Shranite jo npr. na Google Drive ali OneDrive."),
             ) {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    FilledTonalButton(onClick = { exporter.launch("avto-dnevnik-${LocalDate.now()}.json") }, modifier = Modifier.weight(1f)) { Text("Izvozi") }
+                    FilledTonalButton(onClick = { exporter.launch("avto-dnevnik-${LocalDate.now()}.json") }, modifier = Modifier.weight(1f)) { Text(tr("Izvozi")) }
                     OutlinedButton(
                         onClick = { importer.launch(arrayOf("application/json", "text/*", "application/octet-stream")) },
                         modifier = Modifier.weight(1f),
-                    ) { Text("Uvozi") }
+                    ) { Text(tr("Uvozi")) }
                 }
             }
 
-            FormSection("O aplikaciji", Icons.Default.Info) {
-                Hint("Avto Dnevnik je brezplačen in odprtokoden. Podatki o vozilih prihajajo iz javnih baz (NHTSA, EU Safety Gate, Wikipedia).")
+            FormSection(tr("O aplikaciji"), Icons.Default.Info) {
+                Hint(tr("Avto Dnevnik je brezplačen in odprtokoden. Podatki o vozilih prihajajo iz javnih baz (NHTSA, EU Safety Gate, Wikipedia)."))
                 val uri = androidx.compose.ui.platform.LocalUriHandler.current
-                TextButton(onClick = { runCatching { uri.openUri("https://muri26-prog.github.io/AutoDiary/") } }) { Text("Spletna stran in posodobitve") }
+                TextButton(onClick = { runCatching { uri.openUri("https://muri26-prog.github.io/AutoDiary/") } }) { Text(tr("Spletna stran in posodobitve")) }
             }
             Spacer(Modifier.size(8.dp))
         }
@@ -180,10 +180,10 @@ fun SettingsScreen(vm: AppViewModel) {
     pendingImport?.let { text ->
         AlertDialog(
             onDismissRequest = { pendingImport = null },
-            title = { Text("Uvozim varnostno kopijo?") },
-            text = { Text("Uvoz zamenja VSE trenutne podatke v aplikaciji s podatki iz datoteke. Skenirane slike obstoječih zapisov ostanejo le, če so v kopiji isti zapisi.") },
-            confirmButton = { TextButton(onClick = { pendingImport = null; vm.importJson(text) }) { Text("Zamenjaj podatke") } },
-            dismissButton = { TextButton(onClick = { pendingImport = null }) { Text("Prekliči") } },
+            title = { Text(tr("Uvozim varnostno kopijo?")) },
+            text = { Text(tr("Uvoz zamenja VSE trenutne podatke v aplikaciji s podatki iz datoteke. Skenirane slike obstoječih zapisov ostanejo le, če so v kopiji isti zapisi.")) },
+            confirmButton = { TextButton(onClick = { pendingImport = null; vm.importJson(text) }) { Text(tr("Zamenjaj podatke")) } },
+            dismissButton = { TextButton(onClick = { pendingImport = null }) { Text(tr("Prekliči")) } },
         )
     }
 }
@@ -204,4 +204,24 @@ private fun KeyField(label: String, placeholder: String, value: String, onChange
         shape = MaterialTheme.shapes.small,
         modifier = Modifier.fillMaxWidth(),
     )
+}
+
+
+/** Language of the app; applied at once, like the OBD settings. */
+@Composable
+private fun LanguageSection(vm: AppViewModel) {
+    FormSection(tr("Jezik") + if (vm.lang != Lang.EN) " · Language" else "", GlobeIcon) {
+        val options = listOf("" to tr("Kot telefon")) + Lang.entries.map { it.code to it.label }
+        options.forEach { (code, label) ->
+            Row(
+                Modifier.fillMaxWidth().selectable(selected = vm.languageSetting == code, role = Role.RadioButton) { vm.setLanguage(code) }
+                    .padding(vertical = 2.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                RadioButton(selected = vm.languageSetting == code, onClick = null)
+                Spacer(Modifier.width(12.dp))
+                Text(label, style = MaterialTheme.typography.bodyLarge)
+            }
+        }
+    }
 }

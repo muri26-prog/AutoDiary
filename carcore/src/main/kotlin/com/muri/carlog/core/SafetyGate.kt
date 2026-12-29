@@ -78,7 +78,7 @@ object SafetyGate {
         val year = vehicle.year ?: vehicle.firstRegistration?.year
         val notes = mutableListOf<String>()
         val updated = runCatching { sync(cache, ((year ?: 2015) - 1).coerceAtLeast(2005), today, progress) }
-            .onFailure { notes += "EU Safety Gate ni dosegljiv: ${it.message ?: "napaka omrežja"}" }
+            .onFailure { notes += tr("EU Safety Gate ni dosegljiv: {0}", it.message ?: tr("napaka omrežja")) }
             .getOrDefault(cache)
         val hits = updated.alerts.mapNotNull { a -> matchReason(a, vehicle)?.let { a to it } }
             .distinctBy { it.first.id }
@@ -86,9 +86,9 @@ object SafetyGate {
         val recalls = hits.map { (a, why) -> toRecall(a, why) }
         if (updated.alerts.isNotEmpty()) {
             val brandCount = updated.alerts.count { sameBrand(it.brand, vehicle.make) }
-            notes += "EU Safety Gate (Evropska komisija): ${recalls.size} odpoklicev za ${vehicle.title}. " +
-                "Pregledanih ${updated.alerts.size} evropskih opozoril za vozila, od tega $brandCount za znamko ${vehicle.make}." +
-                if (recalls.isEmpty() && brandCount > 0) " Nobeno ne navaja tega modela in letnika." else ""
+            notes += tr("EU Safety Gate (Evropska komisija): {0} odpoklicev za {1}.", recalls.size, vehicle.title) + " " +
+                tr("Pregledanih {0} evropskih opozoril za vozila, od tega {1} za znamko {2}.", updated.alerts.size, brandCount, vehicle.make) +
+                if (recalls.isEmpty() && brandCount > 0) " " + tr("Nobeno ne navaja tega modela in letnika.") else ""
         }
         return GateResult(recalls, notes, updated)
     }
@@ -99,8 +99,8 @@ object SafetyGate {
         today: LocalDate,
         progress: (done: Int, total: Int) -> Unit = { _, _ -> },
     ): GateCache = withContext(Dispatchers.IO) {
-        val list = parseList(Http.get(LIST_URL, "application/xml") ?: error("seznam poročil ni na voljo"))
-        if (list.isEmpty()) error("seznam poročil je prazen")
+        val list = parseList(Http.get(LIST_URL, "application/xml") ?: error(tr("seznam poročil ni na voljo")))
+        if (list.isEmpty()) error(tr("seznam poročil je prazen"))
         // The two newest weeks may still get addenda, so they are read again.
         val newest = list.sortedByDescending { it.id }.take(2).map { it.id }.toSet()
         val todo = list.filter { it.year >= fromYear && (it.id !in cache.reports || it.id in newest) }
@@ -168,7 +168,7 @@ object SafetyGate {
         val approval = v.profile?.specs?.firstOrNull { it.label.contains("(K)") || it.label.contains("homolog", true) }?.value
         val base = approval?.let(::approvalBase)?.takeIf { it.count { c -> c == '*' } >= 2 }
         if (base != null && a.typeApproval.split(',', ';', ' ').map(::approvalBase).any { it == base }) {
-            return "Številka homologacije $base se ujema s prometnim dovoljenjem (polje K)."
+            return tr("Številka homologacije {0} se ujema s prometnim dovoljenjem (polje K).", base)
         }
         if (!sameBrand(a.brand, v.make)) return null
         val model = modelPattern(v.model) ?: return null
@@ -179,9 +179,9 @@ object SafetyGate {
         if (year != null && range != null && year !in (range.first - 1)..(range.last + 1)) return null
         if (year != null && range == null && (a.date?.year ?: 9999) < year - 1) return null
         return buildString {
-            append("Znamka in model se ujemata")
-            if (range != null) append(", izdelava ${range.first}–${range.last}") else append("; obdobje izdelave ni navedeno")
-            append(". Ali velja za vaše vozilo, potrdi servis po VIN.")
+            append(tr("Znamka in model se ujemata"))
+            if (range != null) append(", ").append(tr("izdelava {0}–{1}", range.first, range.last)) else append("; ").append(tr("obdobje izdelave ni navedeno"))
+            append(". ").append(tr("Ali velja za vaše vozilo, potrdi servis po VIN."))
         }
     }
 
@@ -253,8 +253,8 @@ object SafetyGate {
         url = a.url,
         affected = listOfNotNull(
             listOf(a.brand, a.name).filter { it.isNotBlank() }.joinToString(" ").ifBlank { null },
-            a.production.ifBlank { null }?.let { "izdelano $it" },
-            a.typeApproval.ifBlank { null }?.let { "homologacija/tip: $it" },
+            a.production.ifBlank { null }?.let { tr("izdelano {0}", it) },
+            a.typeApproval.ifBlank { null }?.let { tr("homologacija/tip: {0}", it) },
         ).joinToString(" · "),
         match = reason,
         manufacturerUrl = a.recallUrl.takeIf { it.startsWith("http") }.orEmpty(),
@@ -262,17 +262,17 @@ object SafetyGate {
 
     private fun riskName(raw: String): String = raw.split(',').joinToString(", ") {
         when (it.trim().lowercase()) {
-            "injuries" -> "Nevarnost poškodb"
-            "fire" -> "Nevarnost požara"
-            "burns" -> "Opekline"
-            "electric shock" -> "Električni udar"
-            "environment" -> "Okolje"
-            "chemical" -> "Kemična nevarnost"
-            "damage to sight" -> "Poškodbe vida"
-            "cuts" -> "Ureznine"
+            "injuries" -> tr("Nevarnost poškodb")
+            "fire" -> tr("Nevarnost požara")
+            "burns" -> tr("Opekline")
+            "electric shock" -> tr("Električni udar")
+            "environment" -> tr("Okolje")
+            "chemical" -> tr("Kemična nevarnost")
+            "damage to sight" -> tr("Poškodbe vida")
+            "cuts" -> tr("Ureznine")
             else -> it.trim()
         }
-    }.ifBlank { "Odpoklic" }
+    }.ifBlank { tr("Odpoklic") }
 
     /** "Type of economic operator ...: ManufacturerCategory of measure(s): Recall ...Date of entry into force: 19/10/2026". */
     fun measuresText(raw: String): String {
@@ -282,19 +282,19 @@ object SafetyGate {
         val date = Regex("Date of entry into force:\\s*([\\d/]+)").find(raw)?.groupValues?.get(1)
         if (who == null && what == null) return raw
         val whoSi = when (who?.lowercase()) {
-            "manufacturer" -> "proizvajalec"
-            "importer" -> "uvoznik"
-            "distributor" -> "distributer"
-            "authorised representative" -> "pooblaščeni zastopnik"
+            "manufacturer" -> tr("proizvajalec")
+            "importer" -> tr("uvoznik")
+            "distributor" -> tr("distributer")
+            "authorised representative" -> tr("pooblaščeni zastopnik")
             else -> who
         }
-        val whatSi = what?.replace("Recall of the product from end users", "odpoklic vozil pri lastnikih")
-            ?.replace("Withdrawal of the product from the market", "umik s trga")
-            ?.replace("Ban on the marketing of the product and any accompanying measures", "prepoved prodaje")
+        val whatSi = what?.replace("Recall of the product from end users", tr("odpoklic vozil pri lastnikih"))
+            ?.replace("Withdrawal of the product from the market", tr("umik s trga"))
+            ?.replace("Ban on the marketing of the product and any accompanying measures", tr("prepoved prodaje"))
         return listOfNotNull(
             whatSi?.replaceFirstChar { it.uppercase() },
-            whoSi?.let { "izvaja: $it" },
-            date?.let { "od $it" },
+            whoSi?.let { tr("izvaja: {0}", it) },
+            date?.let { tr("od {0}", it) },
         ).joinToString(", ") + "."
     }
 

@@ -69,7 +69,7 @@ class AnthropicBackend(apiKey: String, private val model: String = DEFAULT_MODEL
             continuations++
         }
         if (response.stopReason().orElse(null) == StopReason.REFUSAL) {
-            throw IllegalStateException("Claude je zahtevo zavrnil.")
+            throw IllegalStateException(tr("Claude je zahtevo zavrnil."))
         }
         response.content().mapNotNull { it.text().orElse(null)?.text() }.joinToString("\n")
     }
@@ -186,7 +186,7 @@ class OpenAiBackend(private val apiKey: String, private val model: String = DEFA
                 .mapNotNull { (it["text"] as? JsonPrimitive)?.content }
                 .joinToString("\n")
             if (text.isBlank() && (root["status"] as? JsonPrimitive)?.content == "incomplete") {
-                throw IllegalStateException("ChatGPT ni dokončal odgovora (omejitev dolžine). Poskusite znova.")
+                throw IllegalStateException(tr("ChatGPT ni dokončal odgovora (omejitev dolžine). Poskusite znova."))
             }
             return text
         }

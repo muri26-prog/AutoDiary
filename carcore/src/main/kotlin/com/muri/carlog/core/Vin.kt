@@ -20,10 +20,10 @@ data class VinInfo(
     val generation: String? = null,
 ) {
     fun summary(): String = buildString {
-        append(manufacturer ?: "Neznan proizvajalec")
+        append(manufacturer?.let { tr(it) } ?: tr("Neznan proizvajalec"))
         generation?.let { append(" ").append(it) }
-        country?.let { append(" · ").append(it) }
-        modelYearGuess?.let { append(" · letnik verjetno ").append(it) }
+        country?.let { append(" · ").append(tr(it)) }
+        modelYearGuess?.let { append(" · ").append(tr("letnik verjetno {0}", it)) }
     }
 
     /**
@@ -49,8 +49,8 @@ object VinDecoder {
     fun decode(raw: String, today: LocalDate = LocalDate.now()): VinInfo {
         val vin = normalize(raw)
         val problems = mutableListOf<String>()
-        if (vin.length != 17) problems += "VIN mora imeti 17 znakov (ima ${vin.length})."
-        if (vin.length == 17 && !ALLOWED.matches(vin)) problems += "VIN vsebuje nedovoljene znake."
+        if (vin.length != 17) problems += tr("VIN mora imeti 17 znakov (ima {0}).", vin.length)
+        if (vin.length == 17 && !ALLOWED.matches(vin)) problems += tr("VIN vsebuje nedovoljene znake.")
         val wmi = vin.take(3)
         val maker = WMI[wmi] ?: WMI[vin.take(2)]
         val checkOk = if (vin.length == 17) checkDigit(vin)?.let { it == vin[8] } else null
@@ -187,79 +187,79 @@ object VinDecoder {
 
     private fun region(c: Char?): String? = when (c) {
         null -> null
-        in 'A'..'H' -> "Afrika"
-        in 'J'..'R' -> "Azija"
-        in 'S'..'Z' -> "Evropa"
-        in '1'..'5' -> "Severna Amerika"
-        '6', '7' -> "Oceanija"
-        '8', '9' -> "Južna Amerika"
+        in 'A'..'H' -> N("Afrika")
+        in 'J'..'R' -> N("Azija")
+        in 'S'..'Z' -> N("Evropa")
+        in '1'..'5' -> N("Severna Amerika")
+        '6', '7' -> N("Oceanija")
+        '8', '9' -> N("Južna Amerika")
         else -> null
     }
 
     private fun country(vin: String): String? = when {
-        vin.startsWith("W") -> "Nemčija"
-        vin.startsWith("Z") -> "Italija"
-        vin.startsWith("Y") -> "Švedska / Finska"
-        vin.length >= 2 && vin[0] == 'V' && vin[1] in 'F'..'R' -> "Francija"
-        vin.length >= 2 && vin[0] == 'V' && vin[1] in 'S'..'W' -> "Španija"
-        vin.startsWith("TM") || vin.startsWith("TN") -> "Češka"
-        vin.startsWith("TR") -> "Madžarska"
-        vin.startsWith("S") -> "Velika Britanija"
-        vin.startsWith("J") -> "Japonska"
-        vin.startsWith("K") -> "Južna Koreja"
-        vin.startsWith("L") -> "Kitajska"
-        vin.startsWith("1") || vin.startsWith("4") || vin.startsWith("5") -> "ZDA"
-        vin.startsWith("2") -> "Kanada"
-        vin.startsWith("3") -> "Mehika"
+        vin.startsWith("W") -> N("Nemčija")
+        vin.startsWith("Z") -> N("Italija")
+        vin.startsWith("Y") -> N("Švedska / Finska")
+        vin.length >= 2 && vin[0] == 'V' && vin[1] in 'F'..'R' -> N("Francija")
+        vin.length >= 2 && vin[0] == 'V' && vin[1] in 'S'..'W' -> N("Španija")
+        vin.startsWith("TM") || vin.startsWith("TN") -> N("Češka")
+        vin.startsWith("TR") -> N("Madžarska")
+        vin.startsWith("S") -> N("Velika Britanija")
+        vin.startsWith("J") -> N("Japonska")
+        vin.startsWith("K") -> N("Južna Koreja")
+        vin.startsWith("L") -> N("Kitajska")
+        vin.startsWith("1") || vin.startsWith("4") || vin.startsWith("5") -> N("ZDA")
+        vin.startsWith("2") -> N("Kanada")
+        vin.startsWith("3") -> N("Mehika")
         else -> null
     }
 
     /** World manufacturer identifiers common on European roads. Key: 3 chars (or 2 as a fallback). */
     private val WMI: Map<String, Pair<String, String?>> = mapOf(
-        "WVW" to ("Volkswagen" to "Nemčija"), "WVG" to ("Volkswagen (SUV)" to "Nemčija"),
-        "WV1" to ("Volkswagen gospodarska vozila" to "Nemčija"), "WV2" to ("Volkswagen gospodarska vozila" to "Nemčija"),
-        "WAU" to ("Audi" to "Nemčija"), "WA1" to ("Audi (SUV)" to "Nemčija"), "TRU" to ("Audi" to "Madžarska"),
-        "WUA" to ("Audi Sport" to "Nemčija"),
-        "WBA" to ("BMW" to "Nemčija"), "WBS" to ("BMW M" to "Nemčija"), "WBY" to ("BMW i" to "Nemčija"),
-        "WBX" to ("BMW (SUV)" to null), "WMW" to ("MINI" to null), "WB1" to ("BMW Motorrad" to "Nemčija"),
-        "WDB" to ("Mercedes-Benz" to "Nemčija"), "WDD" to ("Mercedes-Benz" to "Nemčija"),
-        "WDC" to ("Mercedes-Benz (SUV)" to "Nemčija"), "WDF" to ("Mercedes-Benz gospodarska vozila" to null),
-        "W1K" to ("Mercedes-Benz" to "Nemčija"), "W1N" to ("Mercedes-Benz (SUV)" to "Nemčija"),
-        "W1V" to ("Mercedes-Benz gospodarska vozila" to null), "WME" to ("smart" to null),
-        "WP0" to ("Porsche" to "Nemčija"), "WP1" to ("Porsche (SUV)" to "Nemčija"),
-        "W0L" to ("Opel" to "Nemčija"), "W0V" to ("Opel" to "Nemčija"), "VXK" to ("Opel" to "Francija"),
-        "WF0" to ("Ford" to "Nemčija"), "WF1" to ("Ford" to "Nemčija"),
-        "TMB" to ("Škoda" to "Češka"), "TMP" to ("Škoda" to "Češka"),
-        "VSS" to ("SEAT / Cupra" to "Španija"), "VWV" to ("Volkswagen" to "Španija"),
-        "VF1" to ("Renault" to "Francija"), "VF2" to ("Renault" to "Francija"), "VF6" to ("Renault Trucks" to "Francija"),
-        "UU1" to ("Dacia" to "Romunija"), "UU3" to ("Dacia" to "Romunija"),
-        "VF3" to ("Peugeot" to "Francija"), "VR3" to ("Peugeot" to "Francija"),
-        "VF7" to ("Citroën" to "Francija"), "VR7" to ("Citroën" to "Francija"), "VR1" to ("DS" to "Francija"),
-        "ZFA" to ("Fiat" to "Italija"), "ZFF" to ("Ferrari" to "Italija"), "ZAR" to ("Alfa Romeo" to "Italija"),
-        "ZLA" to ("Lancia" to "Italija"), "ZAC" to ("Jeep / Fiat" to "Italija"), "ZHW" to ("Lamborghini" to "Italija"),
-        "ZAM" to ("Maserati" to "Italija"),
-        "YV1" to ("Volvo" to "Švedska"), "YV4" to ("Volvo (SUV)" to "Švedska"), "LVY" to ("Volvo" to "Kitajska"),
-        "YS3" to ("Saab" to "Švedska"), "YK1" to ("Saab" to "Finska"),
-        "SAL" to ("Land Rover" to "Velika Britanija"), "SAJ" to ("Jaguar" to "Velika Britanija"),
-        "SCC" to ("Lotus" to "Velika Britanija"), "SCF" to ("Aston Martin" to "Velika Britanija"),
-        "SB1" to ("Toyota" to "Velika Britanija"), "VNK" to ("Toyota" to "Francija"), "NMT" to ("Toyota" to "Turčija"),
-        "JTD" to ("Toyota" to "Japonska"), "JTE" to ("Toyota" to "Japonska"), "JTN" to ("Toyota" to "Japonska"),
-        "JTM" to ("Toyota (SUV)" to "Japonska"), "JTH" to ("Lexus" to "Japonska"), "JT" to ("Toyota" to "Japonska"),
-        "JHM" to ("Honda" to "Japonska"), "SHH" to ("Honda" to "Velika Britanija"), "SHS" to ("Honda" to "Velika Britanija"),
-        "JN1" to ("Nissan" to "Japonska"), "SJN" to ("Nissan" to "Velika Britanija"), "VSK" to ("Nissan" to "Španija"),
-        "JMZ" to ("Mazda" to "Japonska"), "JM1" to ("Mazda" to "Japonska"),
-        "JMB" to ("Mitsubishi" to "Japonska"), "JMY" to ("Mitsubishi" to "Japonska"), "JA4" to ("Mitsubishi" to "Japonska"),
-        "JSA" to ("Suzuki" to "Japonska"), "JS2" to ("Suzuki" to "Japonska"), "TSM" to ("Suzuki" to "Madžarska"),
-        "JF1" to ("Subaru" to "Japonska"), "JF2" to ("Subaru" to "Japonska"),
-        "KMH" to ("Hyundai" to "Južna Koreja"), "TMA" to ("Hyundai" to "Češka"), "NLH" to ("Hyundai" to "Turčija"),
-        "MAL" to ("Hyundai" to "Indija"),
-        "KNA" to ("Kia" to "Južna Koreja"), "KNE" to ("Kia" to "Južna Koreja"), "U5Y" to ("Kia" to "Slovaška"),
-        "U6Y" to ("Kia" to "Slovaška"),
-        "KL1" to ("Chevrolet" to "Južna Koreja"), "KLA" to ("Chevrolet / Daewoo" to "Južna Koreja"),
-        "KPT" to ("SsangYong / KGM" to "Južna Koreja"),
-        "5YJ" to ("Tesla" to "ZDA"), "7SA" to ("Tesla" to "ZDA"), "LRW" to ("Tesla" to "Kitajska"), "XP7" to ("Tesla" to "Nemčija"),
-        "LSJ" to ("MG (SAIC)" to "Kitajska"), "LGX" to ("BYD" to "Kitajska"), "LC0" to ("BYD" to "Kitajska"),
-        "1C4" to ("Jeep / Chrysler" to "ZDA"), "1FA" to ("Ford" to "ZDA"), "1G1" to ("Chevrolet" to "ZDA"),
-        "VBK" to ("KTM" to "Avstrija"), "ZD4" to ("Aprilia" to "Italija"), "ZAP" to ("Piaggio / Vespa" to "Italija"),
+        "WVW" to ("Volkswagen" to N("Nemčija")), "WVG" to ("Volkswagen (SUV)" to N("Nemčija")),
+        "WV1" to (N("Volkswagen gospodarska vozila") to N("Nemčija")), "WV2" to (N("Volkswagen gospodarska vozila") to N("Nemčija")),
+        "WAU" to ("Audi" to N("Nemčija")), "WA1" to ("Audi (SUV)" to N("Nemčija")), "TRU" to ("Audi" to N("Madžarska")),
+        "WUA" to ("Audi Sport" to N("Nemčija")),
+        "WBA" to ("BMW" to N("Nemčija")), "WBS" to ("BMW M" to N("Nemčija")), "WBY" to ("BMW i" to N("Nemčija")),
+        "WBX" to ("BMW (SUV)" to null), "WMW" to ("MINI" to null), "WB1" to ("BMW Motorrad" to N("Nemčija")),
+        "WDB" to ("Mercedes-Benz" to N("Nemčija")), "WDD" to ("Mercedes-Benz" to N("Nemčija")),
+        "WDC" to ("Mercedes-Benz (SUV)" to N("Nemčija")), "WDF" to (N("Mercedes-Benz gospodarska vozila") to null),
+        "W1K" to ("Mercedes-Benz" to N("Nemčija")), "W1N" to ("Mercedes-Benz (SUV)" to N("Nemčija")),
+        "W1V" to (N("Mercedes-Benz gospodarska vozila") to null), "WME" to ("smart" to null),
+        "WP0" to ("Porsche" to N("Nemčija")), "WP1" to ("Porsche (SUV)" to N("Nemčija")),
+        "W0L" to ("Opel" to N("Nemčija")), "W0V" to ("Opel" to N("Nemčija")), "VXK" to ("Opel" to N("Francija")),
+        "WF0" to ("Ford" to N("Nemčija")), "WF1" to ("Ford" to N("Nemčija")),
+        "TMB" to ("Škoda" to N("Češka")), "TMP" to ("Škoda" to N("Češka")),
+        "VSS" to ("SEAT / Cupra" to N("Španija")), "VWV" to ("Volkswagen" to N("Španija")),
+        "VF1" to ("Renault" to N("Francija")), "VF2" to ("Renault" to N("Francija")), "VF6" to ("Renault Trucks" to N("Francija")),
+        "UU1" to ("Dacia" to N("Romunija")), "UU3" to ("Dacia" to N("Romunija")),
+        "VF3" to ("Peugeot" to N("Francija")), "VR3" to ("Peugeot" to N("Francija")),
+        "VF7" to ("Citroën" to N("Francija")), "VR7" to ("Citroën" to N("Francija")), "VR1" to ("DS" to N("Francija")),
+        "ZFA" to ("Fiat" to N("Italija")), "ZFF" to ("Ferrari" to N("Italija")), "ZAR" to ("Alfa Romeo" to N("Italija")),
+        "ZLA" to ("Lancia" to N("Italija")), "ZAC" to ("Jeep / Fiat" to N("Italija")), "ZHW" to ("Lamborghini" to N("Italija")),
+        "ZAM" to ("Maserati" to N("Italija")),
+        "YV1" to ("Volvo" to N("Švedska")), "YV4" to ("Volvo (SUV)" to N("Švedska")), "LVY" to ("Volvo" to N("Kitajska")),
+        "YS3" to ("Saab" to N("Švedska")), "YK1" to ("Saab" to N("Finska")),
+        "SAL" to ("Land Rover" to N("Velika Britanija")), "SAJ" to ("Jaguar" to N("Velika Britanija")),
+        "SCC" to ("Lotus" to N("Velika Britanija")), "SCF" to ("Aston Martin" to N("Velika Britanija")),
+        "SB1" to ("Toyota" to N("Velika Britanija")), "VNK" to ("Toyota" to N("Francija")), "NMT" to ("Toyota" to N("Turčija")),
+        "JTD" to ("Toyota" to N("Japonska")), "JTE" to ("Toyota" to N("Japonska")), "JTN" to ("Toyota" to N("Japonska")),
+        "JTM" to ("Toyota (SUV)" to N("Japonska")), "JTH" to ("Lexus" to N("Japonska")), "JT" to ("Toyota" to N("Japonska")),
+        "JHM" to ("Honda" to N("Japonska")), "SHH" to ("Honda" to N("Velika Britanija")), "SHS" to ("Honda" to N("Velika Britanija")),
+        "JN1" to ("Nissan" to N("Japonska")), "SJN" to ("Nissan" to N("Velika Britanija")), "VSK" to ("Nissan" to N("Španija")),
+        "JMZ" to ("Mazda" to N("Japonska")), "JM1" to ("Mazda" to N("Japonska")),
+        "JMB" to ("Mitsubishi" to N("Japonska")), "JMY" to ("Mitsubishi" to N("Japonska")), "JA4" to ("Mitsubishi" to N("Japonska")),
+        "JSA" to ("Suzuki" to N("Japonska")), "JS2" to ("Suzuki" to N("Japonska")), "TSM" to ("Suzuki" to N("Madžarska")),
+        "JF1" to ("Subaru" to N("Japonska")), "JF2" to ("Subaru" to N("Japonska")),
+        "KMH" to ("Hyundai" to N("Južna Koreja")), "TMA" to ("Hyundai" to N("Češka")), "NLH" to ("Hyundai" to N("Turčija")),
+        "MAL" to ("Hyundai" to N("Indija")),
+        "KNA" to ("Kia" to N("Južna Koreja")), "KNE" to ("Kia" to N("Južna Koreja")), "U5Y" to ("Kia" to N("Slovaška")),
+        "U6Y" to ("Kia" to N("Slovaška")),
+        "KL1" to ("Chevrolet" to N("Južna Koreja")), "KLA" to ("Chevrolet / Daewoo" to N("Južna Koreja")),
+        "KPT" to ("SsangYong / KGM" to N("Južna Koreja")),
+        "5YJ" to ("Tesla" to N("ZDA")), "7SA" to ("Tesla" to N("ZDA")), "LRW" to ("Tesla" to N("Kitajska")), "XP7" to ("Tesla" to N("Nemčija")),
+        "LSJ" to ("MG (SAIC)" to N("Kitajska")), "LGX" to ("BYD" to N("Kitajska")), "LC0" to ("BYD" to N("Kitajska")),
+        "1C4" to ("Jeep / Chrysler" to N("ZDA")), "1FA" to ("Ford" to N("ZDA")), "1G1" to ("Chevrolet" to N("ZDA")),
+        "VBK" to ("KTM" to N("Avstrija")), "ZD4" to ("Aprilia" to N("Italija")), "ZAP" to ("Piaggio / Vespa" to N("Italija")),
     )
 }

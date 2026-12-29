@@ -61,6 +61,9 @@ import java.io.File
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneOffset
+import com.muri.carlog.core.tr
+import com.muri.carlog.core.trn
+import com.muri.carlog.core.I18n
 
 fun LocalDate.toUtcMillis(): Long = atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli()
 fun Long.toLocalDate(): LocalDate = Instant.ofEpochMilli(this).atZone(ZoneOffset.UTC).toLocalDate()
@@ -83,7 +86,7 @@ fun AppDialogs(vm: AppViewModel) {
     if (busy != null) {
         AlertDialog(
             onDismissRequest = {},
-            title = { Text("Delam …") },
+            title = { Text(tr("Delam …")) },
             text = {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                     CircularProgressIndicator(modifier = Modifier.size(32.dp))
@@ -91,15 +94,15 @@ fun AppDialogs(vm: AppViewModel) {
                 }
             },
             confirmButton = {},
-            dismissButton = { TextButton(onClick = { vm.cancelWork() }) { Text("Prekliči") } },
+            dismissButton = { TextButton(onClick = { vm.cancelWork() }) { Text(tr("Prekliči")) } },
         )
     }
     vm.error?.let { text ->
         AlertDialog(
             onDismissRequest = { vm.error = null },
-            title = { Text("Opozorilo") },
+            title = { Text(tr("Opozorilo")) },
             text = { Text(text) },
-            confirmButton = { TextButton(onClick = { vm.error = null }) { Text("V redu") } },
+            confirmButton = { TextButton(onClick = { vm.error = null }) { Text(tr("V redu")) } },
         )
     }
     val context = LocalContext.current
@@ -125,9 +128,9 @@ fun DateField(label: String, value: LocalDate?, onChange: (LocalDate?) -> Unit, 
         trailingIcon = {
             Row {
                 if (clearable && value != null) {
-                    IconButton(onClick = { onChange(null) }) { Icon(Icons.Default.Clear, "Počisti") }
+                    IconButton(onClick = { onChange(null) }) { Icon(Icons.Default.Clear, tr("Počisti")) }
                 }
-                IconButton(onClick = { picking = true }) { Icon(Icons.Default.DateRange, "Izberi datum") }
+                IconButton(onClick = { picking = true }) { Icon(Icons.Default.DateRange, tr("Izberi datum")) }
             }
         },
         shape = MaterialTheme.shapes.small,
@@ -141,9 +144,9 @@ fun DateField(label: String, value: LocalDate?, onChange: (LocalDate?) -> Unit, 
                 TextButton(onClick = {
                     state.selectedDateMillis?.let { onChange(it.toLocalDate()) }
                     picking = false
-                }) { Text("V redu") }
+                }) { Text(tr("V redu")) }
             },
-            dismissButton = { TextButton(onClick = { picking = false }) { Text("Prekliči") } },
+            dismissButton = { TextButton(onClick = { picking = false }) { Text(tr("Prekliči")) } },
         ) {
             DatePicker(state = state)
         }
@@ -207,7 +210,7 @@ fun TextInput(label: String, value: String, onChange: (String) -> Unit, modifier
  * app (no camera permission needed); files can be images or PDFs.
  */
 @Composable
-fun PageCollector(vm: AppViewModel, cameraLabel: String = "Slikaj") {
+fun PageCollector(vm: AppViewModel, cameraLabel: String = tr("Slikaj")) {
     val context = LocalContext.current
     var pendingPhoto by rememberSaveable { mutableStateOf<String?>(null) }
     val camera = rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { ok ->
@@ -227,7 +230,7 @@ fun PageCollector(vm: AppViewModel, cameraLabel: String = "Slikaj") {
                     try {
                         camera.launch(fileUri(context, file))
                     } catch (e: ActivityNotFoundException) {
-                        vm.error = "Na telefonu ni aplikacije za fotoaparat."
+                        vm.error = tr("Na telefonu ni aplikacije za fotoaparat.")
                     }
                 },
                 modifier = Modifier.weight(1f),
@@ -235,7 +238,7 @@ fun PageCollector(vm: AppViewModel, cameraLabel: String = "Slikaj") {
             OutlinedButton(
                 onClick = { files.launch(arrayOf("image/*", "application/pdf")) },
                 modifier = Modifier.weight(1f),
-            ) { Text("Iz galerije / PDF") }
+            ) { Text(tr("Iz galerije / PDF")) }
         }
         if (vm.pages.isNotEmpty()) {
             LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -246,11 +249,11 @@ fun PageCollector(vm: AppViewModel, cameraLabel: String = "Slikaj") {
                             onClick = { vm.removePage(page) },
                             modifier = Modifier.align(Alignment.TopEnd).size(28.dp)
                                 .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.8f), RoundedCornerShape(50)),
-                        ) { Icon(Icons.Default.Close, "Odstrani", modifier = Modifier.size(18.dp)) }
+                        ) { Icon(Icons.Default.Close, tr("Odstrani"), modifier = Modifier.size(18.dp)) }
                     }
                 }
             }
-            Text("${vm.pages.size} ${pagesWord(vm.pages.size)}", style = MaterialTheme.typography.bodySmall)
+            Text(trn(vm.pages.size, "{0} stran|{0} strani|{0} strani|{0} strani"), style = MaterialTheme.typography.bodySmall)
         }
     }
 }
@@ -266,14 +269,12 @@ fun PageThumb(file: File, modifier: Modifier = Modifier, onClick: () -> Unit) {
     } else {
         AsyncImage(
             model = file,
-            contentDescription = "Skenirana stran",
+            contentDescription = tr("Skenirana stran"),
             contentScale = ContentScale.Crop,
             modifier = modifier.clip(shape).background(MaterialTheme.colorScheme.surfaceVariant).clickable(onClick = onClick),
         )
     }
 }
-
-fun pagesWord(n: Int): String = if (n % 100 == 1) "stran" else "strani"
 
 fun fileUri(context: Context, file: File): Uri =
     FileProvider.getUriForFile(context, "${context.packageName}.files", file)
@@ -287,7 +288,7 @@ fun openFile(context: Context, file: File) {
     try {
         context.startActivity(intent)
     } catch (e: ActivityNotFoundException) {
-        Toast.makeText(context, "Ni aplikacije za odpiranje te datoteke.", Toast.LENGTH_SHORT).show()
+        Toast.makeText(context, tr("Ni aplikacije za odpiranje te datoteke."), Toast.LENGTH_SHORT).show()
     }
 }
 
@@ -302,4 +303,4 @@ fun InfoRow(label: String, value: String?) {
 }
 
 fun formatMoney(value: Double?, currency: String = "EUR"): String? =
-    value?.let { "%,.2f".format(java.util.Locale.GERMANY, it) + if (currency == "EUR") " €" else " $currency" }
+    value?.let { "%,.2f".format(I18n.locale, it) + if (currency == "EUR") " €" else " $currency" }

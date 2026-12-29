@@ -54,9 +54,9 @@ class ObdSession(private val transport: ObdTransport) {
     suspend fun report(vehicleId: String, today: LocalDate, progress: (String) -> Unit = {}): ObdReport {
         val notes = mutableListOf<String>()
 
-        progress("Berem podatke o vozilu …")
+        progress(tr("Berem podatke o vozilu …"))
         val vin = runCatching { ObdParse.vin(elm.command("0902", 6_000)) }.getOrDefault("")
-        if (vin.isBlank()) notes += "Avto prek OBD ne sporoča VIN (pogosto pri vozilih pred letom 2005)."
+        if (vin.isBlank()) notes += N("Avto prek OBD ne sporoča VIN (pogosto pri vozilih pred letom 2005).")
         val calibration = runCatching { ObdParse.mode09Text(elm.command("0904", 6_000), 0x04, 16) }.getOrDefault(emptyList())
         val cvn = runCatching { ObdParse.cvn(elm.command("0906", 6_000)) }.getOrDefault(emptyList())
         val ecuNames = runCatching { ObdParse.mode09Text(elm.command("090A", 6_000), 0x0A, 20) }.getOrDefault(emptyList())
@@ -65,12 +65,12 @@ class ObdSession(private val transport: ObdTransport) {
         diesel = fuelCode in listOf(4, 19, 23)
         val standard = raw(0x1C)?.firstOrNull()?.toInt()?.and(0xFF)?.let(ObdParse::obdStandard).orEmpty()
 
-        progress("Berem kode napak …")
+        progress(tr("Berem kode napak …"))
         val stored = runCatching { ObdParse.dtcs(elm.command("03", 8_000), 0x43) }.getOrDefault(emptyList())
         val pending = runCatching { ObdParse.dtcs(elm.command("07", 8_000), 0x47) }.getOrDefault(emptyList())
         val permanent = runCatching { ObdParse.dtcs(elm.command("0A", 8_000), 0x4A) }.getOrDefault(emptyList())
 
-        progress("Berem pripravljenost sistemov …")
+        progress(tr("Berem pripravljenost sistemov …"))
         val status = raw(0x01)?.let { ObdParse.monitorStatus(it) }
         // Without a fuel type (PID 51), diesel monitors in PID 01 tell the engine kind.
         if (fuelType.isEmpty()) diesel = status?.monitors.orEmpty().any { it.name.contains("DPF") || it.name.contains("NOx") }
@@ -78,7 +78,7 @@ class ObdSession(private val transport: ObdTransport) {
         var freezeCode = ""
         val freeze = mutableListOf<Spec>()
         if (stored.isNotEmpty()) {
-            progress("Berem posnetek stanja ob napaki …")
+            progress(tr("Berem posnetek stanja ob napaki …"))
             runCatching { elm.freeze(0x02) }.getOrNull()?.takeIf { it.size >= 2 }?.let { d ->
                 val hex = "%02X%02X".format(d[0].toInt() and 0xFF, d[1].toInt() and 0xFF)
                 if (hex != "0000") freezeCode = ObdParse.dtc(hex)
@@ -87,12 +87,12 @@ class ObdSession(private val transport: ObdTransport) {
                 for (pid in listOf(0x05, 0x0C, 0x0D, 0x04, 0x06, 0x07, 0x0B, 0x0F, 0x11, 0x42)) {
                     val p = ObdPids.byPid[pid] ?: continue
                     if (!has(pid)) continue
-                    runCatching { elm.freeze(pid)?.let(p.decode) }.getOrNull()?.let { freeze += Spec(p.name, p.text(it), "OBD") }
+                    runCatching { elm.freeze(pid)?.let(p.decode) }.getOrNull()?.let { freeze += Spec(p.slName, p.text(it), "OBD") }
                 }
             }
         }
 
-        progress("Berem števce in podatke v živo …")
+        progress(tr("Berem števce in podatke v živo …"))
         val odometer = raw(0xA6)?.let { ObdParse.odometerKm(it) }
         val sinceCleared = value(0x31)?.toInt()
         val withMil = value(0x21)?.toInt()
@@ -109,15 +109,15 @@ class ObdSession(private val transport: ObdTransport) {
                 val v = if (pid == 0x0C) rpm else value(pid)
                 if (v != null) {
                     latest[pid] = v
-                    add(Spec(p.name, p.text(v), "OBD"))
+                    add(Spec(p.slName, p.text(v), "OBD"))
                 }
             }
-            volts?.let { add(Spec("Napetost akumulatorja", "%.1f V".format(Locale.GERMANY, it), "OBD")) }
+            volts?.let { add(Spec(N("Napetost akumulatorja"), "%.1f V".format(I18n.locale, it), "OBD")) }
         }
         rpm?.let { latest[0x0C] = it }
         volts?.let { latest[0x42] = it }
-        if (odometer == null) notes += "Stanja števca kilometrov avto prek standardnega OBD ne sporoča (večina vozil pred letom 2019)."
-        progress("Končano.")
+        if (odometer == null) notes += N("Stanja števca kilometrov avto prek standardnega OBD ne sporoča (večina vozil pred letom 2019).")
+        progress(tr("Končano."))
 
         return ObdReport(
             vehicleId = vehicleId, date = today, adapter = elm.identity, protocol = elm.protocol, vin = vin,
@@ -162,24 +162,24 @@ object ObdAnalysis {
         // Warning light and codes.
         when {
             report.milOn == true -> out += ObdFinding(
-                Status.OVERDUE, "Lučka motorja sveti",
-                "Krmilna enota je zaznala napako, ki vpliva na emisije ali delovanje motorja." +
-                    (report.distanceWithMilKm?.takeIf { it > 0 }?.let { " Z lučko ste prevozili $it km." } ?: ""),
+                Status.OVERDUE, tr("Lučka motorja sveti"),
+                tr("Krmilna enota je zaznala napako, ki vpliva na emisije ali delovanje motorja.") +
+                    (report.distanceWithMilKm?.takeIf { it > 0 }?.let { " " + tr("Z lučko ste prevozili {0} km.", it) } ?: ""),
             )
             report.stored.isEmpty() && report.pending.isEmpty() && report.permanent.isEmpty() ->
-                out += ObdFinding(Status.OK, "Ni kod napak", "Motor in menjalnik nimata shranjenih napak.")
+                out += ObdFinding(Status.OK, tr("Ni kod napak"), tr("Motor in menjalnik nimata shranjenih napak."))
         }
-        for (c in report.stored) out += codeFinding(c, Status.OVERDUE.takeIf { report.milOn == true && c.mil } ?: Status.CHECK, "shranjena")
-        for (c in report.pending.filter { p -> report.stored.none { it.code == p.code } }) out += codeFinding(c, Status.DUE_SOON, "čakajoča (še ni potrjena)")
+        for (c in report.stored) out += codeFinding(c, Status.OVERDUE.takeIf { report.milOn == true && c.mil } ?: Status.CHECK, tr("shranjena"))
+        for (c in report.pending.filter { p -> report.stored.none { it.code == p.code } }) out += codeFinding(c, Status.DUE_SOON, tr("čakajoča (še ni potrjena)"))
         for (c in report.permanent.filter { p -> report.stored.none { it.code == p.code } }) {
-            out += codeFinding(c, Status.CHECK, "trajna: izbriše se sama, ko avto preveri, da je napaka odpravljena")
+            out += codeFinding(c, Status.CHECK, tr("trajna: izbriše se sama, ko avto preveri, da je napaka odpravljena"))
         }
 
         // Known faults of this model that mention one of the codes.
         val issues = vehicle?.insights?.issues.orEmpty()
         for (c in report.allCodes) {
             issues.firstOrNull { i -> listOf(i.title, i.description, i.component, i.fix).any { it.contains(c.code, true) } }?.let { i ->
-                out += ObdFinding(Status.CHECK, "${c.code} je znana težava tega modela: ${i.title}", i.fix.ifBlank { i.description }.take(300))
+                out += ObdFinding(Status.CHECK, tr("{0} je znana težava tega modela: {1}", c.code, i.title), i.fix.ifBlank { i.description }.take(300))
             }
         }
 
@@ -187,20 +187,20 @@ object ObdAnalysis {
         if (report.monitors.isNotEmpty()) {
             val notReady = report.monitors.filterNot { it.ready }
             if (notReady.isEmpty()) {
-                out += ObdFinding(Status.OK, "Vsi sistemi pripravljeni za tehnični pregled", "${report.monitors.size} samodiagnostičnih testov je zaključenih.")
+                out += ObdFinding(Status.OK, tr("Vsi sistemi pripravljeni za tehnični pregled"), tr("{0} samodiagnostičnih testov je zaključenih.", report.monitors.size))
             } else {
                 out += ObdFinding(
-                    Status.DUE_SOON, "Nepripravljeni sistemi: ${notReady.size} od ${report.monitors.size}",
-                    notReady.joinToString(", ") { it.name } + ". Ti testi se zaključijo med običajno vožnjo (mesto, avtocesta, ohlajen motor).",
+                    Status.DUE_SOON, tr("Nepripravljeni sistemi: {0} od {1}", notReady.size, report.monitors.size),
+                    tr("{0}. Ti testi se zaključijo med običajno vožnjo (mesto, avtocesta, ohlajen motor).", notReady.joinToString(", ") { tr(it.name) }),
                 )
             }
             val recent = report.distanceSinceClearedKm?.let { it < 100 } == true || report.warmupsSinceCleared?.let { it < 5 } == true
             if (recent && notReady.isNotEmpty()) {
                 out += ObdFinding(
-                    Status.CHECK, "Napake so bile nedavno izbrisane",
-                    "Od brisanja: ${report.distanceSinceClearedKm?.let { "$it km" } ?: "?"}" +
-                        (report.warmupsSinceCleared?.let { ", $it ogrevanj motorja" } ?: "") +
-                        ". Pri nakupu rabljenega vozila je to lahko znak, da je bila napaka prikrita. Ponovite branje po nekaj dneh vožnje.",
+                    Status.CHECK, tr("Napake so bile nedavno izbrisane"),
+                    tr("Od brisanja: {0}", report.distanceSinceClearedKm?.let { "$it km" } ?: "?") +
+                        (report.warmupsSinceCleared?.let { ", " + trn(it, "{0} ogrevanje motorja|{0} ogrevanji motorja|{0} ogrevanja motorja|{0} ogrevanj motorja") } ?: "") +
+                        ". " + tr("Pri nakupu rabljenega vozila je to lahko znak, da je bila napaka prikrita. Ponovite branje po nekaj dneh vožnje."),
                 )
             }
         }
@@ -208,18 +208,18 @@ object ObdAnalysis {
         // Battery and charging.
         val volts = live[0x42] ?: report.batteryVolts
         if (volts != null) {
-            val v = "%.1f V".format(Locale.GERMANY, volts)
+            val v = "%.1f V".format(I18n.locale, volts)
             out += if (running) {
                 when {
-                    volts < 13.0 -> ObdFinding(Status.OVERDUE, "Alternator ne polni ($v)", "Med delovanjem motorja mora biti napetost 13,5 do 14,8 V. Preverite alternator, jermen in kable.")
-                    volts > 15.0 -> ObdFinding(Status.OVERDUE, "Previsoka napetost polnjenja ($v)", "Regulator alternatorja je morda okvarjen; to lahko poškoduje akumulator in elektroniko.")
-                    else -> ObdFinding(Status.OK, "Polnjenje akumulatorja v redu ($v)")
+                    volts < 13.0 -> ObdFinding(Status.OVERDUE, tr("Alternator ne polni ({0})", v), tr("Med delovanjem motorja mora biti napetost 13,5 do 14,8 V. Preverite alternator, jermen in kable."))
+                    volts > 15.0 -> ObdFinding(Status.OVERDUE, tr("Previsoka napetost polnjenja ({0})", v), tr("Regulator alternatorja je morda okvarjen; to lahko poškoduje akumulator in elektroniko."))
+                    else -> ObdFinding(Status.OK, tr("Polnjenje akumulatorja v redu ({0})", v))
                 }
             } else {
                 when {
-                    volts < 11.9 -> ObdFinding(Status.OVERDUE, "Akumulator je skoraj prazen ($v)", "Pri izklopljenem motorju naj bo vsaj 12,4 V. Napolnite ga ali dajte preveriti; zagon je lahko težaven.")
-                    volts < 12.4 -> ObdFinding(Status.DUE_SOON, "Akumulator je delno izpraznjen ($v)", "Pri izklopljenem motorju naj bo vsaj 12,4 V. Če se to ponavlja, je akumulator morda izrabljen.")
-                    else -> ObdFinding(Status.OK, "Akumulator je napolnjen ($v)", "Za preverjanje polnjenja zaženite motor in ponovite branje.")
+                    volts < 11.9 -> ObdFinding(Status.OVERDUE, tr("Akumulator je skoraj prazen ({0})", v), tr("Pri izklopljenem motorju naj bo vsaj 12,4 V. Napolnite ga ali dajte preveriti; zagon je lahko težaven."))
+                    volts < 12.4 -> ObdFinding(Status.DUE_SOON, tr("Akumulator je delno izpraznjen ({0})", v), tr("Pri izklopljenem motorju naj bo vsaj 12,4 V. Če se to ponavlja, je akumulator morda izrabljen."))
+                    else -> ObdFinding(Status.OK, tr("Akumulator je napolnjen ({0})", v), tr("Za preverjanje polnjenja zaženite motor in ponovite branje."))
                 }
             }
         }
@@ -229,9 +229,9 @@ object ObdAnalysis {
         val runMinutes = live[0x1F]
         if (coolant != null && running) {
             when {
-                coolant >= 112 -> out += ObdFinding(Status.OVERDUE, "Motor se pregreva (${coolant.toInt()} °C)", "Ustavite in preverite hladilno tekočino, ventilator in termostat.")
+                coolant >= 112 -> out += ObdFinding(Status.OVERDUE, tr("Motor se pregreva ({0} °C)", coolant.toInt()), tr("Ustavite in preverite hladilno tekočino, ventilator in termostat."))
                 runMinutes != null && runMinutes >= 15 && coolant < 70 && (live[0x0D] ?: 0.0) > 30 ->
-                    out += ObdFinding(Status.DUE_SOON, "Motor se ne ogreje (${coolant.toInt()} °C po ${runMinutes.toInt()} min)", "Termostat je morda ostal odprt; to poveča porabo in obrabo.")
+                    out += ObdFinding(Status.DUE_SOON, tr("Motor se ne ogreje ({0} °C po {1} min)", coolant.toInt(), runMinutes.toInt()), tr("Termostat je morda ostal odprt; to poveča porabo in obrabo."))
                 else -> {}
             }
         }
@@ -241,15 +241,15 @@ object ObdAnalysis {
             val total = (live[short] ?: continue) + (live[long] ?: 0.0)
             if (!running) continue
             when {
-                total > 15 -> out += ObdFinding(Status.CHECK, "Mešanica je presiromašna (banka $bank: %+.0f %%)".format(Locale.GERMANY, total), "Motor dodaja gorivo: pogosto zaradi puščanja zraka, umazanega senzorja pretoka zraka ali šibke črpalke goriva.")
-                total < -15 -> out += ObdFinding(Status.CHECK, "Mešanica je prebogata (banka $bank: %+.0f %%)".format(Locale.GERMANY, total), "Motor odvzema gorivo: pogosto zaradi puščajočih šob, tlaka goriva ali lambda sonde.")
+                total > 15 -> out += ObdFinding(Status.CHECK, tr("Mešanica je presiromašna (banka {0}: %+.0f %%)", bank).format(I18n.locale, total), tr("Motor dodaja gorivo: pogosto zaradi puščanja zraka, umazanega senzorja pretoka zraka ali šibke črpalke goriva."))
+                total < -15 -> out += ObdFinding(Status.CHECK, tr("Mešanica je prebogata (banka {0}: %+.0f %%)", bank).format(I18n.locale, total), tr("Motor odvzema gorivo: pogosto zaradi puščajočih šob, tlaka goriva ali lambda sonde."))
                 else -> {}
             }
         }
 
         // Diesel particulate filter pressure.
         live[0x7A]?.let { dp ->
-            if (dp >= 15) out += ObdFinding(Status.CHECK, "Visok tlak na filtru trdnih delcev (%.1f kPa)".format(Locale.GERMANY, dp), "Filter je morda zamašen. Daljša vožnja po avtocesti omogoči regeneracijo; če ostane visok, ga dajte preveriti.")
+            if (dp >= 15) out += ObdFinding(Status.CHECK, tr("Visok tlak na filtru trdnih delcev (%.1f kPa)").format(I18n.locale, dp), tr("Filter je morda zamašen. Daljša vožnja po avtocesti omogoči regeneracijo; če ostane visok, ga dajte preveriti."))
         }
 
         // Odometer and VIN checks against the app's data.
@@ -257,35 +257,29 @@ object ObdAnalysis {
             val known = vehicle?.currentKm ?: estimatedKm
             if (known != null && known > 0 && abs(obdKm - known) > maxOf(2_000, known / 20)) {
                 out += ObdFinding(
-                    Status.CHECK, "Kilometri se ne ujemajo",
-                    "Krmilna enota: ${"%,d".format(Locale.GERMANY, obdKm)} km, v aplikaciji: ${"%,d".format(Locale.GERMANY, known)} km. " +
-                        "Popravite stanje v aplikaciji ali preverite števec (pri rabljenem vozilu tudi zaradi možne manipulacije).",
+                    Status.CHECK, tr("Kilometri se ne ujemajo"),
+                    tr("Krmilna enota: {0}, v aplikaciji: {1}. Popravite stanje v aplikaciji ali preverite števec (pri rabljenem vozilu tudi zaradi možne manipulacije).", fmtKm(obdKm), fmtKm(known)),
                 )
             }
         }
         if (report.vin.isNotBlank() && vehicle != null && vehicle.vin.isNotBlank() && VinDecoder.normalize(vehicle.vin) != report.vin) {
-            out += ObdFinding(Status.CHECK, "VIN se ne ujema", "Avto sporoča ${report.vin}, v aplikaciji je ${vehicle.vin}. Ali ste priključeni na pravo vozilo?")
+            out += ObdFinding(Status.CHECK, tr("VIN se ne ujema"), tr("Avto sporoča {0}, v aplikaciji je {1}. Ali ste priključeni na pravo vozilo?", report.vin, vehicle.vin))
         }
 
         return out.sortedBy { it.status.rank }
     }
 
     private fun codeFinding(c: ObdCode, status: Status, kind: String): ObdFinding {
-        val cost = if (c.costFrom != null && c.costTo != null) " Okvirna cena popravila: ${c.costFrom} do ${c.costTo} €." else ""
-        val causes = if (c.causes.isNotEmpty()) " Pogosti vzroki: ${c.causes.joinToString("; ")}." else ""
-        return ObdFinding(status, "${c.code}: ${c.title}", "Koda je $kind. ${c.description}$causes$cost".trim())
+        val cost = if (c.costFrom != null && c.costTo != null) " " + tr("Okvirna cena popravila: {0} do {1} €.", c.costFrom, c.costTo) else ""
+        val causes = if (c.causes.isNotEmpty()) " " + tr("Pogosti vzroki: {0}.", c.causes.joinToString("; ")) else ""
+        return ObdFinding(status, "${c.code}: ${c.title}", (tr("Koda je {0}.", kind) + " " + c.description + causes + cost).trim())
     }
 
     /** Short line for the vehicle screen, e.g. "2 kodi napak, 5/7 sistemov pripravljenih". */
     fun summary(report: ObdReport): String {
-        val codes = when (val n = report.codeCount) {
-            0 -> "brez kod napak"
-            1 -> "1 koda napake"
-            2 -> "2 kodi napak"
-            3, 4 -> "$n kode napak"
-            else -> "$n kod napak"
-        }
-        val ready = if (report.monitors.isNotEmpty()) ", pripravljenih ${report.monitorsReady}/${report.monitors.size} sistemov" else ""
+        val n = report.codeCount
+        val codes = if (n == 0) tr("brez kod napak") else trn(n, "{0} koda napake|{0} kodi napak|{0} kode napak|{0} kod napak")
+        val ready = if (report.monitors.isNotEmpty()) tr(", pripravljenih {0}/{1} sistemov", report.monitorsReady, report.monitors.size) else ""
         return codes + ready
     }
 }

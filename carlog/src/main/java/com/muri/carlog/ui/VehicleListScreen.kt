@@ -47,6 +47,7 @@ import com.muri.carlog.core.Status
 import com.muri.carlog.core.Vehicle
 import com.muri.carlog.core.fmtKm
 import java.time.LocalDate
+import com.muri.carlog.core.tr
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -62,8 +63,8 @@ fun VehicleListScreen(vm: AppViewModel) {
         modifier = Modifier.nestedScroll(scroll.nestedScrollConnection),
         topBar = {
             LargeTopAppBar(
-                title = { Text(if (vehicles.isEmpty()) "Avto Dnevnik" else "Moja vozila") },
-                actions = { IconButton(onClick = { vm.open(Screen.Settings) }) { Icon(Icons.Default.Settings, "Nastavitve") } },
+                title = { Text(if (vehicles.isEmpty()) tr("Avto Dnevnik") else tr("Moja vozila")) },
+                actions = { IconButton(onClick = { vm.open(Screen.Settings) }) { Icon(Icons.Default.Settings, tr("Nastavitve")) } },
                 scrollBehavior = scroll,
             )
         },
@@ -72,7 +73,7 @@ fun VehicleListScreen(vm: AppViewModel) {
                 ExtendedFloatingActionButton(
                     onClick = { vm.startVehicleEdit(null) },
                     icon = { Icon(Icons.Default.Add, null) },
-                    text = { Text("Dodaj vozilo") },
+                    text = { Text(tr("Dodaj vozilo")) },
                 )
             }
         },
@@ -85,19 +86,18 @@ fun VehicleListScreen(vm: AppViewModel) {
             ) {
                 EmptyState(
                     icon = CarIcon,
-                    title = "Dodajte svoje prvo vozilo",
-                    text = "Vpišite VIN ali slikajte prometno dovoljenje. Nato slikajte servisne naloge, " +
-                        "aplikacija pa sestavi zgodovino in vas opomni na servis, pnevmatike in registracijo.",
+                    title = tr("Dodajte svoje prvo vozilo"),
+                    text = tr("Vpišite VIN ali slikajte prometno dovoljenje. Nato slikajte servisne naloge, aplikacija pa sestavi zgodovino in vas opomni na servis, pnevmatike in registracijo."),
                 ) {
                     Button(onClick = { vm.startVehicleEdit(null) }, contentPadding = PaddingValues(horizontal = 28.dp, vertical = 14.dp)) {
                         Icon(Icons.Default.Add, null)
                         Spacer(Modifier.width(8.dp))
-                        Text("Dodaj vozilo")
+                        Text(tr("Dodaj vozilo"))
                     }
                     Spacer(Modifier.size(28.dp))
-                    FeatureRow("VIN in prometno dovoljenje", "Podatki o vozilu brez tipkanja, brezplačno")
-                    FeatureRow("Servisna zgodovina", "Slikajte nalog ali račun, besedilo prebere telefon")
-                    FeatureRow("Opomniki in odpoklici", "Servis, pnevmatike, registracija, evropski odpoklici")
+                    FeatureRow(tr("VIN in prometno dovoljenje"), tr("Podatki o vozilu brez tipkanja, brezplačno"))
+                    FeatureRow(tr("Servisna zgodovina"), tr("Slikajte nalog ali račun, besedilo prebere telefon"))
+                    FeatureRow(tr("Opomniki in odpoklici"), tr("Servis, pnevmatike, registracija, evropski odpoklici"))
                 }
             }
         } else {
@@ -139,7 +139,7 @@ private fun VehicleCard(vm: AppViewModel, vehicle: Vehicle) {
             VehicleAvatar(vehicle.profile?.imageUrl, 64.dp)
             Spacer(Modifier.width(14.dp))
             Column(Modifier.weight(1f)) {
-                Text(vehicle.title.ifBlank { "Vozilo" }, style = MaterialTheme.typography.titleLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(vehicle.title.ifBlank { tr("Vozilo") }, style = MaterialTheme.typography.titleLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 val sub = listOfNotNull(vehicle.year?.toString(), vehicle.engine.ifBlank { null }, km?.let { fmtKm(it) }).joinToString(" · ")
                 if (sub.isNotBlank()) {
                     Text(sub, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -150,12 +150,12 @@ private fun VehicleCard(vm: AppViewModel, vehicle: Vehicle) {
         FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.padding(top = 4.dp)) {
             if (vehicle.plate.isNotBlank()) InfoPill(vehicle.plate, color = MaterialTheme.colorScheme.secondaryContainer)
             when {
-                overdue > 0 -> StatusPill(Status.OVERDUE, "Zapadlo: $overdue")
-                soon > 0 -> StatusPill(Status.DUE_SOON, "Kmalu: $soon")
-                else -> StatusPill(Status.OK, "Vse v redu")
+                overdue > 0 -> StatusPill(Status.OVERDUE, tr("Zapadlo: {0}", overdue))
+                soon > 0 -> StatusPill(Status.DUE_SOON, tr("Kmalu: {0}", soon))
+                else -> StatusPill(Status.OK, tr("Vse v redu"))
             }
-            if (overdue > 0 && soon > 0) StatusPill(Status.DUE_SOON, "Kmalu: $soon")
-            if (recalls > 0) StatusPill(Status.CHECK, "Odpoklici: $recalls")
+            if (overdue > 0 && soon > 0) StatusPill(Status.DUE_SOON, tr("Kmalu: {0}", soon))
+            if (recalls > 0) StatusPill(Status.CHECK, tr("Odpoklici: {0}", recalls))
         }
         if (next.isNotEmpty()) {
             HorizontalDivider(Modifier.padding(vertical = 6.dp), color = MaterialTheme.colorScheme.outlineVariant)

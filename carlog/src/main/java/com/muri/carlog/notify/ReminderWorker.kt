@@ -26,6 +26,8 @@ import com.muri.carlog.storage.Store
 import java.time.LocalDate
 import java.time.temporal.ChronoUnit
 import java.util.concurrent.TimeUnit
+import com.muri.carlog.core.tr
+import com.muri.carlog.core.trn
 
 /**
  * Checks every vehicle once a day and posts one notification per vehicle for reminders that are
@@ -84,8 +86,8 @@ class ReminderWorker(context: Context, params: WorkerParameters) : CoroutineWork
 
         fun createChannel(context: Context) {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                val channel = NotificationChannel(CHANNEL, "Opomniki za vzdrževanje", NotificationManager.IMPORTANCE_DEFAULT)
-                channel.description = "Servis, menjave, pnevmatike, registracija in zavarovanje"
+                val channel = NotificationChannel(CHANNEL, tr("Opomniki za vzdrževanje"), NotificationManager.IMPORTANCE_DEFAULT)
+                channel.description = tr("Servis, menjave, pnevmatike, registracija in zavarovanje")
                 context.getSystemService(NotificationManager::class.java).createNotificationChannel(channel)
             }
         }
@@ -106,7 +108,7 @@ class ReminderWorker(context: Context, params: WorkerParameters) : CoroutineWork
             val style = NotificationCompat.InboxStyle()
             lines.take(6).forEach { style.addLine(it) }
             val count = lines.size
-            val summary = when (count) { 1 -> "1 opomnik"; 2 -> "2 opomnika"; 3, 4 -> "$count opomniki"; else -> "$count opomnikov" }
+            val summary = trn(count, "{0} opomnik|{0} opomnika|{0} opomniki|{0} opomnikov")
             val notification = NotificationCompat.Builder(context, CHANNEL)
                 .setSmallIcon(android.R.drawable.ic_popup_reminder)
                 .setContentTitle("$title: $summary")

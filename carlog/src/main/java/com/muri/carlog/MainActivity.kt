@@ -8,6 +8,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.key
 import coil3.ImageLoader
 import coil3.compose.setSingletonImageLoaderFactory
 import coil3.network.okhttp.OkHttpNetworkFetcherFactory
@@ -54,6 +55,8 @@ class MainActivity : ComponentActivity() {
             AppTheme {
                 val vm = viewModel
                 BackHandler(enabled = vm.screen != Screen.Vehicles) { vm.back() }
+                // Texts are read in the current language while composing: a new language composes everything again.
+                key(vm.lang) {
                 when (val screen = vm.screen) {
                     Screen.Vehicles -> VehicleListScreen(vm)
                     is Screen.VehicleEdit -> {
@@ -89,6 +92,7 @@ class MainActivity : ComponentActivity() {
                         val draft = vm.vehicleDraft
                         if (draft != null) WebDecoderScreen(vm, screen, draft.vehicle.vin) else LaunchedEffect(Unit) { vm.back() }
                     }
+                }
                 }
             }
         }

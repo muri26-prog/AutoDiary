@@ -34,10 +34,10 @@ data class ObdCode(
     /** "Motor in menjalnik", "Karoserija", … from the first letter. */
     val system: String
         get() = when (code.firstOrNull()) {
-            'P' -> "Motor in menjalnik"
-            'B' -> "Karoserija"
-            'C' -> "Podvozje"
-            'U' -> "Komunikacija med enotami"
+            'P' -> tr("Motor in menjalnik")
+            'B' -> tr("Karoserija")
+            'C' -> tr("Podvozje")
+            'U' -> tr("Komunikacija med enotami")
             else -> ""
         }
 }
@@ -88,13 +88,12 @@ data class ObdReport(
     /** Short verdict for the roadworthiness test. */
     val inspectionVerdict: String
         get() = when {
-            milOn == true -> "Lučka motorja sveti: tehnični pregled ne bo uspešen."
-            stored.isNotEmpty() -> "Shranjene napake: priporočljivo jih je odpraviti pred tehničnim pregledom."
+            milOn == true -> tr("Lučka motorja sveti: tehnični pregled ne bo uspešen.")
+            stored.isNotEmpty() -> tr("Shranjene napake: priporočljivo jih je odpraviti pred tehničnim pregledom.")
             monitors.isNotEmpty() && monitorsReady < monitors.size ->
-                "Pripravljenih $monitorsReady od ${monitors.size} sistemov. Po brisanju napak ali odklopu akumulatorja " +
-                    "zapeljite nekaj deset km po mestu in avtocesti, da se testi zaključijo."
-            monitors.isNotEmpty() -> "Vsi sistemi so pripravljeni, napak ni."
-            else -> "Ni podatka o pripravljenosti."
+                tr("Pripravljenih {0} od {1} sistemov. Po brisanju napak ali odklopu akumulatorja zapeljite nekaj deset km po mestu in avtocesti, da se testi zaključijo.", monitorsReady, monitors.size)
+            monitors.isNotEmpty() -> tr("Vsi sistemi so pripravljeni, napak ni.")
+            else -> tr("Ni podatka o pripravljenosti.")
         }
 }
 
@@ -143,12 +142,12 @@ open class StreamObdTransport(
     }
 
     override suspend fun send(bytes: ByteArray) = withContext(Dispatchers.IO) {
-        if (closed) throw ObdException("Povezava z vmesnikom je prekinjena.")
+        if (closed) throw ObdException(tr("Povezava z vmesnikom je prekinjena."))
         try {
             output.write(bytes)
             output.flush()
         } catch (e: Exception) {
-            throw ObdException("Povezava z vmesnikom je prekinjena.")
+            throw ObdException(tr("Povezava z vmesnikom je prekinjena."))
         }
     }
 
@@ -176,7 +175,7 @@ object WifiObd {
             socket.tcpNoDelay = true
         } catch (e: Exception) {
             runCatching { socket.close() }
-            throw ObdException("Vmesnika na $host:$port ni mogoče doseči. Ali je telefon povezan v Wi-Fi omrežje vmesnika?")
+            throw ObdException(tr("Vmesnika na {0}:{1} ni mogoče doseči. Ali je telefon povezan v Wi-Fi omrežje vmesnika?", host, port))
         }
         StreamObdTransport(socket.getInputStream(), socket.getOutputStream()) { socket.close() }
     }
@@ -212,7 +211,7 @@ class Elm327(private val transport: ObdTransport) {
                 text.append(String(chunk, Charsets.US_ASCII))
             }
         }
-        if (text.isEmpty()) throw ObdException("Vmesnik ne odgovarja ($cmd).")
+        if (text.isEmpty()) throw ObdException(tr("Vmesnik ne odgovarja ({0}).", cmd))
         return ObdParse.lines(text.toString().substringBefore('>'), cmd)
     }
 
@@ -221,7 +220,7 @@ class Elm327(private val transport: ObdTransport) {
      * user when the device is not an ELM327 or the car does not answer.
      */
     suspend fun start(progress: (String) -> Unit = {}) {
-        progress("Ponastavljam vmesnik …")
+        progress(tr("Ponastavljam vmesnik …"))
         // Some adapters ignore the first command after connecting.
         val first = runCatching { command("ATZ", 4_000) }.getOrDefault(emptyList())
         val reset = runCatching { command("ATZ", 4_000) }.getOrDefault(emptyList())
@@ -229,17 +228,16 @@ class Elm327(private val transport: ObdTransport) {
             ?: runCatching { command("ATI", 3_000) }.getOrDefault(emptyList()).firstOrNull()
         if (id.isNullOrBlank() || id == "?") {
             throw ObdException(
-                "Naprava se ne odziva kot vmesnik ELM327. Nekateri vmesniki (npr. Carly) uradno delujejo samo v svoji " +
-                    "aplikaciji. Preverite, da je izbrana prava naprava in da je vmesnik vklopljen.",
+                tr("Naprava se ne odziva kot vmesnik ELM327. Nekateri vmesniki (npr. Carly) uradno delujejo samo v svoji aplikaciji. Preverite, da je izbrana prava naprava in da je vmesnik vklopljen."),
             )
         }
         identity = id.trim()
         for (setup in listOf("ATE0", "ATL0", "ATS0", "ATH0", "ATAT1", "ATSP0")) runCatching { command(setup, 3_000) }
-        progress("Vmesnik: $identity. Iščem protokol avta …")
+        progress(tr("Vmesnik: {0}. Iščem protokol avta …", identity))
         val probe = command("0100", 15_000)
         if (ObdParse.pidData(probe, 0) == null) {
             throw ObdException(
-                "Avto ne odgovarja (${probe.joinToString(" ").ifBlank { "ni odgovora" }}). Vžgite kontakt ali zaženite motor in poskusite znova.",
+                tr("Avto ne odgovarja ({0}). Vžgite kontakt ali zaženite motor in poskusite znova.", probe.joinToString(" ").ifBlank { tr("ni odgovora") }),
             )
         }
         protocol = runCatching { command("ATDPN", 3_000) }.getOrDefault(emptyList()).firstOrNull()
@@ -398,14 +396,14 @@ object ObdParse {
         val c = d[2].toInt() and 0xFF
         val e = d[3].toInt() and 0xFF
         val monitors = mutableListOf<ObdMonitor>()
-        listOf("Izpadi vžiga", "Sistem goriva", "Ostali sestavni deli").forEachIndexed { i, name ->
+        listOf(N("Izpadi vžiga"), N("Sistem goriva"), N("Ostali sestavni deli")).forEachIndexed { i, name ->
             if ((b shr i) and 1 == 1) monitors += ObdMonitor(name, (b shr (i + 4)) and 1 == 0)
         }
         val diesel = (b shr 3) and 1 == 1
         val names = if (diesel) {
-            listOf("Katalizator NMHC", "Katalizator NOx / SCR", "", "Tlak polnjenja", "", "Senzor izpušnih plinov", "Filter trdnih delcev (DPF)", "EGR / VVT")
+            listOf(N("Katalizator NMHC"), N("Katalizator NOx / SCR"), "", N("Tlak polnjenja"), "", N("Senzor izpušnih plinov"), N("Filter trdnih delcev (DPF)"), N("EGR / VVT"))
         } else {
-            listOf("Katalizator", "Ogrevani katalizator", "Sistem hlapov goriva (EVAP)", "Sekundarni zrak", "", "Lambda sonda", "Grelec lambda sonde", "EGR / VVT")
+            listOf(N("Katalizator"), N("Ogrevani katalizator"), N("Sistem hlapov goriva (EVAP)"), N("Sekundarni zrak"), "", N("Lambda sonda"), N("Grelec lambda sonde"), N("EGR / VVT"))
         }
         names.forEachIndexed { i, name ->
             if (name.isNotEmpty() && (c shr i) and 1 == 1) monitors += ObdMonitor(name, (e shr i) and 1 == 0)
@@ -414,57 +412,57 @@ object ObdParse {
     }
 
     fun protocolName(dpn: String): String = when (dpn.trim().removePrefix("A").takeLast(1)) {
-        "1" -> "SAE J1850 PWM"
-        "2" -> "SAE J1850 VPW"
-        "3" -> "ISO 9141-2"
-        "4" -> "ISO 14230-4 KWP (5 baud)"
-        "5" -> "ISO 14230-4 KWP (hitri)"
-        "6" -> "CAN 11 bit, 500 kbit/s"
-        "7" -> "CAN 29 bit, 500 kbit/s"
-        "8" -> "CAN 11 bit, 250 kbit/s"
-        "9" -> "CAN 29 bit, 250 kbit/s"
-        "A" -> "SAE J1939 CAN"
+        "1" -> N("SAE J1850 PWM")
+        "2" -> N("SAE J1850 VPW")
+        "3" -> N("ISO 9141-2")
+        "4" -> N("ISO 14230-4 KWP (5 baud)")
+        "5" -> N("ISO 14230-4 KWP (hitri)")
+        "6" -> N("CAN 11 bit, 500 kbit/s")
+        "7" -> N("CAN 29 bit, 500 kbit/s")
+        "8" -> N("CAN 11 bit, 250 kbit/s")
+        "9" -> N("CAN 29 bit, 250 kbit/s")
+        "A" -> N("SAE J1939 CAN")
         else -> dpn.trim()
     }
 
     /** PID 51. */
     fun fuelType(value: Int): String = when (value) {
-        1 -> "Bencin"
-        2 -> "Metanol"
-        3 -> "Etanol"
-        4 -> "Dizel"
-        5 -> "Avtoplin (LPG)"
-        6 -> "Zemeljski plin (CNG)"
-        7 -> "Propan"
-        8 -> "Električni"
-        in 9..16, 23 -> "Dvogorivni"
-        17 -> "Hibrid: bencin"
-        18 -> "Hibrid: etanol"
-        19 -> "Hibrid: dizel"
-        20 -> "Hibrid: električni"
-        21 -> "Hibrid"
-        22 -> "Hibrid: regenerativni"
+        1 -> N("Bencin")
+        2 -> N("Metanol")
+        3 -> N("Etanol")
+        4 -> N("Dizel")
+        5 -> N("Avtoplin (LPG)")
+        6 -> N("Zemeljski plin (CNG)")
+        7 -> N("Propan")
+        8 -> N("Električni")
+        in 9..16, 23 -> N("Dvogorivni")
+        17 -> N("Hibrid: bencin")
+        18 -> N("Hibrid: etanol")
+        19 -> N("Hibrid: dizel")
+        20 -> N("Hibrid: električni")
+        21 -> N("Hibrid")
+        22 -> N("Hibrid: regenerativni")
         else -> ""
     }
 
     /** PID 1C. */
     fun obdStandard(value: Int): String = when (value) {
-        1 -> "OBD-II (CARB, ZDA)"
-        2 -> "OBD (EPA, ZDA)"
-        3 -> "OBD in OBD-II"
-        4 -> "OBD-I"
-        6 -> "EOBD (Evropa)"
-        7 -> "EOBD in OBD-II"
-        8 -> "EOBD in OBD"
-        9 -> "EOBD, OBD in OBD-II"
-        10 -> "JOBD (Japonska)"
-        11 -> "JOBD in OBD-II"
-        12 -> "JOBD in EOBD"
-        13 -> "JOBD, EOBD in OBD-II"
-        17 -> "EMD"
-        18 -> "EMD+"
-        21 -> "WWH OBD"
-        in 19..33 -> "OBD za težka vozila"
+        1 -> N("OBD-II (CARB, ZDA)")
+        2 -> N("OBD (EPA, ZDA)")
+        3 -> N("OBD in OBD-II")
+        4 -> N("OBD-I")
+        6 -> N("EOBD (Evropa)")
+        7 -> N("EOBD in OBD-II")
+        8 -> N("EOBD in OBD")
+        9 -> N("EOBD, OBD in OBD-II")
+        10 -> N("JOBD (Japonska)")
+        11 -> N("JOBD in OBD-II")
+        12 -> N("JOBD in EOBD")
+        13 -> N("JOBD, EOBD in OBD-II")
+        17 -> N("EMD")
+        18 -> N("EMD+")
+        21 -> N("WWH OBD")
+        in 19..33 -> N("OBD za težka vozila")
         else -> ""
     }
 }
@@ -477,9 +475,9 @@ object DtcDatabase {
 
     fun describe(code: String): ObdCode = codes[code] ?: ObdCode(
         code = code,
-        title = if (code.length == 5 && code[1] in "123") "Koda proizvajalca" else "Neznana koda",
+        title = if (code.length == 5 && code[1] in "123") N("Koda proizvajalca") else N("Neznana koda"),
         description = if (code.length == 5 && code[1] in "123") {
-            "Kode s številko ${code[1]} na drugem mestu določi proizvajalec vozila. Pomen poiščite v servisni dokumentaciji ali pri servisu za to znamko."
+            N("To kodo določi proizvajalec vozila. Pomen poiščite v servisni dokumentaciji ali pri servisu za to znamko.")
         } else {
             ""
         },

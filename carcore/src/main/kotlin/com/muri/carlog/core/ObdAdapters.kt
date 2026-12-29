@@ -3,11 +3,13 @@ package com.muri.carlog.core
 import kotlinx.coroutines.delay
 
 /** How the phone talks to an adapter. */
-enum class ObdConnection(val label: String) {
-    CLASSIC("Bluetooth (klasični)"),
+enum class ObdConnection(private val sl: String) {
+    CLASSIC(N("Bluetooth (klasični)")),
     BLE("Bluetooth LE"),
     WIFI("Wi-Fi"),
-    DEMO("Preizkus brez vmesnika"),
+    DEMO(N("Preizkus brez vmesnika"));
+
+    val label: String get() = tr(sl)
 }
 
 /**
@@ -17,20 +19,24 @@ enum class ObdConnection(val label: String) {
  */
 data class ObdAdapter(
     val id: String,
-    val name: String,
+    /** Slovenian name and note; [name] and [note] are in the app's language. */
+    val slName: String,
     val connections: List<ObdConnection>,
     val names: List<String> = emptyList(),
     val bleService: String? = null,
     val bleNotify: String? = null,
     val bleWrite: String? = null,
-    val note: String = "",
-)
+    val slNote: String = "",
+) {
+    val name: String get() = tr(slName)
+    val note: String get() = tr(slNote)
+}
 
 object ObdAdapters {
     val all: List<ObdAdapter> = listOf(
         ObdAdapter(
             "carly", "Carly (Universal Scanner)", listOf(ObdConnection.BLE, ObdConnection.CLASSIC), listOf("Carly"),
-            note = "Carly uradno podpira samo svojo aplikacijo. Deluje, če se vmesnik odzove kot ELM327; preizkus pokaže, ali je tako.",
+            slNote = N("Carly uradno podpira samo svojo aplikacijo. Deluje, če se vmesnik odzove kot ELM327; preizkus pokaže, ali je tako."),
         ),
         ObdAdapter(
             "vgate-ble", "Vgate iCar Pro BLE / vLinker MC+ / FS", listOf(ObdConnection.BLE),
@@ -40,11 +46,11 @@ object ObdAdapters {
         ),
         ObdAdapter(
             "vgate-classic", "Vgate iCar Pro / iCar 2 (Bluetooth 3.0)", listOf(ObdConnection.CLASSIC), listOf("V-LINK", "Vgate", "OBDII"),
-            note = "Najprej ga seznanite v Bluetooth nastavitvah telefona (PIN 1234 ali 0000).",
+            slNote = N("Najprej ga seznanite v Bluetooth nastavitvah telefona (PIN 1234 ali 0000)."),
         ),
         ObdAdapter(
             "obdlink-classic", "OBDLink MX+ / LX / MX", listOf(ObdConnection.CLASSIC), listOf("OBDLink"),
-            note = "Seznanite ga v Bluetooth nastavitvah telefona; pri MX+ prej pritisnite gumb na vmesniku.",
+            slNote = N("Seznanite ga v Bluetooth nastavitvah telefona; pri MX+ prej pritisnite gumb na vmesniku."),
         ),
         ObdAdapter("obdlink-cx", "OBDLink CX", listOf(ObdConnection.BLE), listOf("OBDLink CX", "OBDLink")),
         ObdAdapter(
@@ -54,31 +60,31 @@ object ObdAdapters {
         ),
         ObdAdapter(
             "veepeak-classic", "Veepeak Mini Bluetooth", listOf(ObdConnection.CLASSIC), listOf("VEEPEAK", "OBDII"),
-            note = "Najprej ga seznanite v Bluetooth nastavitvah telefona (PIN 1234 ali 0000).",
+            slNote = N("Najprej ga seznanite v Bluetooth nastavitvah telefona (PIN 1234 ali 0000)."),
         ),
         ObdAdapter(
             "konnwei", "Konnwei KW902 / KW903", listOf(ObdConnection.CLASSIC, ObdConnection.BLE), listOf("KONNWEI", "OBDII", "KW90"),
         ),
         ObdAdapter(
             "carista", "Carista OBD2", listOf(ObdConnection.BLE, ObdConnection.CLASSIC), listOf("Carista"),
-            note = "Deluje, če se vmesnik odzove kot ELM327; preizkus pokaže, ali je tako.",
+            slNote = N("Deluje, če se vmesnik odzove kot ELM327; preizkus pokaže, ali je tako."),
         ),
         ObdAdapter(
-            "elm-classic", "Splošni ELM327 Bluetooth (klasični)", listOf(ObdConnection.CLASSIC), listOf("OBDII", "OBD2", "OBD", "ELM327"),
-            note = "Najbolj pogost poceni vmesnik. Najprej ga seznanite v Bluetooth nastavitvah telefona (PIN 1234 ali 0000).",
+            "elm-classic", N("Splošni ELM327 Bluetooth (klasični)"), listOf(ObdConnection.CLASSIC), listOf("OBDII", "OBD2", "OBD", "ELM327"),
+            slNote = N("Najbolj pogost poceni vmesnik. Najprej ga seznanite v Bluetooth nastavitvah telefona (PIN 1234 ali 0000)."),
         ),
         ObdAdapter(
-            "elm-ble", "Splošni ELM327 Bluetooth LE", listOf(ObdConnection.BLE), listOf("OBDII", "OBD2", "OBD", "ELM327", "IOS"),
+            "elm-ble", N("Splošni ELM327 Bluetooth LE"), listOf(ObdConnection.BLE), listOf("OBDII", "OBD2", "OBD", "ELM327", "IOS"),
             bleService = "0000fff0-0000-1000-8000-00805f9b34fb", bleNotify = "0000fff1-0000-1000-8000-00805f9b34fb",
             bleWrite = "0000fff2-0000-1000-8000-00805f9b34fb",
         ),
         ObdAdapter(
-            "elm-wifi", "Splošni ELM327 Wi-Fi", listOf(ObdConnection.WIFI), listOf("WiFi_OBDII", "OBDII", "V-LINK"),
-            note = "Telefon povežite z Wi-Fi omrežjem vmesnika. Privzeti naslov je 192.168.0.10, vrata 35000.",
+            "elm-wifi", N("Splošni ELM327 Wi-Fi"), listOf(ObdConnection.WIFI), listOf("WiFi_OBDII", "OBDII", "V-LINK"),
+            slNote = N("Telefon povežite z Wi-Fi omrežjem vmesnika. Privzeti naslov je 192.168.0.10, vrata 35000."),
         ),
         ObdAdapter(
-            "demo", "Preizkus brez vmesnika (izmišljeni podatki)", listOf(ObdConnection.DEMO),
-            note = "Pokaže, kako izgleda branje, z izmišljenimi podatki. V zgodovino se ne shrani.",
+            "demo", N("Preizkus brez vmesnika (izmišljeni podatki)"), listOf(ObdConnection.DEMO),
+            slNote = N("Pokaže, kako izgleda branje, z izmišljenimi podatki. V zgodovino se ne shrani."),
         ),
     )
 

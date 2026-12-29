@@ -53,6 +53,7 @@ import com.muri.carlog.core.WifiObd
 import com.muri.carlog.obd.ObdBluetooth
 import com.muri.carlog.obd.ObdDevice
 import kotlinx.coroutines.launch
+import com.muri.carlog.core.tr
 
 /** Settings: which OBD adapter model, and which Bluetooth device or Wi-Fi address it is. */
 @Composable
@@ -62,9 +63,8 @@ fun ObdSettingsSection(vm: AppViewModel) {
     var pickAdapter by remember { mutableStateOf(false) }
     var pickDevice by remember { mutableStateOf(false) }
     FormSection(
-        "Vmesnik OBD", ChipIcon,
-        hint = "Vmesnik v vtičnici OBD (pod volanom) sporoča kode napak, pripravljenost za tehnični pregled in podatke motorja v živo. " +
-            "Podprti so vmesniki ELM327 prek Bluetootha, Bluetootha LE in Wi-Fi: Carly, Vgate, vLinker, OBDLink, Veepeak, Konnwei in splošni.",
+        tr("Vmesnik OBD"), ChipIcon,
+        hint = tr("Vmesnik v vtičnici OBD (pod volanom) sporoča kode napak, pripravljenost za tehnični pregled in podatke motorja v živo. Podprti so vmesniki ELM327 prek Bluetootha, Bluetootha LE in Wi-Fi: Carly, Vgate, vLinker, OBDLink, Veepeak, Konnwei in splošni."),
     ) {
         Surface(
             color = MaterialTheme.colorScheme.surfaceContainerHighest, shape = MaterialTheme.shapes.small,
@@ -72,10 +72,10 @@ fun ObdSettingsSection(vm: AppViewModel) {
         ) {
             Row(Modifier.padding(14.dp, 12.dp), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
-                    Text("Model vmesnika", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    Text(adapter?.name ?: "Ni izbran", style = MaterialTheme.typography.bodyLarge)
+                    Text(tr("Model vmesnika"), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(adapter?.name ?: tr("Ni izbran"), style = MaterialTheme.typography.bodyLarge)
                 }
-                Icon(Icons.Default.ArrowDropDown, "Izberi model")
+                Icon(Icons.Default.ArrowDropDown, tr("Izberi model"))
             }
         }
         if (adapter != null) {
@@ -86,7 +86,7 @@ fun ObdSettingsSection(vm: AppViewModel) {
                     IconBubble(BluetoothIcon, MaterialTheme.colorScheme.primary, MaterialTheme.colorScheme.primaryContainer, 32.dp, 18.dp)
                     Spacer(Modifier.width(10.dp))
                     Column(Modifier.weight(1f)) {
-                        Text(obd.deviceName.ifBlank { "Naprava ni izbrana" }, style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(obd.deviceName.ifBlank { tr("Naprava ni izbrana") }, style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         if (obd.deviceAddress.isNotBlank()) {
                             Text(
                                 "${obd.deviceAddress} · ${if (obd.deviceBle) "Bluetooth LE" else "Bluetooth"}",
@@ -94,12 +94,12 @@ fun ObdSettingsSection(vm: AppViewModel) {
                             )
                         }
                     }
-                    FilledTonalButton(onClick = { pickDevice = true }) { Text(if (obd.deviceAddress.isBlank()) "Izberi" else "Zamenjaj") }
+                    FilledTonalButton(onClick = { pickDevice = true }) { Text(if (obd.deviceAddress.isBlank()) tr("Izberi") else tr("Zamenjaj")) }
                 }
             }
             if (ObdConnection.WIFI in adapter.connections) {
-                TextInput("Naslov vmesnika (Wi-Fi)", obd.wifiAddress, { obd.setWifi(it) })
-                SmallHint("Pustite prazno za ${WifiObd.DEFAULT_HOST}:${WifiObd.DEFAULT_PORT}. Telefon se mora prej povezati v Wi-Fi omrežje vmesnika.")
+                TextInput(tr("Naslov vmesnika (Wi-Fi)"), obd.wifiAddress, { obd.setWifi(it) })
+                SmallHint(tr("Pustite prazno za {0}:{1}. Telefon se mora prej povezati v Wi-Fi omrežje vmesnika.", WifiObd.DEFAULT_HOST, WifiObd.DEFAULT_PORT))
             }
         }
     }
@@ -120,7 +120,7 @@ private fun SmallHint(text: String) {
 private fun AdapterDialog(selected: String?, onPick: (ObdAdapter) -> Unit, onDismiss: () -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Model vmesnika") },
+        title = { Text(tr("Model vmesnika")) },
         text = {
             Column(Modifier.heightIn(max = 460.dp).verticalScroll(rememberScrollState())) {
                 ObdAdapters.all.forEach { a ->
@@ -136,10 +136,10 @@ private fun AdapterDialog(selected: String?, onPick: (ObdAdapter) -> Unit, onDis
                         }
                     }
                 }
-                SmallHint("Ni vašega modela? Skoraj vsi poceni vmesniki so ELM327: izberite splošnega z enako vrsto povezave.")
+                SmallHint(tr("Ni vašega modela? Skoraj vsi poceni vmesniki so ELM327: izberite splošnega z enako vrsto povezave."))
             }
         },
-        confirmButton = { TextButton(onClick = onDismiss) { Text("Zapri") } },
+        confirmButton = { TextButton(onClick = onDismiss) { Text(tr("Zapri")) } },
     )
 }
 
@@ -162,33 +162,33 @@ private fun DeviceDialog(obd: ObdController, adapter: ObdAdapter, onPick: (ObdDe
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Naprava Bluetooth") },
+        title = { Text(tr("Naprava Bluetooth")) },
         text = {
             Column(Modifier.heightIn(max = 480.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 when {
-                    !bt.available -> SmallHint("Ta telefon nima Bluetootha.")
+                    !bt.available -> SmallHint(tr("Ta telefon nima Bluetootha."))
                     !granted -> {
-                        SmallHint("Za iskanje vmesnika aplikacija potrebuje dovoljenje za naprave v bližini.")
-                        Button(onClick = { permissions.launch(ObdBluetooth.permissions()) }) { Text("Dovoli") }
+                        SmallHint(tr("Za iskanje vmesnika aplikacija potrebuje dovoljenje za naprave v bližini."))
+                        Button(onClick = { permissions.launch(ObdBluetooth.permissions()) }) { Text(tr("Dovoli")) }
                     }
                     !enabled -> {
-                        SmallHint("Bluetooth je izklopljen.")
-                        Button(onClick = { enable.launch(Intent(BluetoothAdapter.ACTION_REQUEST_ENABLE)) }) { Text("Vklopi Bluetooth") }
+                        SmallHint(tr("Bluetooth je izklopljen."))
+                        Button(onClick = { enable.launch(Intent(BluetoothAdapter.ACTION_REQUEST_ENABLE)) }) { Text(tr("Vklopi Bluetooth")) }
                     }
                     else -> {
-                        Text("Seznanjene naprave", style = MaterialTheme.typography.labelLarge)
+                        Text(tr("Seznanjene naprave"), style = MaterialTheme.typography.labelLarge)
                         if (bonded.isEmpty()) {
-                            SmallHint("Ni seznanjenih naprav. Klasične vmesnike seznanite v nastavitvah telefona (PIN je običajno 1234 ali 0000).")
+                            SmallHint(tr("Ni seznanjenih naprav. Klasične vmesnike seznanite v nastavitvah telefona (PIN je običajno 1234 ali 0000)."))
                         }
                         bonded.forEach { DeviceRow(it, adapter, onPick) }
                         Row {
-                            TextButton(onClick = { runCatching { context.startActivity(Intent(Settings.ACTION_BLUETOOTH_SETTINGS)) } }) { Text("Nastavitve Bluetooth") }
-                            TextButton(onClick = { refresh++ }) { Text("Osveži") }
+                            TextButton(onClick = { runCatching { context.startActivity(Intent(Settings.ACTION_BLUETOOTH_SETTINGS)) } }) { Text(tr("Nastavitve Bluetooth")) }
+                            TextButton(onClick = { refresh++ }) { Text(tr("Osveži")) }
                         }
                         if (ble) {
                             HorizontalDivider()
-                            Text("Naprave Bluetooth LE v bližini", style = MaterialTheme.typography.labelLarge)
-                            SmallHint("Vmesniki Bluetooth LE (npr. Carly, iCar Pro BLE, OBDLink CX) se ne seznanijo v nastavitvah telefona: poiščite jih tukaj, ko so v vtičnici.")
+                            Text(tr("Naprave Bluetooth LE v bližini"), style = MaterialTheme.typography.labelLarge)
+                            SmallHint(tr("Vmesniki Bluetooth LE (npr. Carly, iCar Pro BLE, OBDLink CX) se ne seznanijo v nastavitvah telefona: poiščite jih tukaj, ko so v vtičnici."))
                             found.sortedByDescending { ObdAdapters.looksLikeObd(it.name) }.forEach { DeviceRow(it, adapter, onPick) }
                             scanError?.let { SmallHint(it) }
                             OutlinedButton(
@@ -199,7 +199,7 @@ private fun DeviceDialog(obd: ObdController, adapter: ObdAdapter, onPick: (ObdDe
                                         scanError = null
                                         try {
                                             bt.scanBle(10_000) { d -> if (found.none { it.address == d.address }) found.add(d) }
-                                            if (found.isEmpty()) scanError = "Ni najdenih naprav. Je vmesnik v vtičnici in kontakt vklopljen?"
+                                            if (found.isEmpty()) scanError = tr("Ni najdenih naprav. Je vmesnik v vtičnici in kontakt vklopljen?")
                                         } catch (e: Exception) {
                                             scanError = e.message
                                         } finally {
@@ -211,9 +211,9 @@ private fun DeviceDialog(obd: ObdController, adapter: ObdAdapter, onPick: (ObdDe
                                 if (scanning) {
                                     CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp)
                                     Spacer(Modifier.width(8.dp))
-                                    Text("Iščem …")
+                                    Text(tr("Iščem …"))
                                 } else {
-                                    Text("Išči naprave")
+                                    Text(tr("Išči naprave"))
                                 }
                             }
                         }
@@ -221,7 +221,7 @@ private fun DeviceDialog(obd: ObdController, adapter: ObdAdapter, onPick: (ObdDe
                 }
             }
         },
-        confirmButton = { TextButton(onClick = onDismiss) { Text("Zapri") } },
+        confirmButton = { TextButton(onClick = onDismiss) { Text(tr("Zapri")) } },
     )
 }
 
@@ -237,6 +237,6 @@ private fun DeviceRow(d: ObdDevice, adapter: ObdAdapter, onPick: (ObdDevice) -> 
             Text(d.name, style = MaterialTheme.typography.bodyLarge, fontWeight = if (obdLike) FontWeight.Medium else FontWeight.Normal)
             Text("${d.address} · ${if (d.ble) "Bluetooth LE" else "Bluetooth"}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
-        if (likely) StatusPill(Status.OK, "ta model") else if (obdLike) InfoPill("OBD")
+        if (likely) StatusPill(Status.OK, tr("ta model")) else if (obdLike) InfoPill("OBD")
     }
 }

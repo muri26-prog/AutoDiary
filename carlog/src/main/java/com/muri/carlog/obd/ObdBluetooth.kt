@@ -33,6 +33,7 @@ import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import java.util.UUID
 import javax.net.SocketFactory
+import com.muri.carlog.core.tr
 
 /** A Bluetooth device the user can pick as OBD adapter. */
 data class ObdDevice(val address: String, val name: String, val ble: Boolean, val bonded: Boolean)
@@ -66,8 +67,8 @@ class ObdBluetooth(private val context: Context) {
     /** Looks for Bluetooth LE adapters nearby for [durationMs]; Classic adapters are paired in the phone's settings. */
     @SuppressLint("MissingPermission")
     suspend fun scanBle(durationMs: Long = 10_000, onFound: (ObdDevice) -> Unit) {
-        if (!hasPermissions()) throw ObdException("Aplikacija nima dovoljenja za Bluetooth.")
-        val scanner = adapter?.bluetoothLeScanner ?: throw ObdException("Bluetooth je izklopljen.")
+        if (!hasPermissions()) throw ObdException(tr("Aplikacija nima dovoljenja za Bluetooth."))
+        val scanner = adapter?.bluetoothLeScanner ?: throw ObdException(tr("Bluetooth je izklopljen."))
         val callback = object : ScanCallback() {
             override fun onScanResult(callbackType: Int, result: ScanResult) {
                 val name = result.scanRecord?.deviceName ?: runCatching { result.device.name }.getOrNull()
@@ -84,10 +85,10 @@ class ObdBluetooth(private val context: Context) {
 
     /** Opens the chosen device. [ble] says which kind of connection the device uses. */
     suspend fun open(address: String, ble: Boolean, hint: ObdAdapter?): ObdTransport {
-        if (!hasPermissions()) throw ObdException("Aplikacija nima dovoljenja za Bluetooth.")
-        if (!enabled) throw ObdException("Bluetooth je izklopljen. Vklopite ga in poskusite znova.")
+        if (!hasPermissions()) throw ObdException(tr("Aplikacija nima dovoljenja za Bluetooth."))
+        if (!enabled) throw ObdException(tr("Bluetooth je izklopljen. Vklopite ga in poskusite znova."))
         val device = runCatching { adapter!!.getRemoteDevice(address) }.getOrNull()
-            ?: throw ObdException("Naprava $address ni veljavna. Izberite vmesnik znova v nastavitvah.")
+            ?: throw ObdException(tr("Naprava {0} ni veljavna. Izberite vmesnik znova v nastavitvah.", address))
         return if (ble) BleObdTransport.open(context, device, hint) else openClassic(device)
     }
 
@@ -110,8 +111,7 @@ class ObdBluetooth(private val context: Context) {
             }
         }
         throw ObdException(
-            "Povezava z vmesnikom ni uspela. Preverite, da je vmesnik v vtičnici OBD, da je kontakt vklopljen in da " +
-                "vmesnika ne uporablja druga aplikacija (npr. Carly).",
+            tr("Povezava z vmesnikom ni uspela. Preverite, da je vmesnik v vtičnici OBD, da je kontakt vklopljen in da vmesnika ne uporablja druga aplikacija (npr. Carly)."),
         )
     }
 
@@ -155,18 +155,18 @@ private class BleObdTransport(private val device: BluetoothDevice, private val h
     private val callback = object : BluetoothGattCallback() {
         override fun onConnectionStateChange(g: BluetoothGatt, status: Int, newState: Int) {
             when (newState) {
-                BluetoothProfile.STATE_CONNECTED -> if (!g.discoverServices()) fail("Iskanje storitev vmesnika ni uspelo.")
+                BluetoothProfile.STATE_CONNECTED -> if (!g.discoverServices()) fail(tr("Iskanje storitev vmesnika ni uspelo."))
                 BluetoothProfile.STATE_DISCONNECTED -> {
-                    fail("Vmesnik je prekinil povezavo.")
+                    fail(tr("Vmesnik je prekinil povezavo."))
                     chunks.close()
                 }
             }
         }
 
         override fun onServicesDiscovered(g: BluetoothGatt, status: Int) {
-            if (status != BluetoothGatt.GATT_SUCCESS) return fail("Iskanje storitev vmesnika ni uspelo ($status).")
+            if (status != BluetoothGatt.GATT_SUCCESS) return fail(tr("Iskanje storitev vmesnika ni uspelo ({0}).", status))
             val (notify, write) = pick(g.services, hint)
-                ?: return fail("Naprava nima podatkovnega kanala, ki ga uporabljajo vmesniki OBD. Ali je izbrana prava naprava?")
+                ?: return fail(tr("Naprava nima podatkovnega kanala, ki ga uporabljajo vmesniki OBD. Ali je izbrana prava naprava?"))
             writeChar = write
             g.setCharacteristicNotification(notify, true)
             val cccd = notify.getDescriptor(CCCD) ?: run { ready.complete(Unit); return }
@@ -208,8 +208,8 @@ private class BleObdTransport(private val device: BluetoothDevice, private val h
     }
 
     override suspend fun send(bytes: ByteArray) {
-        val g = gatt ?: throw ObdException("Povezava z vmesnikom je prekinjena.")
-        val c = writeChar ?: throw ObdException("Povezava z vmesnikom je prekinjena.")
+        val g = gatt ?: throw ObdException(tr("Povezava z vmesnikom je prekinjena."))
+        val c = writeChar ?: throw ObdException(tr("Povezava z vmesnikom je prekinjena."))
         val type = if (c.properties and BluetoothGattCharacteristic.PROPERTY_WRITE != 0) {
             BluetoothGattCharacteristic.WRITE_TYPE_DEFAULT
         } else {
@@ -224,7 +224,7 @@ private class BleObdTransport(private val device: BluetoothDevice, private val h
                 @Suppress("DEPRECATION")
                 run { c.writeType = type; c.value = part; g.writeCharacteristic(c) }
             }
-            if (!started) throw ObdException("Pošiljanje vmesniku ni uspelo.")
+            if (!started) throw ObdException(tr("Pošiljanje vmesniku ni uspelo."))
             withTimeoutOrNull(if (type == BluetoothGattCharacteristic.WRITE_TYPE_DEFAULT) 2_000L else 300L) { writes.receive() }
         }
     }
@@ -287,7 +287,7 @@ private class BleObdTransport(private val device: BluetoothDevice, private val h
             val transport = BleObdTransport(device, hint)
             val gatt = withContext(Dispatchers.Main) {
                 device.connectGatt(context, false, transport.callback, BluetoothDevice.TRANSPORT_LE)
-            } ?: throw ObdException("Povezava Bluetooth LE ni uspela.")
+            } ?: throw ObdException(tr("Povezava Bluetooth LE ni uspela."))
             transport.gatt = gatt
             val connected = try {
                 withTimeoutOrNull(15_000) { transport.ready.await(); true }
@@ -297,7 +297,7 @@ private class BleObdTransport(private val device: BluetoothDevice, private val h
             }
             if (connected == null) {
                 transport.close()
-                throw ObdException("Vmesnik se ni odzval. Je priključen v avto in vklopljen kontakt?")
+                throw ObdException(tr("Vmesnik se ni odzval. Je priključen v avto in vklopljen kontakt?"))
             }
             return transport
         }

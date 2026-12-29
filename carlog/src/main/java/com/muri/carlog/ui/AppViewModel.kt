@@ -44,6 +44,8 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.time.LocalDate
+import com.muri.carlog.core.tr
+import com.muri.carlog.core.I18n
 
 sealed interface Screen {
     data object Vehicles : Screen
@@ -78,6 +80,21 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     private var job: Job? = null
 
     var data by mutableStateOf(store.load())
+
+    /** The language texts are shown in; the screens are composed again when it changes. */
+    var lang by mutableStateOf(I18n.lang)
+        private set
+
+    /** The user's choice: "" follows the phone. */
+    var languageSetting by mutableStateOf(store.language)
+        private set
+
+    fun setLanguage(code: String) {
+        store.language = code
+        languageSetting = code
+        lang = I18n.lang
+        obd.refreshFindings()
+    }
         private set
     var screen by mutableStateOf<Screen>(Screen.Vehicles)
         private set
@@ -147,23 +164,23 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         val v = vehicle(vehicleId) ?: return
         val key = CarPicture.key(v)
         if (v.make.isBlank() || v.model.isBlank()) {
-            if (manual) message = "Za sliko vpišite znamko in model vozila."
+            if (manual) message = tr("Za sliko vpišite znamko in model vozila.")
             return
         }
         if (!manual && (v.profile?.imageFor == key || !pictureSearches.add(key))) return
-        if (manual) message = "Iščem sliko …"
+        if (manual) message = tr("Iščem sliko …")
         viewModelScope.launch {
             val year = v.year ?: v.firstRegistration?.year
             val generation = v.vin.takeIf { it.length == 17 }?.let { VinDecoder.decode(it, LocalDate.now()).generation }
             // On a network error nothing is stored, so the next start tries again.
             val found = runCatching { WikiCar.lookup(v.make, v.model, generation, year) }.getOrElse {
-                if (manual) message = "Wikipedia trenutno ni dosegljiva (${it.message ?: "napaka omrežja"}). Poskusite kasneje."
+                if (manual) message = tr("Wikipedia trenutno ni dosegljiva ({0}). Poskusite kasneje.", it.message ?: tr("napaka omrežja"))
                 return@launch
             }
             val current = vehicle(vehicleId)?.takeIf { CarPicture.key(it) == key } ?: return@launch
             if (found == null || found.imageUrl.isBlank()) {
                 // Not stored: the next start searches again (a model name may be completed meanwhile).
-                if (manual) message = "Za \"${CarPicture.wikiName(v.make, v.model)}\" na Wikipediji ni slike. Preverite znamko in model (npr. \"Octavia\", ne \"Octavia Combi RS\")."
+                if (manual) message = tr("Za \"{0}\" na Wikipediji ni slike. Preverite znamko in model (npr. \"Octavia\", ne \"Octavia Combi RS\").", CarPicture.wikiName(v.make, v.model))
                 return@launch
             }
             val profile = current.profile ?: VehicleProfile(updated = LocalDate.now())
@@ -175,7 +192,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                 aboutUrl = profile.aboutUrl.ifBlank { found.url },
             )
             commit(data.copy(vehicles = data.vehicles.map { if (it.id == vehicleId) current.copy(profile = updated) else it }))
-            if (manual) message = "Slika: ${found.title}"
+            if (manual) message = tr("Slika: {0}", found.title)
         }
     }
 
@@ -225,7 +242,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         }
         val others = data.obdReports.filterNot { it.vehicleId == report.vehicleId }
         commit(data.copy(vehicles = vehicles, obdReports = listOf(report) + data.obdFor(report.vehicleId).take(49) + others))
-        message = "Meritev shranjena: ${ObdAnalysis.summary(report)}."
+        message = tr("Meritev shranjena: {0}.", ObdAnalysis.summary(report))
         ReminderWorker.runNow(getApplication())
     }
 
@@ -302,12 +319,12 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             return
         }
         val vin = vehicleDraft?.vehicle?.vin?.takeIf { it.isNotBlank() }?.let { VinDecoder.decode(it) }
-        runAi("$aiName bere dokument …") { ai ->
+        runAi(tr("{0} bere dokument …", aiName)) { ai ->
             val info = ai.readVehicle(files.map(store::toAttachment), vin, LocalDate.now())
             vehicleDraft = vehicleDraft?.let { d ->
                 d.copy(
                     vehicle = info.applyTo(d.vehicle, LocalDate.now()),
-                    aiNote = info.rawText ?: listOf(info.notes, info.confidence.ifBlank { null }?.let { "Zanesljivost: $it" })
+                    aiNote = info.rawText ?: listOf(info.notes, info.confidence.ifBlank { null }?.let { tr("Zanesljivost: {0}", it) })
                         .filter { !it.isNullOrBlank() }.joinToString("\n"),
                 )
             }
@@ -320,7 +337,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
      * then the free NHTSA database for model and engine when a VIN was found.
      */
     private fun readVehicleOnPhone(files: List<File>) {
-        runLocal("Berem besedilo na telefonu …") {
+        runLocal(tr("Berem besedilo na telefonu …")) {
             val text = ocr.read(files)
             val info = OcrParser.parseVehicle(text, LocalDate.now())
             var note = info.notes
@@ -337,7 +354,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                 )
             }
             if (info.vin.isNotBlank()) {
-                busy = "Zbiram podatke o vozilu …"
+                busy = tr("Zbiram podatke o vozilu …")
                 val base = vehicleDraft?.vehicle
                 if (base != null) {
                     val report = runCatching { VehicleLookup.fromVin(base, LocalDate.now()) }
@@ -349,7 +366,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                     }
                 }
             }
-            if (text.isBlank()) error = "Na sliki ni bilo prepoznanega besedila. Poskusite z ostrejšo, bolje osvetljeno fotografijo."
+            if (text.isBlank()) error = tr("Na sliki ni bilo prepoznanega besedila. Poskusite z ostrejšo, bolje osvetljeno fotografijo.")
             clearPages()
         }
     }
@@ -367,11 +384,11 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     private suspend fun safetyReport(v: Vehicle, year: Int, progress: ((String) -> Unit)? = null): SafetyReport = coroutineScope {
         val us = async {
             runCatching { NhtsaSafety.check(v.make, v.model, year) }
-                .getOrElse { SafetyReport(emptyList(), emptyList(), listOf("NHTSA ni dosegljiva: ${it.message}"), 0) }
+                .getOrElse { SafetyReport(emptyList(), emptyList(), listOf(tr("NHTSA ni dosegljiva: {0}", it.message)), 0) }
         }
         val cache = withContext(Dispatchers.IO) { GateCache.decode(gateFile.takeIf { it.exists() }?.readText()) }
         val gate = SafetyGate.check(v, cache, LocalDate.now()) { done, total ->
-            if (done == total || done % 10 == 0) progress?.invoke("Evropski odpoklici (Safety Gate): tedenska poročila $done/$total …")
+            if (done == total || done % 10 == 0) progress?.invoke(tr("Evropski odpoklici (Safety Gate): tedenska poročila {0}/{1} …", done, total))
         }
         if (gate.cache !== cache) withContext(Dispatchers.IO) { runCatching { gateFile.writeText(gate.cache.encode()) } }
         val u = us.await()
@@ -383,15 +400,15 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         val v = vehicle(vehicleId) ?: return
         val year = safetyYear(v)
         if (v.make.isBlank() || v.model.isBlank() || year == null) {
-            error = "Za preverjanje vnesite znamko, model in letnik vozila."
+            error = tr("Za preverjanje vnesite znamko, model in letnik vozila.")
             return
         }
         val first = !gateFile.exists()
-        runLocal(if (first) "Prvič prenašam evropsko bazo odpoklicev (nekaj MB, do 1 minute) …" else "Preverjam odpoklice in pritožbe lastnikov …") {
+        runLocal(if (first) tr("Prvič prenašam evropsko bazo odpoklicev (nekaj MB, do 1 minute) …") else tr("Preverjam odpoklice in pritožbe lastnikov …")) {
             val report = safetyReport(v, year) { busy = it }
             storeSafety(vehicleId, report)
             val eu = report.recalls.count { it.source == SafetyGate.SOURCE }
-            message = "Najdeno: ${report.recalls.size} odpoklicev (EU $eu, ZDA ${report.recalls.size - eu}), ${report.issues.size} znanih težav."
+            message = tr("Najdeno: {0} odpoklicev (EU {1}, ZDA {2}), {3} znanih težav.", report.recalls.size, eu, report.recalls.size - eu, report.issues.size)
         }
     }
 
@@ -427,11 +444,11 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     fun researchIssues(vehicleId: String) {
         val v = vehicle(vehicleId) ?: return
         val km = ReminderEngine.estimateKm(v, records(vehicleId), LocalDate.now())?.km
-        runAi("$aiName išče znane težave in odpoklice za ${v.title} …") { ai ->
+        runAi(tr("{0} išče znane težave in odpoklice za {1} …", aiName, v.title)) { ai ->
             val result = ai.researchIssues(v, km, LocalDate.now())
             val raw = result.rawText
             if (raw != null) {
-                error = "$aiName ni vrnil berljivega odgovora.\n\n${raw.take(800)}"
+                error = tr("{0} ni vrnil berljivega odgovora.\n\n{1}", aiName, raw.take(800))
                 return@runAi
             }
             val current = vehicle(vehicleId) ?: return@runAi
@@ -442,12 +459,12 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                 recalls = old?.recalls.orEmpty().filter { fromNhtsa(it.source) } + result.recalls,
                 issues = old?.issues.orEmpty().filter { fromNhtsa(it.source) } + result.issues,
                 notes = old?.notes.orEmpty().filter(::isFreeNote) +
-                    "$aiName: ${result.issues.size} znanih težav, ${result.recalls.size} odpoklicev (${fmt(LocalDate.now())}).",
+                    tr("{0}: {1} znanih težav, {2} odpoklicev ({3}).", aiName, result.issues.size, result.recalls.size, fmt(LocalDate.now())),
                 summary = result.summary,
                 dismissed = old?.dismissed.orEmpty(),
             )
             commit(data.copy(vehicles = data.vehicles.map { if (it.id == vehicleId) current.copy(insights = insights) else it }))
-            message = "Najdeno: ${result.issues.size} znanih težav, ${result.recalls.size} odpoklicev."
+            message = tr("Najdeno: {0} znanih težav, {1} odpoklicev.", result.issues.size, result.recalls.size)
             ReminderWorker.runNow(getApplication())
         }
     }
@@ -471,7 +488,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             return
         }
         job?.cancel()
-        busy = "Zbiram podatke o vozilu …"
+        busy = tr("Zbiram podatke o vozilu …")
         job = viewModelScope.launch {
             var note = ""
             try {
@@ -480,17 +497,17 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                 vehicleDraft = vehicleDraft?.copy(vehicle = report.vehicle, aiNote = note)
 
                 if (hasAi) {
-                    busy = "$aiName išče dodatne podatke o VIN …"
+                    busy = tr("{0} išče dodatne podatke o VIN …", aiName)
                     val result = newAi().decodeVin(info, LocalDate.now())
                     note += "\n\n$aiName: " + (result.rawText ?: result.notes) +
-                        (result.specs.size.takeIf { it > 0 }?.let { "\n($it dodatnih podatkov v zavihku Podatki)" }.orEmpty())
+                        (result.specs.size.takeIf { it > 0 }?.let { tr("\n({0} dodatnih podatkov v zavihku Podatki)", it) }.orEmpty())
                     vehicleDraft = vehicleDraft?.let { d -> d.copy(vehicle = result.fillMissing(d.vehicle, LocalDate.now()), aiNote = note) }
                 }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
                 vehicleDraft = vehicleDraft?.copy(aiNote = note.ifBlank { null })
-                error = "Napaka: ${e.message ?: e.javaClass.simpleName}"
+                error = tr("Napaka: {0}", e.message ?: e.javaClass.simpleName)
             } finally {
                 busy = null
             }
@@ -500,15 +517,15 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     /** Text the user copied from a web VIN decoder: fills empty fields, keeps the rest as specs. */
     fun applyDecoderText(text: String?) {
         if (text.isNullOrBlank()) {
-            error = "Odložišče je prazno. Na strani dekoderja označite rezultat, ga kopirajte in tapnite znova."
+            error = tr("Odložišče je prazno. Na strani dekoderja označite rezultat, ga kopirajte in tapnite znova.")
             return
         }
         val info = DecoderText.parse(text)
         if (info.specs.isEmpty()) {
-            error = "V kopiranem besedilu ni bilo podatkov oblike \"Oznaka: vrednost\". Kopirajte samo tabelo z rezultatom."
+            error = tr("V kopiranem besedilu ni bilo podatkov oblike \"Oznaka: vrednost\". Kopirajte samo tabelo z rezultatom.")
             return
         }
-        applyDecoderInfo(info, "Spletni dekoder")
+        applyDecoderInfo(info, tr("Spletni dekoder"))
     }
 
     /** Result read from a decoder page in the in-app browser; returns to the editor. */
@@ -521,23 +538,23 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         val draft = vehicleDraft ?: return
         val typedVin = VinDecoder.normalize(draft.vehicle.vin)
         val warning = if (info.vin.isNotBlank() && typedVin.length == 17 && info.vin != typedVin) {
-            "\nPozor: VIN v besedilu (${info.vin}) se razlikuje od vpisanega."
+            tr("\nPozor: VIN v besedilu ({0}) se razlikuje od vpisanega.", info.vin)
         } else ""
         val filled = info.copy(vin = "").fillMissing(draft.vehicle, LocalDate.now())
             .let { if (it.vin.isBlank() && info.vin.isNotBlank()) it.copy(vin = info.vin) else it }
         vehicleDraft = draft.copy(
             vehicle = filled,
-            aiNote = listOfNotNull(draft.aiNote, "$site: prevzetih ${info.specs.size} podatkov; prazna polja izpolnjena.$warning")
+            aiNote = listOfNotNull(draft.aiNote, tr("{0}: prevzetih {1} podatkov; prazna polja izpolnjena.{2}", site, info.specs.size, warning))
                 .joinToString("\n\n"),
         )
     }
 
     private fun hints(info: com.muri.carlog.core.VinInfo): String = buildString {
-        if (info.yearUncertain) append("\n\nLetnik iz 10. znaka pri tej znamki ni zanesljiv; preverite ga na prometnem dovoljenju (polje B).")
-        if (info.checkDigitOk == false) append("\nKontrolna številka se ne ujema: preverite, ali je VIN pravilno vnesen.")
+        if (info.yearUncertain) append(tr("\n\nLetnik iz 10. znaka pri tej znamki ni zanesljiv; preverite ga na prometnem dovoljenju (polje B)."))
+        if (info.checkDigitOk == false) append(tr("\nKontrolna številka se ne ujema: preverite, ali je VIN pravilno vnesen."))
         if (info.region == "Evropa") {
-            append("\n\nOznake motorja, emisijskega razreda in mas pri evropskih vozilih ni v VIN. ")
-            append("Slikajte prometno dovoljenje (polja P.5, V.9, F.1, G) in tapnite \"Preberi podatke na telefonu\".")
+            append(tr("\n\nOznake motorja, emisijskega razreda in mas pri evropskih vozilih ni v VIN. "))
+            append(tr("Slikajte prometno dovoljenje (polja P.5, V.9, F.1, G) in tapnite \"Preberi podatke na telefonu\"."))
         }
     }
 
@@ -545,10 +562,10 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     fun refreshVehicleData(vehicleId: String) {
         val v = vehicle(vehicleId) ?: return
         if (v.vin.isBlank() && (v.make.isBlank() || v.model.isBlank())) {
-            error = "Vnesite VIN ali vsaj znamko in model."
+            error = tr("Vnesite VIN ali vsaj znamko in model.")
             return
         }
-        runLocal("Zbiram podatke o vozilu …") {
+        runLocal(tr("Zbiram podatke o vozilu …")) {
             val report = VehicleLookup.fromVin(v, LocalDate.now())
             val current = vehicle(vehicleId) ?: return@runLocal
             val updated = current.copy(
@@ -570,7 +587,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                 val file = withContext(Dispatchers.IO) { store.importPage(uri) }
                 pages = pages + file
             } catch (e: Exception) {
-                error = "Strani ni bilo mogoče dodati: ${e.message ?: e.javaClass.simpleName}"
+                error = tr("Strani ni bilo mogoče dodati: {0}", e.message ?: e.javaClass.simpleName)
             }
         }
     }
@@ -596,10 +613,10 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         val files = pages
         if (files.isEmpty()) return
         if (!useAi) {
-            runLocal("Berem besedilo na telefonu …") {
+            runLocal(tr("Berem besedilo na telefonu …")) {
                 val text = ocr.read(files)
                 if (text.isBlank()) {
-                    error = "Na dokumentu ni bilo prepoznanega besedila. Poskusite z ostrejšo, bolje osvetljeno fotografijo."
+                    error = tr("Na dokumentu ni bilo prepoznanega besedila. Poskusite z ostrejšo, bolje osvetljeno fotografijo.")
                     return@runLocal
                 }
                 val scan = OcrParser.parseService(text, v.id, LocalDate.now())
@@ -609,7 +626,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             }
             return
         }
-        runAi("$aiName bere servisni dokument …") { ai ->
+        runAi(tr("{0} bere servisni dokument …", aiName)) { ai ->
             val scan = ai.readServiceDocument(files.map(store::toAttachment), v, LocalDate.now())
             recordDraft = RecordDraft(scan.record, isNew = true, pages = files, scan = scan)
             pages = emptyList()
@@ -641,7 +658,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         val record = draft.record.copy(attachments = draft.record.attachments + stored)
         commit(data.copy(records = data.records.filterNot { it.id == record.id } + record))
         recordDraft = null
-        message = "Zapis shranjen."
+        message = tr("Zapis shranjen.")
         screen = history.removeLastOrNull() ?: Screen.Vehicles
         if (screen !is Screen.VehicleDetail && screen !is Screen.RecordDetail) {
             screen = Screen.VehicleDetail(record.vehicleId)
@@ -676,10 +693,10 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         val v = vehicle(vehicleId) ?: return
         val km = ReminderEngine.estimateKm(v, records(vehicleId), LocalDate.now())
         val perYear = km?.kmPerDay?.let { (it * 365).toInt() }
-        runAi("$aiName raziskuje servisne intervale za ${v.title} …") { ai ->
+        runAi(tr("{0} raziskuje servisne intervale za {1} …", aiName, v.title)) { ai ->
             val result = ai.researchSchedule(v, perYear, LocalDate.now())
             if (result.intervals.isEmpty()) {
-                error = "$aiName ni vrnil intervalov." + (result.rawText?.let { "\n\n$it" } ?: "")
+                error = tr("{0} ni vrnil intervalov.", aiName) + (result.rawText?.let { "\n\n$it" } ?: "")
                 return@runAi
             }
             val current = vehicle(vehicleId) ?: return@runAi
@@ -691,7 +708,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                 scheduleResearch = ScheduleResearch(LocalDate.now(), result.summary, result.sources),
             )
             commit(data.copy(vehicles = data.vehicles.map { if (it.id == vehicleId) updated else it }))
-            message = "Intervali posodobljeni za ${v.title}."
+            message = tr("Intervali posodobljeni za {0}.", v.title)
             ReminderWorker.runNow(getApplication())
         }
     }
@@ -724,10 +741,10 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             val imported = AppData.decode(text)
             commit(imported)
             fetchMissingPictures()
-            message = "Uvoženo: ${imported.vehicles.size} vozil, ${imported.records.size} zapisov."
+            message = tr("Uvoženo: {0} vozil, {1} zapisov.", imported.vehicles.size, imported.records.size)
             ReminderWorker.runNow(getApplication())
         } catch (e: Exception) {
-            error = "Datoteke ni bilo mogoče uvoziti: ${e.message}"
+            error = tr("Datoteke ni bilo mogoče uvoziti: {0}", e.message)
         }
     }
 
@@ -741,7 +758,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     private fun runAi(progress: String, block: suspend (CarAi) -> Unit) {
         if (!hasAi) {
-            error = "Za branje dokumentov vnesite API ključ za $aiName v Nastavitvah."
+            error = tr("Za branje dokumentov vnesite API ključ za {0} v Nastavitvah.", aiName)
             return
         }
         job?.cancel()
@@ -752,7 +769,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                error = "Napaka: ${e.message ?: e.javaClass.simpleName}"
+                error = tr("Napaka: {0}", e.message ?: e.javaClass.simpleName)
             } finally {
                 busy = null
             }
@@ -769,7 +786,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                error = "Napaka: ${e.message ?: e.javaClass.simpleName}"
+                error = tr("Napaka: {0}", e.message ?: e.javaClass.simpleName)
             } finally {
                 busy = null
             }

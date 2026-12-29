@@ -29,6 +29,7 @@ import androidx.compose.ui.unit.dp
 import com.muri.carlog.core.Category
 import com.muri.carlog.core.IntervalSetting
 import com.muri.carlog.core.Vehicle
+import com.muri.carlog.core.tr
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -36,8 +37,8 @@ fun IntervalsScreen(vm: AppViewModel, vehicle: Vehicle) {
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Servisni intervali") },
-                navigationIcon = { IconButton(onClick = { vm.back() }) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Nazaj") } },
+                title = { Text(tr("Servisni intervali")) },
+                navigationIcon = { IconButton(onClick = { vm.back() }) { Icon(Icons.AutoMirrored.Filled.ArrowBack, tr("Nazaj")) } },
             )
         },
     ) { padding ->
@@ -49,12 +50,11 @@ fun IntervalsScreen(vm: AppViewModel, vehicle: Vehicle) {
         ) {
             item {
                 Text(
-                    "Vpišite kilometre in/ali mesece. Opomnik se sproži, kar nastopi prej. Prazno pomeni brez intervala " +
-                        "(samo beleženje). Privzete vrednosti so splošne; podatki proizvajalca imajo prednost.",
+                    tr("Vpišite kilometre in/ali mesece. Opomnik se sproži, kar nastopi prej. Prazno pomeni brez intervala (samo beleženje). Privzete vrednosti so splošne; podatki proizvajalca imajo prednost."),
                     style = MaterialTheme.typography.bodySmall,
                 )
                 Button(onClick = { vm.researchSchedule(vehicle.id) }, modifier = Modifier.padding(top = 8.dp)) {
-                    Text("Poišči intervale proizvajalca (${vm.aiName})")
+                    Text(tr("Poišči intervale proizvajalca ({0})", vm.aiName))
                 }
             }
             items(Category.entries.filter { it != Category.REPAIR && it != Category.OTHER }, key = { it.name }) { c ->
@@ -75,9 +75,9 @@ private fun IntervalRow(vm: AppViewModel, vehicle: Vehicle, category: Category) 
                     Text(category.label, style = MaterialTheme.typography.titleSmall)
                     Text(
                         when (effective.source) {
-                            "Claude", "ChatGPT" -> "Vir: ${effective.source} (podatki za ta model)"
-                            "ročno" -> "Vir: ročno nastavljeno"
-                            else -> "Vir: splošna privzeta vrednost"
+                            "Claude", "ChatGPT" -> tr("Vir: {0} (podatki za ta model)", effective.source)
+                            "ročno" -> tr("Vir: ročno nastavljeno")
+                            else -> tr("Vir: splošna privzeta vrednost")
                         },
                         style = MaterialTheme.typography.labelSmall,
                     )
@@ -89,10 +89,10 @@ private fun IntervalRow(vm: AppViewModel, vehicle: Vehicle, category: Category) 
             }
             if (effective.enabled) {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    NumberField("Kilometri", effective.km, { km ->
+                    NumberField(tr("Kilometri"), effective.km, { km ->
                         vm.setInterval(vehicle.id, category, effective.copy(km = km, source = "ročno"))
                     }, Modifier.weight(1f), suffix = "km")
-                    NumberField("Meseci", effective.months, { m ->
+                    NumberField(tr("Meseci"), effective.months, { m ->
                         vm.setInterval(vehicle.id, category, effective.copy(months = m, source = "ročno"))
                     }, Modifier.weight(1f), suffix = "mes.")
                 }
@@ -100,7 +100,7 @@ private fun IntervalRow(vm: AppViewModel, vehicle: Vehicle, category: Category) 
             if (effective.note.isNotBlank()) Text(effective.note, style = MaterialTheme.typography.bodySmall)
             if (own != null) {
                 TextButton(onClick = { vm.setInterval(vehicle.id, category, null) }, contentPadding = PaddingValues(0.dp)) {
-                    Text("Ponastavi na privzeto")
+                    Text(tr("Ponastavi na privzeto"))
                 }
             }
         }

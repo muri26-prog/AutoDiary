@@ -35,6 +35,7 @@ import androidx.compose.ui.unit.dp
 import com.muri.carlog.core.ServiceRecord
 import com.muri.carlog.core.fmt
 import com.muri.carlog.core.fmtKm
+import com.muri.carlog.core.tr
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -45,10 +46,10 @@ fun RecordDetailScreen(vm: AppViewModel, record: ServiceRecord) {
         topBar = {
             TopAppBar(
                 title = { Text(fmt(record.date)) },
-                navigationIcon = { IconButton(onClick = { vm.back() }) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Nazaj") } },
+                navigationIcon = { IconButton(onClick = { vm.back() }) { Icon(Icons.AutoMirrored.Filled.ArrowBack, tr("Nazaj")) } },
                 actions = {
-                    IconButton(onClick = { vm.startRecordEdit(record.vehicleId, record.id) }) { Icon(Icons.Default.Edit, "Uredi") }
-                    IconButton(onClick = { confirmDelete = true }) { Icon(Icons.Default.Delete, "Izbriši") }
+                    IconButton(onClick = { vm.startRecordEdit(record.vehicleId, record.id) }) { Icon(Icons.Default.Edit, tr("Uredi")) }
+                    IconButton(onClick = { confirmDelete = true }) { Icon(Icons.Default.Delete, tr("Izbriši")) }
                 },
             )
         },
@@ -58,16 +59,16 @@ fun RecordDetailScreen(vm: AppViewModel, record: ServiceRecord) {
             Modifier.fillMaxSize().padding(padding).padding(16.dp).verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
-            InfoRow("Vozilo", vm.vehicle(record.vehicleId)?.title)
-            InfoRow("Datum", fmt(record.date))
-            InfoRow("Kilometri", record.km?.let(::fmtKm))
-            InfoRow("Servis", record.workshop)
-            InfoRow("Dokument", record.documentNumber)
-            InfoRow("Skupaj", formatMoney(record.totalCost, record.currency))
-            InfoRow("Vir", if (record.scanned) "skenirano, prebral AI" else "ročni vnos")
+            InfoRow(tr("Vozilo"), vm.vehicle(record.vehicleId)?.title)
+            InfoRow(tr("Datum"), fmt(record.date))
+            InfoRow(tr("Kilometri"), record.km?.let(::fmtKm))
+            InfoRow(tr("Servis"), record.workshop)
+            InfoRow(tr("Dokument"), record.documentNumber)
+            InfoRow(tr("Skupaj"), formatMoney(record.totalCost, record.currency))
+            InfoRow(tr("Vir"), if (record.scanned) tr("skenirano, prebral AI") else tr("ročni vnos"))
 
             if (record.attachments.isNotEmpty()) {
-                SectionTitle("Skenirane strani")
+                SectionTitle(tr("Skenirane strani"))
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     items(record.attachments) { name ->
                         val file = vm.store.attachmentFile(name)
@@ -76,8 +77,8 @@ fun RecordDetailScreen(vm: AppViewModel, record: ServiceRecord) {
                 }
             }
 
-            SectionTitle("Opravljena dela")
-            if (record.items.isEmpty()) Text("Ni vpisanih del.", style = MaterialTheme.typography.bodyMedium)
+            SectionTitle(tr("Opravljena dela"))
+            if (record.items.isEmpty()) Text(tr("Ni vpisanih del."), style = MaterialTheme.typography.bodyMedium)
             record.items.forEach { item ->
                 Card(Modifier.fillMaxWidth()) {
                     Column(Modifier.padding(12.dp)) {
@@ -86,7 +87,7 @@ fun RecordDetailScreen(vm: AppViewModel, record: ServiceRecord) {
                         val meta = listOfNotNull(
                             item.position.ifBlank { null },
                             item.quantity.ifBlank { null },
-                            item.partNumber.ifBlank { null }?.let { "št. dela $it" },
+                            item.partNumber.ifBlank { null }?.let { tr("št. dela {0}", it) },
                             formatMoney(item.cost, record.currency),
                         ).joinToString(" · ")
                         if (meta.isNotBlank()) Text(meta, style = MaterialTheme.typography.bodySmall)
@@ -94,18 +95,18 @@ fun RecordDetailScreen(vm: AppViewModel, record: ServiceRecord) {
                 }
             }
             if (record.recommendations.isNotEmpty()) {
-                SectionTitle("Priporočila servisa")
+                SectionTitle(tr("Priporočila servisa"))
                 record.recommendations.forEach { Text("• $it", style = MaterialTheme.typography.bodyMedium) }
             }
             if (record.nextServiceDate != null || record.nextServiceKm != null) {
-                SectionTitle("Naslednji servis")
+                SectionTitle(tr("Naslednji servis"))
                 Text(
-                    listOfNotNull(record.nextServiceDate?.let(::fmt), record.nextServiceKm?.let(::fmtKm)).joinToString(" ali "),
+                    listOfNotNull(record.nextServiceDate?.let(::fmt), record.nextServiceKm?.let(::fmtKm)).joinToString(tr(" ali ")),
                     style = MaterialTheme.typography.bodyMedium,
                 )
             }
             if (record.notes.isNotBlank()) {
-                SectionTitle("Opombe")
+                SectionTitle(tr("Opombe"))
                 Text(record.notes, style = MaterialTheme.typography.bodyMedium)
             }
         }
@@ -113,10 +114,10 @@ fun RecordDetailScreen(vm: AppViewModel, record: ServiceRecord) {
     if (confirmDelete) {
         AlertDialog(
             onDismissRequest = { confirmDelete = false },
-            title = { Text("Izbrišem zapis?") },
-            text = { Text("Zapis z dne ${fmt(record.date)} in njegove skenirane strani bodo izbrisani. Tega ni mogoče razveljaviti.") },
-            confirmButton = { TextButton(onClick = { confirmDelete = false; vm.deleteRecord(record.id) }) { Text("Izbriši") } },
-            dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text("Prekliči") } },
+            title = { Text(tr("Izbrišem zapis?")) },
+            text = { Text(tr("Zapis z dne {0} in njegove skenirane strani bodo izbrisani. Tega ni mogoče razveljaviti.", fmt(record.date))) },
+            confirmButton = { TextButton(onClick = { confirmDelete = false; vm.deleteRecord(record.id) }) { Text(tr("Izbriši")) } },
+            dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text(tr("Prekliči")) } },
         )
     }
 }

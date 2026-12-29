@@ -76,8 +76,11 @@ import com.muri.carlog.core.fmtKm
 import com.muri.carlog.obd.ObdBluetooth
 import java.time.format.DateTimeFormatter
 import java.util.Locale
+import com.muri.carlog.core.tr
+import com.muri.carlog.core.trn
+import com.muri.carlog.core.fmt
+import com.muri.carlog.core.I18n
 
-private val DATE = DateTimeFormatter.ofPattern("d. M. yyyy")
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -87,7 +90,7 @@ fun ObdScreen(vm: AppViewModel, vehicle: Vehicle, initialTab: Int = 0) {
     var tab by rememberSaveable { mutableIntStateOf(initialTab) }
     val permissions = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
         if (obd.bluetooth.hasPermissions()) obd.connect(vehicle.id)
-        else vm.error = "Brez dovoljenja za naprave v bližini (Bluetooth) se aplikacija ne more povezati z vmesnikom."
+        else vm.error = tr("Brez dovoljenja za naprave v bližini (Bluetooth) se aplikacija ne more povezati z vmesnikom.")
     }
     val enableBluetooth = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) {
         if (obd.bluetooth.enabled) obd.connect(vehicle.id)
@@ -95,7 +98,7 @@ fun ObdScreen(vm: AppViewModel, vehicle: Vehicle, initialTab: Int = 0) {
     val connect: () -> Unit = {
         when {
             obd.adapter == null -> vm.open(Screen.Settings)
-            obd.needsDevice && !obd.bluetooth.available -> vm.error = "Ta telefon nima Bluetootha."
+            obd.needsDevice && !obd.bluetooth.available -> vm.error = tr("Ta telefon nima Bluetootha.")
             obd.needsDevice && !obd.bluetooth.hasPermissions() -> permissions.launch(ObdBluetooth.permissions())
             obd.needsDevice && !obd.bluetooth.enabled -> enableBluetooth.launch(Intent(BluetoothAdapter.ACTION_REQUEST_ENABLE))
             else -> obd.connect(vehicle.id)
@@ -109,12 +112,12 @@ fun ObdScreen(vm: AppViewModel, vehicle: Vehicle, initialTab: Int = 0) {
             TopAppBar(
                 title = {
                     Column {
-                        Text("Diagnostika OBD")
+                        Text(tr("Diagnostika OBD"))
                         Text(vehicle.title, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 },
-                navigationIcon = { IconButton(onClick = { vm.back() }) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Nazaj") } },
-                actions = { IconButton(onClick = { vm.open(Screen.Settings) }) { Icon(Icons.Default.Settings, "Nastavitve vmesnika") } },
+                navigationIcon = { IconButton(onClick = { vm.back() }) { Icon(Icons.AutoMirrored.Filled.ArrowBack, tr("Nazaj")) } },
+                actions = { IconButton(onClick = { vm.open(Screen.Settings) }) { Icon(Icons.Default.Settings, tr("Nastavitve vmesnika")) } },
             )
         },
     ) { padding ->
@@ -122,9 +125,9 @@ fun ObdScreen(vm: AppViewModel, vehicle: Vehicle, initialTab: Int = 0) {
         Column(Modifier.fillMaxSize().padding(padding)) {
             ConnectionCard(obd, st, connect)
             TabRow(selectedTabIndex = tab, containerColor = MaterialTheme.colorScheme.surface) {
-                Tab(selected = tab == 0, onClick = { tab = 0 }, text = { Text("Pregled") })
-                Tab(selected = tab == 1, onClick = { tab = 1 }, text = { Text("V živo") })
-                Tab(selected = tab == 2, onClick = { tab = 2 }, text = { Text("Zgodovina") })
+                Tab(selected = tab == 0, onClick = { tab = 0 }, text = { Text(tr("Pregled")) })
+                Tab(selected = tab == 1, onClick = { tab = 1 }, text = { Text(tr("V živo")) })
+                Tab(selected = tab == 2, onClick = { tab = 2 }, text = { Text(tr("Zgodovina")) })
             }
             when (tab) {
                 0 -> OverviewTab(st, connect)
@@ -137,11 +140,11 @@ fun ObdScreen(vm: AppViewModel, vehicle: Vehicle, initialTab: Int = 0) {
     st.error?.let { text ->
         AlertDialog(
             onDismissRequest = { obd.clearError() },
-            title = { Text("Povezava z vmesnikom") },
+            title = { Text(tr("Povezava z vmesnikom")) },
             text = { Text(text) },
-            confirmButton = { TextButton(onClick = { obd.clearError() }) { Text("V redu") } },
+            confirmButton = { TextButton(onClick = { obd.clearError() }) { Text(tr("V redu")) } },
             dismissButton = {
-                TextButton(onClick = { obd.clearError(); vm.open(Screen.Settings) }) { Text("Nastavitve vmesnika") }
+                TextButton(onClick = { obd.clearError(); vm.open(Screen.Settings) }) { Text(tr("Nastavitve vmesnika")) }
             },
         )
     }
@@ -157,12 +160,12 @@ private fun ConnectionCard(obd: ObdController, st: ObdState, connect: () -> Unit
                 IconBubble(ChipIcon, tint, bg)
                 Spacer(Modifier.width(12.dp))
                 Column(Modifier.weight(1f)) {
-                    Text(obd.label ?: "Vmesnik ni izbran", style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(obd.label ?: tr("Vmesnik ni izbran"), style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     val sub = when {
                         st.busy != null -> st.busy
-                        st.connected -> listOfNotNull("Povezano", st.report?.adapter?.ifBlank { null }, st.report?.protocol?.ifBlank { null }).joinToString(" · ")
-                        obd.adapter == null -> "Izberite ga v nastavitvah."
-                        else -> "Ni povezave. Vmesnik v vtičnico OBD, vklopite kontakt."
+                        st.connected -> listOfNotNull(tr("Povezano"), st.report?.adapter?.ifBlank { null }, st.report?.protocol?.ifBlank { null }?.let { tr(it) }).joinToString(" · ")
+                        obd.adapter == null -> tr("Izberite ga v nastavitvah.")
+                        else -> tr("Ni povezave. Vmesnik v vtičnico OBD, vklopite kontakt.")
                     }
                     Text(sub, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 }
@@ -170,14 +173,14 @@ private fun ConnectionCard(obd: ObdController, st: ObdState, connect: () -> Unit
                 when {
                     st.busy != null -> {
                         CircularProgressIndicator(Modifier.size(22.dp), strokeWidth = 2.5.dp)
-                        TextButton(onClick = { obd.disconnect() }) { Text("Prekini") }
+                        TextButton(onClick = { obd.disconnect() }) { Text(tr("Prekini")) }
                     }
-                    st.connected -> OutlinedButton(onClick = { obd.disconnect() }) { Text("Prekini") }
-                    obd.adapter == null -> Button(onClick = connect) { Text("Izberi") }
-                    else -> Button(onClick = connect) { Text(if (st.report == null) "Poveži" else "Preberi") }
+                    st.connected -> OutlinedButton(onClick = { obd.disconnect() }) { Text(tr("Prekini")) }
+                    obd.adapter == null -> Button(onClick = connect) { Text(tr("Izberi")) }
+                    else -> Button(onClick = connect) { Text(if (st.report == null) tr("Poveži") else tr("Preberi")) }
                 }
             }
-            if (st.demo) InfoPill("Preizkus brez vmesnika: izmišljeni podatki, ne shranijo se", color = Status.CHECK.container())
+            if (st.demo) InfoPill(tr("Preizkus brez vmesnika: izmišljeni podatki, ne shranijo se"), color = Status.CHECK.container())
         }
     }
 }
@@ -197,16 +200,16 @@ fun ObdEntryCard(last: ObdReport?, onClick: () -> Unit) {
             IconBubble(ChipIcon, MaterialTheme.colorScheme.primary, MaterialTheme.colorScheme.primaryContainer)
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
-                Text("Diagnostika OBD", style = MaterialTheme.typography.titleMedium)
+                Text(tr("Diagnostika OBD"), style = MaterialTheme.typography.titleMedium)
                 Text(
-                    if (last == null) "Kode napak, pripravljenost za tehnični pregled in podatki v živo prek vmesnika (Carly, ELM327 …)"
-                    else "${last.date.format(DATE)}: ${ObdAnalysis.summary(last)}",
+                    if (last == null) tr("Kode napak, pripravljenost za tehnični pregled in podatki v živo prek vmesnika (Carly, ELM327 …)")
+                    else "${last.date.let(::fmt)}: ${ObdAnalysis.summary(last)}",
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
             if (status != null) {
                 Spacer(Modifier.width(8.dp))
-                StatusPill(status, if (status == Status.OK) "brez napak" else codesWord(last!!.codeCount))
+                StatusPill(status, if (status == Status.OK) tr("brez napak") else codesWord(last!!.codeCount))
             }
         }
     }
@@ -222,8 +225,8 @@ private fun OverviewTab(st: ObdState, connect: () -> Unit) {
         LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             item {
                 EmptyState(
-                    ChipIcon, "Še ni meritev",
-                    "Aplikacija prek vmesnika OBD prebere kode napak, pripravljenost za tehnični pregled, stanje akumulatorja in podatke motorja v živo.",
+                    ChipIcon, tr("Še ni meritev"),
+                    tr("Aplikacija prek vmesnika OBD prebere kode napak, pripravljenost za tehnični pregled, stanje akumulatorja in podatke motorja v živo."),
                 )
             }
             item { HowToCard(connect) }
@@ -237,64 +240,62 @@ private fun OverviewTab(st: ObdState, connect: () -> Unit) {
         item {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 val codes = report.codeCount
-                StatTile("$codes", "kode napak", Modifier.weight(1f), accent = if (codes > 0) Status.OVERDUE.color() else Status.OK.color())
+                StatTile("$codes", tr("kode napak"), Modifier.weight(1f), accent = if (codes > 0) Status.OVERDUE.color() else Status.OK.color())
                 val volts = st.live[0x42] ?: report.batteryVolts
-                StatTile(volts?.let { "%.1f V".format(Locale.GERMANY, it) } ?: "–", "akumulator", Modifier.weight(1f))
-                StatTile(report.distanceSinceClearedKm?.let { fmtKm(it) } ?: "–", "od brisanja", Modifier.weight(1.2f))
+                StatTile(volts?.let { "%.1f V".format(I18n.locale, it) } ?: "–", tr("akumulator"), Modifier.weight(1f))
+                StatTile(report.distanceSinceClearedKm?.let { fmtKm(it) } ?: "–", tr("od brisanja"), Modifier.weight(1.2f))
             }
         }
         if (general.isNotEmpty()) item { FindingsCard(general) }
         if (report.allCodes.isNotEmpty()) item { CodesCard(report) }
         if (report.freezeFrame.isNotEmpty()) {
             item {
-                TitledCard("Stanje ob napaki ${report.freezeCode}", Icons.Default.Settings) {
+                TitledCard(tr("Stanje ob napaki {0}", report.freezeCode), Icons.Default.Settings) {
                     Text(
-                        "Te vrednosti je krmilna enota shranila v trenutku, ko je zaznala napako.",
+                        tr("Te vrednosti je krmilna enota shranila v trenutku, ko je zaznala napako."),
                         style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
-                    report.freezeFrame.forEach { InfoRow(it.label, it.value) }
+                    report.freezeFrame.forEach { InfoRow(tr(it.label), it.value) }
                 }
             }
         }
         if (report.monitors.isNotEmpty()) item { MonitorsCard(report) }
         if (report.live.isNotEmpty()) {
             item {
-                TitledCard("Vrednosti ob branju", SpeedIcon) {
-                    report.live.forEach { InfoRow(it.label, it.value) }
+                TitledCard(tr("Vrednosti ob branju"), SpeedIcon) {
+                    report.live.forEach { InfoRow(tr(it.label), it.value) }
                 }
             }
         }
         item {
-            TitledCard("Vozilo in krmilna enota", CarIcon) {
+            TitledCard(tr("Vozilo in krmilna enota"), CarIcon) {
                 InfoRow("VIN", report.vin.ifBlank { null })
-                InfoRow("Standard", report.obdStandard)
-                InfoRow("Gorivo", report.fuelType)
-                InfoRow("Protokol", report.protocol)
-                InfoRow("Vmesnik", report.adapter)
-                InfoRow("Števec km", report.odometerKm?.let { fmtKm(it) })
-                InfoRow("Prevoženo od brisanja napak", report.distanceSinceClearedKm?.let { fmtKm(it) })
-                InfoRow("Čas od brisanja napak", report.minutesSinceCleared?.let { duration(it) })
-                InfoRow("Ogrevanj od brisanja", report.warmupsSinceCleared?.toString())
-                InfoRow("Prevoženo z lučko motorja", report.distanceWithMilKm?.let { fmtKm(it) })
-                InfoRow("Programska oprema (CAL ID)", report.calibrationIds.joinToString(", "))
-                InfoRow("Kontrolna vsota (CVN)", report.calibrationNumbers.joinToString(", "))
-                InfoRow("Krmilne enote", report.ecuNames.joinToString(", "))
-                InfoRow("Podprtih vrednosti", report.supportedPids.takeIf { it > 0 }?.toString())
-                InfoRow("Datum branja", report.date.format(DATE))
+                InfoRow(tr("Standard"), tr(report.obdStandard))
+                InfoRow(tr("Gorivo"), tr(report.fuelType))
+                InfoRow(tr("Protokol"), tr(report.protocol))
+                InfoRow(tr("Vmesnik"), report.adapter)
+                InfoRow(tr("Števec km"), report.odometerKm?.let { fmtKm(it) })
+                InfoRow(tr("Prevoženo od brisanja napak"), report.distanceSinceClearedKm?.let { fmtKm(it) })
+                InfoRow(tr("Čas od brisanja napak"), report.minutesSinceCleared?.let { duration(it) })
+                InfoRow(tr("Ogrevanj od brisanja"), report.warmupsSinceCleared?.toString())
+                InfoRow(tr("Prevoženo z lučko motorja"), report.distanceWithMilKm?.let { fmtKm(it) })
+                InfoRow(tr("Programska oprema (CAL ID)"), report.calibrationIds.joinToString(", "))
+                InfoRow(tr("Kontrolna vsota (CVN)"), report.calibrationNumbers.joinToString(", "))
+                InfoRow(tr("Krmilne enote"), report.ecuNames.joinToString(", "))
+                InfoRow(tr("Podprtih vrednosti"), report.supportedPids.takeIf { it > 0 }?.toString())
+                InfoRow(tr("Datum branja"), report.date.let(::fmt))
             }
         }
         if (report.notes.isNotEmpty()) {
             item {
                 AppCard(color = MaterialTheme.colorScheme.surfaceContainerHighest) {
-                    report.notes.forEach { Text("• $it", style = MaterialTheme.typography.bodySmall) }
+                    report.notes.forEach { Text("• ${tr(it)}", style = MaterialTheme.typography.bodySmall) }
                 }
             }
         }
         item {
             Text(
-                "Aplikacija samo bere podatke in v avtu ničesar ne spreminja; kod napak ne briše, ker se z njimi izbriše tudi " +
-                    "podatek za servis. Opisi kod so iz odprte zbirke OBDex (CC0), v angleščini. Kode proizvajalca (npr. P1xxx) " +
-                    "in sistemi, kot so ABS, zračne blazine ali servisni interval, niso del standardnega OBD in jih splošni vmesniki ne preberejo.",
+                tr("Aplikacija samo bere podatke in v avtu ničesar ne spreminja; kod napak ne briše, ker se z njimi izbriše tudi podatek za servis. Opisi kod so iz odprte zbirke OBDex (CC0), v angleščini. Kode proizvajalca (npr. P1xxx) in sistemi, kot so ABS, zračne blazine ali servisni interval, niso del standardnega OBD in jih splošni vmesniki ne preberejo."),
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
@@ -303,12 +304,12 @@ private fun OverviewTab(st: ObdState, connect: () -> Unit) {
 
 @Composable
 private fun HowToCard(connect: () -> Unit) {
-    TitledCard("Kako začeti", BluetoothIcon) {
+    TitledCard(tr("Kako začeti"), BluetoothIcon) {
         listOf(
-            "V nastavitvah izberite model vmesnika (Carly, Vgate, OBDLink, Veepeak, splošni ELM327 …) in napravo Bluetooth.",
-            "Vmesnik vtaknite v vtičnico OBD, običajno pod volanom levo.",
-            "Vklopite kontakt ali zaženite motor. Za podatke v živo naj motor teče.",
-            "Pritisnite Poveži. Branje traja 10 do 30 sekund in se shrani v zgodovino.",
+            tr("V nastavitvah izberite model vmesnika (Carly, Vgate, OBDLink, Veepeak, splošni ELM327 …) in napravo Bluetooth."),
+            tr("Vmesnik vtaknite v vtičnico OBD, običajno pod volanom levo."),
+            tr("Vklopite kontakt ali zaženite motor. Za podatke v živo naj motor teče."),
+            tr("Pritisnite Poveži. Branje traja 10 do 30 sekund in se shrani v zgodovino."),
         ).forEachIndexed { i, text ->
             Row(verticalAlignment = Alignment.Top) {
                 Text("${i + 1}.", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Bold, modifier = Modifier.width(22.dp))
@@ -316,11 +317,10 @@ private fun HowToCard(connect: () -> Unit) {
             }
         }
         Text(
-            "Carly uradno podpira samo svojo aplikacijo. Če se vmesnik ne odzove kot ELM327, se ga drugje ne da uporabiti; " +
-                "preizkus to pokaže v nekaj sekundah. Vmesnika ne more hkrati uporabljati druga aplikacija.",
+            tr("Carly uradno podpira samo svojo aplikacijo. Če se vmesnik ne odzove kot ELM327, se ga drugje ne da uporabiti; preizkus to pokaže v nekaj sekundah. Vmesnika ne more hkrati uporabljati druga aplikacija."),
             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        Button(onClick = connect, modifier = Modifier.fillMaxWidth()) { Text("Poveži") }
+        Button(onClick = connect, modifier = Modifier.fillMaxWidth()) { Text(tr("Poveži")) }
     }
 }
 
@@ -328,11 +328,11 @@ private fun HowToCard(connect: () -> Unit) {
 private fun VerdictCard(report: ObdReport, findings: List<ObdFinding>) {
     val worst = findings.minByOrNull { it.status.rank }?.status ?: Status.UNKNOWN
     val title = when {
-        report.milOn == true -> "Lučka motorja sveti"
-        report.stored.isNotEmpty() -> "Najdene napake"
-        report.pending.isNotEmpty() -> "Čakajoče napake"
-        worst.rank <= Status.CHECK.rank -> "Priporočen pregled"
-        else -> "Avto je brez napak"
+        report.milOn == true -> tr("Lučka motorja sveti")
+        report.stored.isNotEmpty() -> tr("Najdene napake")
+        report.pending.isNotEmpty() -> tr("Čakajoče napake")
+        worst.rank <= Status.CHECK.rank -> tr("Priporočen pregled")
+        else -> tr("Avto je brez napak")
     }
     AppCard(color = worst.container()) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -342,7 +342,7 @@ private fun VerdictCard(report: ObdReport, findings: List<ObdFinding>) {
                 Text(title, style = MaterialTheme.typography.titleLarge, color = worst.color())
                 Text(ObdAnalysis.summary(report), style = MaterialTheme.typography.bodyMedium)
                 Text(
-                    "Prebrano ${report.date.format(DATE)}", style = MaterialTheme.typography.bodySmall,
+                    tr("Prebrano {0}", report.date.let(::fmt)), style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
@@ -368,14 +368,14 @@ private fun ReadinessRing(report: ObdReport, status: Status) {
         }
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Text(if (total > 0) "$ready/$total" else "–", style = StatNumber.copy(fontSize = 18.sp))
-            Text("pripravljeno", style = MaterialTheme.typography.labelSmall, fontSize = 9.sp)
+            Text(tr("pripravljeno"), style = MaterialTheme.typography.labelSmall, fontSize = 9.sp)
         }
     }
 }
 
 @Composable
 private fun FindingsCard(findings: List<ObdFinding>) {
-    TitledCard("Ugotovitve", Icons.Default.Settings) {
+    TitledCard(tr("Ugotovitve"), Icons.Default.Settings) {
         findings.forEach { f ->
             Row(Modifier.padding(vertical = 4.dp), verticalAlignment = Alignment.Top) {
                 IconBubble(f.status.icon(), f.status.color(), f.status.container(), 30.dp, 17.dp)
@@ -393,10 +393,10 @@ private fun FindingsCard(findings: List<ObdFinding>) {
 
 @Composable
 private fun CodesCard(report: ObdReport) {
-    TitledCard("Kode napak", ChipIcon) {
-        report.stored.forEach { CodeRow(it, "shranjena", if (report.milOn == true && it.mil) Status.OVERDUE else Status.CHECK) }
-        report.pending.filter { p -> report.stored.none { it.code == p.code } }.forEach { CodeRow(it, "čakajoča", Status.DUE_SOON) }
-        report.permanent.filter { p -> report.stored.none { it.code == p.code } }.forEach { CodeRow(it, "trajna", Status.CHECK) }
+    TitledCard(tr("Kode napak"), ChipIcon) {
+        report.stored.forEach { CodeRow(it, tr("shranjena"), if (report.milOn == true && it.mil) Status.OVERDUE else Status.CHECK) }
+        report.pending.filter { p -> report.stored.none { it.code == p.code } }.forEach { CodeRow(it, tr("čakajoča"), Status.DUE_SOON) }
+        report.permanent.filter { p -> report.stored.none { it.code == p.code } }.forEach { CodeRow(it, tr("trajna"), Status.CHECK) }
     }
 }
 
@@ -413,29 +413,29 @@ private fun CodeRow(c: ObdCode, kind: String, status: Status) {
             StatusPill(status, kind)
             if (c.system.isNotBlank()) InfoPill(c.system)
         }
-        Text(c.title, style = MaterialTheme.typography.bodyLarge)
+        Text(tr(c.title), style = MaterialTheme.typography.bodyLarge)
         if (open) {
             if (c.description.isNotBlank()) Text(c.description, style = MaterialTheme.typography.bodyMedium)
             if (c.causes.isNotEmpty()) {
-                Text("Pogosti vzroki", style = MaterialTheme.typography.labelLarge)
+                Text(tr("Pogosti vzroki"), style = MaterialTheme.typography.labelLarge)
                 c.causes.forEach { Text("• $it", style = MaterialTheme.typography.bodySmall) }
             }
             if (c.costFrom != null && c.costTo != null) {
-                Text("Okvirna cena popravila: ${c.costFrom} do ${c.costTo} €", style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.Medium)
+                Text(tr("Okvirna cena popravila: {0} do {1} €", c.costFrom, c.costTo), style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.Medium)
             }
-            val flags = listOfNotNull("prižge lučko motorja".takeIf { c.mil }, "vpliva na emisije in tehnični pregled".takeIf { c.emissions })
+            val flags = listOfNotNull(tr("prižge lučko motorja").takeIf { c.mil }, tr("vpliva na emisije in tehnični pregled").takeIf { c.emissions })
             if (flags.isNotEmpty()) Text(flags.joinToString(", ").replaceFirstChar { it.uppercase() } + ".", style = MaterialTheme.typography.bodySmall)
         } else if (c.description.isNotBlank()) {
-            Text("Tapnite za opis in pogoste vzroke", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
+            Text(tr("Tapnite za opis in pogoste vzroke"), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
         }
     }
 }
 
 @Composable
 private fun MonitorsCard(report: ObdReport) {
-    TitledCard("Pripravljenost za tehnični pregled", Icons.Default.Settings) {
+    TitledCard(tr("Pripravljenost za tehnični pregled"), Icons.Default.Settings) {
         Text(
-            "Samodiagnostični testi, ki jih avto opravi med vožnjo. Na tehničnem pregledu morajo biti zaključeni.",
+            tr("Samodiagnostični testi, ki jih avto opravi med vožnjo. Na tehničnem pregledu morajo biti zaključeni."),
             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         report.monitors.forEach { m ->
@@ -443,8 +443,8 @@ private fun MonitorsCard(report: ObdReport) {
             Row(Modifier.padding(vertical = 3.dp), verticalAlignment = Alignment.CenterVertically) {
                 Icon(s.icon(), null, tint = s.color(), modifier = Modifier.size(20.dp))
                 Spacer(Modifier.width(10.dp))
-                Text(m.name, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
-                Text(if (m.ready) "zaključen" else "ni zaključen", style = MaterialTheme.typography.labelMedium, color = s.color())
+                Text(tr(m.name), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+                Text(if (m.ready) tr("zaključen") else tr("ni zaključen"), style = MaterialTheme.typography.labelMedium, color = s.color())
             }
         }
     }
@@ -458,12 +458,11 @@ private fun LiveTab(st: ObdState, connect: () -> Unit) {
         LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             item {
                 EmptyState(
-                    SpeedIcon, "Nadzorna plošča v živo",
-                    "Vrtljaji, hitrost, temperature, poraba, tlak turbine, akumulator, korekcije goriva, lambda sonde, katalizator in " +
-                        "filter trdnih delcev, kolikor jih vaš avto sporoča. Najprej se povežite z vmesnikom.",
+                    SpeedIcon, tr("Nadzorna plošča v živo"),
+                    tr("Vrtljaji, hitrost, temperature, poraba, tlak turbine, akumulator, korekcije goriva, lambda sonde, katalizator in filter trdnih delcev, kolikor jih vaš avto sporoča. Najprej se povežite z vmesnikom."),
                 )
             }
-            item { Button(onClick = connect, modifier = Modifier.fillMaxWidth(), enabled = st.busy == null) { Text("Poveži") } }
+            item { Button(onClick = connect, modifier = Modifier.fillMaxWidth(), enabled = st.busy == null) { Text(tr("Poveži")) } }
         }
         return
     }
@@ -472,8 +471,8 @@ private fun LiveTab(st: ObdState, connect: () -> Unit) {
     LazyColumn(contentPadding = PaddingValues(16.dp, 4.dp, 16.dp, 32.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item {
             Text(
-                if (st.liveOn || st.rate > 0) "Osveževanje %.1f-krat na sekundo · %d vrednosti".format(Locale.GERMANY, st.rate, st.available.size)
-                else "Branje je ustavljeno",
+                if (st.liveOn || st.rate > 0) tr("Osveževanje %.1f-krat na sekundo · %d vrednosti").format(I18n.locale, st.rate, st.available.size)
+                else tr("Branje je ustavljeno"),
                 style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
@@ -496,8 +495,7 @@ private fun LiveTab(st: ObdState, connect: () -> Unit) {
         }
         item {
             Text(
-                "Med vožnjo telefona ne upravljajte; pritrdite ga v držalo. Vrednosti so standardni podatki OBD-II (SAE J1979). " +
-                    "Poraba je ocena iz pretoka zraka ali goriva, kolikor ju avto sporoča.",
+                tr("Med vožnjo telefona ne upravljajte; pritrdite ga v držalo. Vrednosti so standardni podatki OBD-II (SAE J1979). Poraba je ocena iz pretoka zraka ali goriva, kolikor ju avto sporoča."),
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
@@ -558,7 +556,7 @@ private fun ValueRow(p: ObdPid, value: Double?, min: Double?, max: Double?) {
                 trackColor = MaterialTheme.colorScheme.surfaceContainerHighest, drawStopIndicator = {},
             )
             if (min != null && max != null && max > min) {
-                Text("min ${p.format(min)} · maks ${p.format(max)}", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(tr("min {0} · maks {1}", p.format(min), p.format(max)), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
     }
@@ -573,7 +571,7 @@ private fun ReadingsTab(vm: AppViewModel, vehicle: Vehicle, onOpen: (ObdReport) 
     var deleting by remember { mutableStateOf<ObdReport?>(null) }
     if (reports.isEmpty()) {
         Box(Modifier.padding(16.dp)) {
-            EmptyState(ChipIcon, "Zgodovina je prazna", "Vsako branje kod napak se shrani sem, da vidite, katere napake se ponavljajo.")
+            EmptyState(ChipIcon, tr("Zgodovina je prazna"), tr("Vsako branje kod napak se shrani sem, da vidite, katere napake se ponavljajo."))
         }
         return
     }
@@ -582,9 +580,9 @@ private fun ReadingsTab(vm: AppViewModel, vehicle: Vehicle, onOpen: (ObdReport) 
     LazyColumn(contentPadding = PaddingValues(16.dp, 4.dp, 16.dp, 32.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         if (repeated.isNotEmpty()) {
             item {
-                TitledCard("Ponavljajoče se napake", Icons.Default.Settings) {
+                TitledCard(tr("Ponavljajoče se napake"), Icons.Default.Settings) {
                     repeated.entries.sortedByDescending { it.value }.forEach { (code, n) ->
-                        val title = reports.firstNotNullOfOrNull { r -> r.allCodes.firstOrNull { it.code == code }?.title }.orEmpty()
+                        val title = reports.firstNotNullOfOrNull { r -> r.allCodes.firstOrNull { it.code == code }?.title }.orEmpty().let { tr(it) }
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Text(code, fontFamily = FontFamily.Monospace, fontWeight = FontWeight.Bold, color = Status.OVERDUE.color())
                             Spacer(Modifier.width(10.dp))
@@ -593,7 +591,7 @@ private fun ReadingsTab(vm: AppViewModel, vehicle: Vehicle, onOpen: (ObdReport) 
                         }
                     }
                     Text(
-                        "Napaka, ki se po popravilu ali brisanju vrne, kaže na vzrok, ki ni bil odpravljen.",
+                        tr("Napaka, ki se po popravilu ali brisanju vrne, kaže na vzrok, ki ni bil odpravljen."),
                         style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
@@ -611,15 +609,15 @@ private fun ReadingsTab(vm: AppViewModel, vehicle: Vehicle, onOpen: (ObdReport) 
                     IconBubble(status.icon(), status.color(), status.container(), 36.dp, 20.dp)
                     Spacer(Modifier.width(12.dp))
                     Column(Modifier.weight(1f)) {
-                        Text(r.date.format(DATE), style = MaterialTheme.typography.titleSmall)
+                        Text(r.date.let(::fmt), style = MaterialTheme.typography.titleSmall)
                         Text(ObdAnalysis.summary(r), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
-                    IconButton(onClick = { deleting = r }) { Icon(Icons.Default.Delete, "Izbriši meritev", tint = MaterialTheme.colorScheme.onSurfaceVariant) }
+                    IconButton(onClick = { deleting = r }) { Icon(Icons.Default.Delete, tr("Izbriši meritev"), tint = MaterialTheme.colorScheme.onSurfaceVariant) }
                 }
                 if (r.allCodes.isNotEmpty() || r.batteryVolts != null || r.odometerKm != null) {
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         r.allCodes.forEach { InfoPill(it.code) }
-                        r.batteryVolts?.let { InfoPill("%.1f V".format(Locale.GERMANY, it)) }
+                        r.batteryVolts?.let { InfoPill("%.1f V".format(I18n.locale, it)) }
                         r.odometerKm?.let { InfoPill(fmtKm(it)) }
                     }
                 }
@@ -629,23 +627,18 @@ private fun ReadingsTab(vm: AppViewModel, vehicle: Vehicle, onOpen: (ObdReport) 
     deleting?.let { r ->
         AlertDialog(
             onDismissRequest = { deleting = null },
-            title = { Text("Izbrišem meritev?") },
-            text = { Text("Meritev z dne ${r.date.format(DATE)} bo izbrisana iz zgodovine.") },
-            confirmButton = { TextButton(onClick = { vm.deleteObdReport(r.id); deleting = null }) { Text("Izbriši") } },
-            dismissButton = { TextButton(onClick = { deleting = null }) { Text("Prekliči") } },
+            title = { Text(tr("Izbrišem meritev?")) },
+            text = { Text(tr("Meritev z dne {0} bo izbrisana iz zgodovine.", r.date.let(::fmt))) },
+            confirmButton = { TextButton(onClick = { vm.deleteObdReport(r.id); deleting = null }) { Text(tr("Izbriši")) } },
+            dismissButton = { TextButton(onClick = { deleting = null }) { Text(tr("Prekliči")) } },
         )
     }
 }
 
-private fun codesWord(n: Int): String = when (n % 100) {
-    1 -> "$n koda"
-    2 -> "$n kodi"
-    3, 4 -> "$n kode"
-    else -> "$n kod"
-}
+private fun codesWord(n: Int): String = trn(n, "{0} koda|{0} kodi|{0} kode|{0} kod")
 
 private fun duration(minutes: Int): String = when {
-    minutes < 60 -> "$minutes min"
-    minutes < 48 * 60 -> "${minutes / 60} h ${minutes % 60} min"
-    else -> "${minutes / 60 / 24} dni"
+    minutes < 60 -> tr("{0} min", minutes)
+    minutes < 48 * 60 -> tr("{0} h {1} min", minutes / 60, minutes % 60)
+    else -> trn(minutes / 60 / 24, "{0} dan|{0} dneva|{0} dni|{0} dni")
 }

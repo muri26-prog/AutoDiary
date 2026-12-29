@@ -41,10 +41,10 @@ object OcrParser {
             km = odometer(text),
             engineCode = specs.firstOrNull { it.label == ENGINE_LABEL }?.value?.let(::engineCodeOf).orEmpty(),
             specs = specs,
-            specsSource = "Prometno dovoljenje",
+            specsSource = N("Prometno dovoljenje"),
             confidence = if (found >= 3) "medium" else "low",
-            notes = if (found == 0 && vin == null) "Na sliki ni bilo mogoče najti VIN-a ali polj prometnega dovoljenja." else
-                "Prebrano brez AI (prepoznava besedila na telefonu). Preverite vsa polja.",
+            notes = if (found == 0 && vin == null) tr("Na sliki ni bilo mogoče najti VIN-a ali polj prometnega dovoljenja.") else
+                tr("Prebrano brez AI (prepoznava besedila na telefonu). Preverite vsa polja."),
         )
     }
 
@@ -61,30 +61,30 @@ object OcrParser {
 
     /** Further EU-harmonised fields (Directive 1999/37/EC) as printed on the Slovenian "prometno dovoljenje". */
     private val REG_FIELDS = listOf(
-        RegField("D\\.?\\s?2", "Tip / različica / izvedenka (D.2)") { it.takeIf { v -> v.length >= 2 } },
-        RegField("F\\.?\\s?1", "Največja tehnično dovoljena masa (F.1)", number(400, 60_000, "kg")),
-        RegField("F\\.?\\s?2", "Največja dovoljena masa (F.2)", number(400, 60_000, "kg")),
-        RegField("G", "Masa vozila (G)", number(300, 40_000, "kg")),
-        RegField("J", "Kategorija vozila (J)") { Regex("\\b([MNLOT][1-7]?[A-Z]{0,2})\\b").find(it.uppercase())?.value },
-        RegField("K", "Številka homologacije (K)") { it.takeIf { v -> '*' in v || v.count(Char::isDigit) >= 4 } },
-        RegField("L", "Število osi (L)", number(1, 6, "")),
-        RegField("O\\.?\\s?1", "Največja masa zavirane prikolice (O.1)", number(0, 40_000, "kg")),
-        RegField("O\\.?\\s?2", "Največja masa nezavirane prikolice (O.2)", number(0, 5_000, "kg")),
-        RegField("P\\.?\\s?4", "Nazivna vrtilna frekvenca (P.4)", number(1_000, 12_000, "min⁻¹")),
+        RegField("D\\.?\\s?2", N("Tip / različica / izvedenka (D.2)")) { it.takeIf { v -> v.length >= 2 } },
+        RegField("F\\.?\\s?1", N("Največja tehnično dovoljena masa (F.1)"), number(400, 60_000, "kg")),
+        RegField("F\\.?\\s?2", N("Največja dovoljena masa (F.2)"), number(400, 60_000, "kg")),
+        RegField("G", N("Masa vozila (G)"), number(300, 40_000, "kg")),
+        RegField("J", N("Kategorija vozila (J)")) { Regex("\\b([MNLOT][1-7]?[A-Z]{0,2})\\b").find(it.uppercase())?.value },
+        RegField("K", N("Številka homologacije (K)")) { it.takeIf { v -> '*' in v || v.count(Char::isDigit) >= 4 } },
+        RegField("L", N("Število osi (L)"), number(1, 6, "")),
+        RegField("O\\.?\\s?1", N("Največja masa zavirane prikolice (O.1)"), number(0, 40_000, "kg")),
+        RegField("O\\.?\\s?2", N("Največja masa nezavirane prikolice (O.2)"), number(0, 5_000, "kg")),
+        RegField("P\\.?\\s?4", N("Nazivna vrtilna frekvenca (P.4)"), number(1_000, 12_000, "min⁻¹")),
         RegField("P\\.?\\s?5", ENGINE_LABEL) { v -> v.trim().takeIf { it.length in 2..30 && it.any(Char::isLetterOrDigit) } },
-        RegField("Q", "Razmerje moč/masa (Q)") { v -> Regex("\\d+[.,]\\d+").find(v)?.value?.let { "$it kW/kg" } },
-        RegField("R", "Barva (R)") { v -> v.trim().takeIf { it.length in 3..30 && it.none(Char::isDigit) }?.lowercase() },
-        RegField("S\\.?\\s?1", "Število sedežev (S.1)", number(1, 90, "")),
-        RegField("S\\.?\\s?2", "Število stojišč (S.2)", number(0, 200, "")),
-        RegField("T", "Največja hitrost (T)", number(25, 450, "km/h")),
-        RegField("U\\.?\\s?1", "Hrup v mirovanju (U.1)", number(40, 120, "dB(A)")),
-        RegField("V\\.?\\s?7", "CO2 (V.7)", number(0, 600, "g/km")),
-        RegField("V\\.?\\s?8", "Poraba goriva (V.8)") { v -> Regex("\\d{1,2}[.,]\\d").find(v)?.value?.let { "$it l/100 km" } },
-        RegField("V\\.?\\s?9", "Emisijski razred (V.9)") { v ->
+        RegField("Q", N("Razmerje moč/masa (Q)")) { v -> Regex("\\d+[.,]\\d+").find(v)?.value?.let { "$it kW/kg" } },
+        RegField("R", N("Barva (R)")) { v -> v.trim().takeIf { it.length in 3..30 && it.none(Char::isDigit) }?.lowercase() },
+        RegField("S\\.?\\s?1", N("Število sedežev (S.1)"), number(1, 90, "")),
+        RegField("S\\.?\\s?2", N("Število stojišč (S.2)"), number(0, 200, "")),
+        RegField("T", N("Največja hitrost (T)"), number(25, 450, "km/h")),
+        RegField("U\\.?\\s?1", N("Hrup v mirovanju (U.1)"), number(40, 120, "dB(A)")),
+        RegField("V\\.?\\s?7", N("CO2 (V.7)"), number(0, 600, "g/km")),
+        RegField("V\\.?\\s?8", N("Poraba goriva (V.8)")) { v -> Regex("\\d{1,2}[.,]\\d").find(v)?.value?.let { "$it l/100 km" } },
+        RegField("V\\.?\\s?9", N("Emisijski razred (V.9)")) { v ->
             Regex("(?iu)euro\\s?([1-7][A-Za-z\\-]{0,8}|[IV]{1,3}|VI)").find(v)?.value?.replace(Regex("(?iu)euro\\s?"), "Euro ")
                 ?: v.trim().takeIf { it.length in 1..40 }
         },
-        RegField("W", "Prostornina rezervoarja (W)", number(5, 1_500, "l")),
+        RegField("W", N("Prostornina rezervoarja (W)"), number(5, 1_500, "l")),
     )
 
     /** Every further field found on a registration certificate, with a plausible value. */
@@ -140,11 +140,11 @@ object OcrParser {
 
     fun parseService(text: String, vehicleId: String, today: LocalDate = LocalDate.now()): ScanResult {
         val lines = lines(text)
-        val warnings = mutableListOf("Prebrano brez AI: razvrstitev del, cene in priporočila so približni. Preverite vse.")
+        val warnings = mutableListOf(tr("Prebrano brez AI: razvrstitev del, cene in priporočila so približni. Preverite vse."))
 
-        val date = documentDate(text, today) ?: today.also { warnings += "Datum ni bil prepoznan, nastavljen je današnji." }
+        val date = documentDate(text, today) ?: today.also { warnings += tr("Datum ni bil prepoznan, nastavljen je današnji.") }
         val km = odometer(text)
-        if (km == null) warnings += "Stanje kilometrov ni bilo prepoznano."
+        if (km == null) warnings += tr("Stanje kilometrov ni bilo prepoznano.")
 
         val recommendations = mutableListOf<String>()
         val items = linkedMapOf<Category, ServiceItem>()
@@ -171,13 +171,13 @@ object OcrParser {
                 partNumber = partNumber(line).orEmpty(),
                 cost = amounts(line).lastOrNull(),
                 position = when (category) {
-                    Category.BRAKES_FRONT -> "spredaj"
-                    Category.BRAKES_REAR -> "zadaj"
+                    Category.BRAKES_FRONT -> tr("spredaj")
+                    Category.BRAKES_REAR -> tr("zadaj")
                     else -> ""
                 },
             )
         }
-        if (items.isEmpty()) warnings += "Na dokumentu ni bilo prepoznanih znanih del. Dodajte jih ročno."
+        if (items.isEmpty()) warnings += tr("Na dokumentu ni bilo prepoznanih znanih del. Dodajte jih ročno.")
 
         return ScanResult(
             record = ServiceRecord(

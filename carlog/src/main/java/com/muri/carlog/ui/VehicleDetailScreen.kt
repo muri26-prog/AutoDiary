@@ -73,6 +73,8 @@ import com.muri.carlog.core.fmt
 import com.muri.carlog.core.fmtKm
 import java.time.LocalDate
 import java.time.ZoneId
+import com.muri.carlog.core.tr
+import com.muri.carlog.core.trn
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -84,23 +86,23 @@ fun VehicleDetailScreen(vm: AppViewModel, vehicle: Vehicle, initialTab: Int = 0)
             TopAppBar(
                 title = {},
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
-                navigationIcon = { IconButton(onClick = { vm.back() }) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Nazaj") } },
+                navigationIcon = { IconButton(onClick = { vm.back() }) { Icon(Icons.AutoMirrored.Filled.ArrowBack, tr("Nazaj")) } },
                 actions = {
-                    IconButton(onClick = { vm.openObd(vehicle.id) }) { Icon(ChipIcon, "Diagnostika OBD") }
-                    IconButton(onClick = { vm.startVehicleEdit(vehicle.id) }) { Icon(Icons.Default.Edit, "Uredi vozilo") }
+                    IconButton(onClick = { vm.openObd(vehicle.id) }) { Icon(ChipIcon, tr("Diagnostika OBD")) }
+                    IconButton(onClick = { vm.startVehicleEdit(vehicle.id) }) { Icon(Icons.Default.Edit, tr("Uredi vozilo")) }
                 },
             )
         },
         floatingActionButton = {
             Column(horizontalAlignment = Alignment.End) {
                 DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
-                    DropdownMenuItem(text = { Text("Skeniraj servisni nalog / račun") }, onClick = { menu = false; vm.startScan(vehicle.id) })
-                    DropdownMenuItem(text = { Text("Ročni vnos") }, onClick = { menu = false; vm.startRecordEdit(vehicle.id, null) })
+                    DropdownMenuItem(text = { Text(tr("Skeniraj servisni nalog / račun")) }, onClick = { menu = false; vm.startScan(vehicle.id) })
+                    DropdownMenuItem(text = { Text(tr("Ročni vnos")) }, onClick = { menu = false; vm.startRecordEdit(vehicle.id, null) })
                 }
                 ExtendedFloatingActionButton(
                     onClick = { menu = true },
                     icon = { Icon(Icons.Default.Add, null) },
-                    text = { Text("Nov vnos") },
+                    text = { Text(tr("Nov vnos")) },
                 )
             }
         },
@@ -109,10 +111,10 @@ fun VehicleDetailScreen(vm: AppViewModel, vehicle: Vehicle, initialTab: Int = 0)
         Column(Modifier.fillMaxSize().padding(padding)) {
             VehicleHeader(vm, vehicle)
             TabRow(selectedTabIndex = tab, containerColor = MaterialTheme.colorScheme.surface) {
-                Tab(selected = tab == 0, onClick = { tab = 0 }, text = { Text("Opomniki") })
-                Tab(selected = tab == 1, onClick = { tab = 1 }, text = { Text("Zgodovina") })
-                Tab(selected = tab == 2, onClick = { tab = 2 }, text = { Text("Težave") })
-                Tab(selected = tab == 3, onClick = { tab = 3 }, text = { Text("Podatki") })
+                Tab(selected = tab == 0, onClick = { tab = 0 }, text = { Text(tr("Opomniki")) })
+                Tab(selected = tab == 1, onClick = { tab = 1 }, text = { Text(tr("Zgodovina")) })
+                Tab(selected = tab == 2, onClick = { tab = 2 }, text = { Text(tr("Težave")) })
+                Tab(selected = tab == 3, onClick = { tab = 3 }, text = { Text(tr("Podatki")) })
             }
             when (tab) {
                 0 -> RemindersTab(vm, vehicle)
@@ -140,7 +142,7 @@ private fun VehicleHeader(vm: AppViewModel, vehicle: Vehicle) {
             VehicleAvatar(vehicle.profile?.imageUrl, 72.dp) { vm.refreshPicture(vehicle.id) }
             Spacer(Modifier.width(14.dp))
             Column(Modifier.weight(1f)) {
-                Text(vehicle.title.ifBlank { "Vozilo" }, style = MaterialTheme.typography.headlineSmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                Text(vehicle.title.ifBlank { tr("Vozilo") }, style = MaterialTheme.typography.headlineSmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 val sub = listOfNotNull(vehicle.year?.toString(), vehicle.variant.ifBlank { null }, vehicle.engine.ifBlank { null }).joinToString(" · ")
                 if (sub.isNotBlank()) Text(sub, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 if (vehicle.plate.isNotBlank()) {
@@ -150,17 +152,17 @@ private fun VehicleHeader(vm: AppViewModel, vehicle: Vehicle) {
             }
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            StatTile(km?.let { fmtKm(it) } ?: "?", "ocena km", Modifier.weight(1.3f))
+            StatTile(km?.let { fmtKm(it) } ?: "?", tr("ocena km"), Modifier.weight(1.3f))
             if (overdue == 0 && soon > 0) {
-                StatTile("$soon", "kmalu na vrsti", Modifier.weight(1f), accent = Status.DUE_SOON.color())
+                StatTile("$soon", tr("kmalu na vrsti"), Modifier.weight(1f), accent = Status.DUE_SOON.color())
             } else {
                 StatTile(
-                    "$overdue", "zapadlo", Modifier.weight(1f),
+                    "$overdue", tr("zapadlo"), Modifier.weight(1f),
                     accent = if (overdue > 0) Status.OVERDUE.color() else MaterialTheme.colorScheme.onSurface,
                 )
             }
             StatTile(
-                recalls?.toString() ?: "–", "odpoklici", Modifier.weight(1f),
+                recalls?.toString() ?: "–", tr("odpoklici"), Modifier.weight(1f),
                 accent = if ((recalls ?: 0) > 0) Status.CHECK.color() else MaterialTheme.colorScheme.onSurface,
             )
         }
@@ -184,8 +186,7 @@ private fun RemindersTab(vm: AppViewModel, vehicle: Vehicle) {
                         Icon(Icons.Default.Info, null, tint = MaterialTheme.colorScheme.onTertiaryContainer)
                         Spacer(Modifier.width(12.dp))
                         Text(
-                            "Še ni servisnih zapisov. Tapnite \"Nov vnos\" in slikajte zadnji servisni nalog ali račun, " +
-                                "da se izračunajo naslednji roki.",
+                            tr("Še ni servisnih zapisov. Tapnite \"Nov vnos\" in slikajte zadnji servisni nalog ali račun, da se izračunajo naslednji roki."),
                             style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onTertiaryContainer,
                         )
                     }
@@ -199,8 +200,8 @@ private fun RemindersTab(vm: AppViewModel, vehicle: Vehicle) {
                         IconBubble(Status.OK.icon(), Status.OK.color(), Status.OK.container())
                         Spacer(Modifier.width(12.dp))
                         Column {
-                            Text("Vse je v redu", style = MaterialTheme.typography.titleMedium)
-                            Text("Nobeno opravilo ni zapadlo ali kmalu na vrsti.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text(tr("Vse je v redu"), style = MaterialTheme.typography.titleMedium)
+                            Text(tr("Nobeno opravilo ni zapadlo ali kmalu na vrsti."), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                     }
                 }
@@ -213,7 +214,7 @@ private fun RemindersTab(vm: AppViewModel, vehicle: Vehicle) {
         }
         item {
             TextButton(onClick = { showAll = !showAll }) {
-                Text(if (showAll) "Prikaži samo opravila, ki zahtevajo pozornost" else "Prikaži vse (tudi v redu in brez podatkov)")
+                Text(if (showAll) tr("Prikaži samo opravila, ki zahtevajo pozornost") else tr("Prikaži vse (tudi v redu in brez podatkov)"))
             }
         }
     }
@@ -222,22 +223,22 @@ private fun RemindersTab(vm: AppViewModel, vehicle: Vehicle) {
 @Composable
 private fun KmCard(vm: AppViewModel, vehicle: Vehicle, estimate: Int?, perDay: Double?) {
     var input by remember(vehicle.currentKm) { mutableStateOf<Int?>(null) }
-    TitledCard("Kilometri", SpeedIcon) {
+    TitledCard(tr("Kilometri"), SpeedIcon) {
         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(
                 buildString {
-                    append(estimate?.let { "Ocena danes: ${fmtKm(it)}" } ?: "Ni podatka o kilometrih.")
-                    perDay?.let { append(" · približno ${fmtKm((it * 365).toInt())} na leto") }
+                    append(estimate?.let { tr("Ocena danes: {0}", fmtKm(it)) } ?: tr("Ni podatka o kilometrih."))
+                    perDay?.let { append(tr(" · približno {0} na leto", fmtKm((it * 365).toInt()))) }
                 },
                 style = MaterialTheme.typography.bodyMedium,
             )
-            vehicle.currentKmDate?.let { Text("Zadnji ročni vpis: ${fmtKm(vehicle.currentKm)} (${fmt(it)})", style = MaterialTheme.typography.bodySmall) }
+            vehicle.currentKmDate?.let { Text(tr("Zadnji ročni vpis: {0} ({1})", fmtKm(vehicle.currentKm), fmt(it)), style = MaterialTheme.typography.bodySmall) }
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                NumberField("Novo stanje", input, { input = it }, Modifier.weight(1f), suffix = "km")
+                NumberField(tr("Novo stanje"), input, { input = it }, Modifier.weight(1f), suffix = "km")
                 Button(enabled = input != null, onClick = {
                     input?.let { vm.updateKm(vehicle.id, it) }
                     input = null
-                }) { Text("Shrani") }
+                }) { Text(tr("Shrani")) }
             }
         }
     }
@@ -265,14 +266,14 @@ private fun ReminderCard(r: Reminder, vehicle: Vehicle, onChecked: (() -> Unit)?
                             TextButton(onClick = { addToCalendar(context, "${vehicle.title}: ${r.title}", r.detail, due) }, contentPadding = PaddingValues(horizontal = 0.dp)) {
                                 Icon(Icons.Default.DateRange, null, Modifier.size(18.dp))
                                 Spacer(Modifier.width(6.dp))
-                                Text("V koledar")
+                                Text(tr("V koledar"))
                             }
                         }
                         if (onChecked != null) {
                             TextButton(onClick = onChecked) {
                                 Icon(Icons.Default.Check, null, Modifier.size(18.dp))
                                 Spacer(Modifier.width(6.dp))
-                                Text("Preverjeno, skrij")
+                                Text(tr("Preverjeno, skrij"))
                             }
                         }
                     }
@@ -293,7 +294,7 @@ private fun addToCalendar(context: Context, title: String, description: String, 
     try {
         context.startActivity(intent)
     } catch (e: ActivityNotFoundException) {
-        Toast.makeText(context, "Ni aplikacije za koledar.", Toast.LENGTH_SHORT).show()
+        Toast.makeText(context, tr("Ni aplikacije za koledar."), Toast.LENGTH_SHORT).show()
     }
 }
 
@@ -307,7 +308,7 @@ private fun HistoryTab(vm: AppViewModel, vehicle: Vehicle) {
         if (present.isNotEmpty()) {
             item {
                 Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    FilterChip(selected = filter == null, onClick = { filter = null }, label = { Text("Vse") })
+                    FilterChip(selected = filter == null, onClick = { filter = null }, label = { Text(tr("Vse")) })
                     present.forEach { c ->
                         FilterChip(selected = filter == c, onClick = { filter = if (filter == c) null else c }, label = { Text(c.label) })
                     }
@@ -318,15 +319,15 @@ private fun HistoryTab(vm: AppViewModel, vehicle: Vehicle) {
         if (shown.isNotEmpty()) {
             item {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    StatTile("${shown.size}", "zapisov", Modifier.weight(1f))
-                    StatTile(if (total > 0) formatMoney(total) ?: "–" else "–", "stroški skupaj", Modifier.weight(1.6f))
+                    StatTile("${shown.size}", tr("zapisov"), Modifier.weight(1f))
+                    StatTile(if (total > 0) formatMoney(total) ?: "–" else "–", tr("stroški skupaj"), Modifier.weight(1.6f))
                 }
             }
         } else {
             item {
                 EmptyState(
-                    Icons.Default.Build, "Še ni zapisov",
-                    "Tapnite \"Nov vnos\" in slikajte servisni nalog, račun vulkanizerja ali zapisnik tehničnega pregleda.",
+                    Icons.Default.Build, tr("Še ni zapisov"),
+                    tr("Tapnite \"Nov vnos\" in slikajte servisni nalog, račun vulkanizerja ali zapisnik tehničnega pregleda."),
                 )
             }
         }
@@ -343,7 +344,7 @@ private fun RecordCard(r: ServiceRecord, highlight: Category?, onClick: () -> Un
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
-                        r.workshop.ifBlank { r.categories.firstOrNull()?.label ?: "Servis" },
+                        r.workshop.ifBlank { r.categories.firstOrNull()?.label ?: tr("Servis") },
                         style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis,
                     )
                     formatMoney(r.totalCost, r.currency)?.let { Text(it, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary) }
@@ -361,8 +362,8 @@ private fun RecordCard(r: ServiceRecord, highlight: Category?, onClick: () -> Un
                     }
                 }
                 val extra = listOfNotNull(
-                    (items.size - 5).takeIf { it > 0 }?.let { "še $it del" },
-                    r.attachments.size.takeIf { it > 0 }?.let { "$it ${pagesWord(it)} dokumenta" },
+                    (items.size - 5).takeIf { it > 0 }?.let { tr("še {0} del", it) },
+                    r.attachments.size.takeIf { it > 0 }?.let { trn(it, "{0} stran dokumenta|{0} strani dokumenta|{0} strani dokumenta|{0} strani dokumenta") },
                 )
                 if (extra.isNotEmpty()) Text(extra.joinToString(" · "), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
@@ -373,7 +374,7 @@ private fun RecordCard(r: ServiceRecord, highlight: Category?, onClick: () -> Un
 /** Day and month on a tinted square, the year below. */
 @Composable
 private fun DateBlock(date: LocalDate) {
-    val months = listOf("jan", "feb", "mar", "apr", "maj", "jun", "jul", "avg", "sep", "okt", "nov", "dec")
+    val months = listOf(tr("jan"), tr("feb"), tr("mar"), tr("apr"), tr("maj"), tr("jun"), tr("jul"), tr("avg"), tr("sep"), tr("okt"), tr("nov"), tr("dec"))
     Surface(color = MaterialTheme.colorScheme.primaryContainer, shape = MaterialTheme.shapes.medium) {
         Column(Modifier.width(54.dp).padding(vertical = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             Text("${date.dayOfMonth}", style = StatNumber, color = MaterialTheme.colorScheme.onPrimaryContainer)
@@ -391,38 +392,38 @@ private fun DataTab(vm: AppViewModel, vehicle: Vehicle) {
         Modifier.fillMaxSize().padding(16.dp).verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        TitledCard("Vozilo", CarIcon) {
-            InfoRow("Znamka in model", vehicle.title)
-            InfoRow("Različica", vehicle.variant)
-            InfoRow("Letnik", vehicle.year?.toString())
+        TitledCard(tr("Vozilo"), CarIcon) {
+            InfoRow(tr("Znamka in model"), vehicle.title)
+            InfoRow(tr("Različica"), vehicle.variant)
+            InfoRow(tr("Letnik"), vehicle.year?.toString())
             InfoRow("VIN", vehicle.vin)
-            InfoRow("Registrska oznaka", vehicle.plate)
-            InfoRow("Motor", listOf(vehicle.engine, vehicle.engineCode).filter { it.isNotBlank() }.joinToString(" · "))
-            InfoRow("Gorivo", vehicle.fuel)
-            InfoRow("Moč", vehicle.powerKw?.let { "$it kW (${(it * 1.36).toInt()} KM)" })
-            InfoRow("Prostornina", vehicle.displacementCcm?.let { "$it ccm" })
-            InfoRow("Menjalnik", vehicle.transmission)
-            InfoRow("Prva registracija", vehicle.firstRegistration?.let(::fmt))
-            InfoRow("Registracija do", vehicle.registrationExpiry?.let(::fmt))
-            InfoRow("Zavarovanje do", vehicle.insuranceExpiry?.let(::fmt))
-            InfoRow("Pnevmatike", if (vehicle.seasonalTyres) "letne in zimske" else "celoletne")
-            InfoRow("Opombe", vehicle.notes)
+            InfoRow(tr("Registrska oznaka"), vehicle.plate)
+            InfoRow(tr("Motor"), listOf(vehicle.engine, vehicle.engineCode).filter { it.isNotBlank() }.joinToString(" · "))
+            InfoRow(tr("Gorivo"), tr(vehicle.fuel))
+            InfoRow(tr("Moč"), vehicle.powerKw?.let { "$it kW (${(it * 1.36).toInt()} KM)" })
+            InfoRow(tr("Prostornina"), vehicle.displacementCcm?.let { tr("{0} ccm", it) })
+            InfoRow(tr("Menjalnik"), vehicle.transmission)
+            InfoRow(tr("Prva registracija"), vehicle.firstRegistration?.let(::fmt))
+            InfoRow(tr("Registracija do"), vehicle.registrationExpiry?.let(::fmt))
+            InfoRow(tr("Zavarovanje do"), vehicle.insuranceExpiry?.let(::fmt))
+            InfoRow(tr("Pnevmatike"), if (vehicle.seasonalTyres) tr("letne in zimske") else tr("celoletne"))
+            InfoRow(tr("Opombe"), vehicle.notes)
         }
 
         ProfileSection(vm, vehicle)
 
-        TitledCard("Zadnje menjave", Icons.Default.Build) {
+        TitledCard(tr("Zadnje menjave"), Icons.Default.Build) {
             val last = Category.entries.mapNotNull { c -> records.firstOrNull { c in it.categories }?.let { c to it } }
-            if (last.isEmpty()) Text("Ni zapisov.", style = MaterialTheme.typography.bodyMedium)
+            if (last.isEmpty()) Text(tr("Ni zapisov."), style = MaterialTheme.typography.bodyMedium)
             last.forEach { (c, r) -> InfoRow(c.label, fmt(r.date) + (r.km?.let { ", ${fmtKm(it)}" } ?: "")) }
             val total = records.mapNotNull { it.totalCost }.sum()
-            if (total > 0) InfoRow("Stroški skupaj", formatMoney(total))
+            if (total > 0) InfoRow(tr("Stroški skupaj"), formatMoney(total))
         }
 
-        TitledCard("Servisni intervali", Icons.Default.DateRange) {
+        TitledCard(tr("Servisni intervali"), Icons.Default.DateRange) {
             val research = vehicle.scheduleResearch
             if (research != null) {
-                Text("Raziskano ${fmt(research.researchedOn)}", style = MaterialTheme.typography.labelSmall)
+                Text(tr("Raziskano {0}", fmt(research.researchedOn)), style = MaterialTheme.typography.labelSmall)
                 Text(research.summary, style = MaterialTheme.typography.bodyMedium)
                 research.sources.take(6).forEach { s ->
                     Text(
@@ -432,13 +433,13 @@ private fun DataTab(vm: AppViewModel, vehicle: Vehicle) {
                 }
             } else {
                 Text(
-                    "Uporabljajo se splošni intervali. ${vm.aiName} lahko poišče intervale proizvajalca za točno ta model in motor.",
+                    tr("Uporabljajo se splošni intervali. {0} lahko poišče intervale proizvajalca za točno ta model in motor.", vm.aiName),
                     style = MaterialTheme.typography.bodyMedium,
                 )
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 8.dp)) {
-                OutlinedButton(onClick = { vm.open(Screen.Intervals(vehicle.id)) }) { Text("Uredi intervale") }
-                Button(onClick = { vm.researchSchedule(vehicle.id) }) { Text(if (research == null) "Raziskaj s ${vm.aiName}" else "Raziskaj znova") }
+                OutlinedButton(onClick = { vm.open(Screen.Intervals(vehicle.id)) }) { Text(tr("Uredi intervale")) }
+                Button(onClick = { vm.researchSchedule(vehicle.id) }) { Text(if (research == null) tr("Raziskaj s {0}", vm.aiName) else tr("Raziskaj znova")) }
             }
         }
         Spacer(Modifier.size(96.dp))

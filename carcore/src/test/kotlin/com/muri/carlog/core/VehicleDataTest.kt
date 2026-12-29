@@ -76,7 +76,7 @@ class VehicleDataTest {
         assertEquals("Golf VII (AU)", specs["Generacija iz kode v VIN"])
         assertEquals("123456", specs["Serijska številka (12.–17. znak)"])
         assertEquals("W", specs["Oznaka tovarne (11. znak)"])
-        assertEquals("2015", specs["Modelno leto (10. znak 'F')"])
+        assertEquals("2015", specs["Modelno leto (10. znak)"])
         assertTrue(specs.getValue("Kontrolna številka (9. znak)").startsWith("ni uporabljena"))
 
         val ford = VinDecoder.decode("WF0XXXGCDXJR12345", today)

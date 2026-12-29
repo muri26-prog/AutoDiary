@@ -18,6 +18,7 @@ import com.muri.carlog.ui.ObdState
 import kotlinx.coroutines.runBlocking
 import com.muri.carlog.core.IssueExample
 import com.muri.carlog.core.KnownIssue
+import com.muri.carlog.core.Lang
 import com.muri.carlog.core.Recall
 import com.muri.carlog.core.SafetyGate
 import com.muri.carlog.core.ServiceItem
@@ -61,10 +62,10 @@ class ScreenshotTest {
         profile = VehicleProfile(
             updated = today,
             specs = listOf(
-                Spec("Karoserija", "karavan, 5 vrat", "NHTSA vPIC"), Spec("Tovarna", "Mladá Boleslav, Češka", "NHTSA vPIC"),
+                Spec("Karoserija", "estate, 5 doors", "NHTSA vPIC"), Spec("Tovarna (mesto)", "Mladá Boleslav", "NHTSA vPIC"),
                 Spec("Emisijski razred (V.9)", "EURO 6", "Prometno dovoljenje"), Spec("Številka homologacije (K)", "e8*2007/46*0313*12", "Prometno dovoljenje"),
             ),
-            about = "Škoda Octavia tretje generacije (5E) je kompaktni avtomobil, ki ga je Škoda izdelovala od leta 2012 do 2020.",
+            about = "The Škoda Octavia Mk3 (5E) is a small family car produced by the Czech manufacturer Škoda Auto from 2012 to 2020.",
             aboutTitle = "Škoda Octavia (5E)",
         ),
         insights = VehicleInsights(
@@ -73,23 +74,23 @@ class ScreenshotTest {
                 Recall(
                     id = "A12/01234/26", date = today.minusMonths(2), component = "Nevarnost poškodb",
                     summary = "Moisture ingress could lead to corrosion of a steering rack bolt, which may result in a loss of steering control.",
-                    remedy = "Odpoklic vozil pri lastnikih, izvaja: proizvajalec.", source = SafetyGate.SOURCE,
-                    affected = "Skoda Octavia III, Superb III, Karoq · izdelano 09.03.2015 - 04.06.2024",
-                    match = "Znamka in model se ujemata, izdelava 2015–2024. Ali velja za vaše vozilo, potrdi servis po VIN.",
+                    remedy = "Recall of vehicles from owners, carried out by: manufacturer.", source = SafetyGate.SOURCE,
+                    affected = "Skoda Octavia III, Superb III, Karoq · built 09.03.2015 - 04.06.2024",
+                    match = "Make and model match, built 2015–2024. Whether it applies to your vehicle is confirmed by a workshop from the VIN.",
                 ),
             ),
             issues = listOf(
                 KnownIssue(
                     title = "Menjalnik DSG / mehatronika", component = "Menjalnik", kmFrom = 120_000, kmTo = 165_000, reports = 41,
-                    severity = "srednja", description = "41 pritožb lastnikov, km navedenih v 23.", source = "NHTSA pritožbe (ZDA)",
+                    severity = "srednja", description = "41 owner complaints, km stated in 23.", source = "NHTSA pritožbe (ZDA)",
                     examples = listOf(IssueExample("Transmission jerks when shifting from 1st to 2nd gear at low speed.", km = 131_000)),
                 ),
                 KnownIssue(
                     title = "Vodna črpalka / termostat", component = "Hlajenje", kmFrom = 90_000, kmTo = 140_000, reports = 12,
-                    severity = "nizka", description = "12 pritožb lastnikov.", source = "NHTSA pritožbe (ZDA)",
+                    severity = "nizka", description = "12 owner complaints.", source = "NHTSA pritožbe (ZDA)",
                 ),
             ),
-            notes = listOf("EU Safety Gate (Evropska komisija): 1 odpoklic za Škoda Octavia Combi."),
+            notes = listOf("EU Safety Gate (European Commission): 1 recall for Škoda Octavia Combi."),
         ),
     )
 
@@ -100,23 +101,23 @@ class ScreenshotTest {
 
     private val records = listOf(
         ServiceRecord(
-            id = "r1", vehicleId = "octavia", date = today.minusMonths(14), km = 126_400, workshop = "Avtoservis Novak",
+            id = "r1", vehicleId = "octavia", date = today.minusMonths(14), km = 126_400, workshop = "City Car Service",
             totalCost = 289.40,
             items = listOf(
-                ServiceItem(Category.SERVICE, "Mali servis"), ServiceItem(Category.OIL, "Castrol Edge 5W-30, 4,7 l"),
+                ServiceItem(Category.SERVICE, "Minor service"), ServiceItem(Category.OIL, "Castrol Edge 5W-30, 4.7 l"),
                 ServiceItem(Category.AIR_FILTER), ServiceItem(Category.CABIN_FILTER),
             ),
         ),
         ServiceRecord(
-            id = "r2", vehicleId = "octavia", date = today.minusMonths(2), km = 146_900, workshop = "Vulkanizerstvo Kranj",
-            totalCost = 64.0, items = listOf(ServiceItem(Category.TYRES_WINTER, "Menjava na zimske, centriranje")),
+            id = "r2", vehicleId = "octavia", date = today.minusMonths(2), km = 146_900, workshop = "Tyre Centre",
+            totalCost = 64.0, items = listOf(ServiceItem(Category.TYRES_WINTER, "Winter tyres fitted, wheels balanced")),
         ),
         ServiceRecord(
-            id = "r3", vehicleId = "octavia", date = today.minusMonths(26), km = 109_800, workshop = "Škoda servis Ljubljana",
+            id = "r3", vehicleId = "octavia", date = today.minusMonths(26), km = 109_800, workshop = "Škoda Service Centre",
             totalCost = 612.75,
-            items = listOf(ServiceItem(Category.BRAKES_FRONT, "Diski in ploščice spredaj"), ServiceItem(Category.BRAKE_FLUID)),
+            items = listOf(ServiceItem(Category.BRAKES_FRONT, "Front discs and pads"), ServiceItem(Category.BRAKE_FLUID)),
         ),
-        ServiceRecord(id = "r4", vehicleId = "golf", date = today.minusMonths(3), km = 58_000, workshop = "Porsche Kranj", totalCost = 245.0,
+        ServiceRecord(id = "r4", vehicleId = "golf", date = today.minusMonths(3), km = 58_000, workshop = "VW Service Centre", totalCost = 245.0,
             items = listOf(ServiceItem(Category.SERVICE), ServiceItem(Category.OIL))),
     )
 
@@ -125,7 +126,8 @@ class ScreenshotTest {
 
     private fun viewModel(data: AppData): AppViewModel {
         val app = ApplicationProvider.getApplicationContext<Application>()
-        Store(app).save(data)
+        // Screenshots for the README and the website are in English.
+        Store(app).apply { language = Lang.EN.code }.save(data)
         return AppViewModel(app)
     }
 

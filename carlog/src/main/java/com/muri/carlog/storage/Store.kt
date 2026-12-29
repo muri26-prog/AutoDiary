@@ -7,12 +7,14 @@ import android.graphics.Matrix
 import android.net.Uri
 import androidx.exifinterface.media.ExifInterface
 import com.muri.carlog.core.AppData
+import com.muri.carlog.core.I18n
 import com.muri.carlog.core.Attachment
 import com.muri.carlog.core.AnthropicBackend
 import com.muri.carlog.core.OpenAiBackend
 import java.io.File
 import java.io.FileOutputStream
 import kotlin.math.max
+import com.muri.carlog.core.tr
 
 /**
  * App-private storage: one JSON file with all vehicles and records, scanned pages as files,
@@ -20,6 +22,19 @@ import kotlin.math.max
  */
 class Store(private val context: Context) {
     private val prefs = context.getSharedPreferences("carlog", Context.MODE_PRIVATE)
+
+    /** App language: "" follows the phone, otherwise sl, en, de or es. */
+    var language: String
+        get() = prefs.getString("language", "").orEmpty()
+        set(value) {
+            prefs.edit().putString("language", value).apply()
+            I18n.lang = I18n.resolve(value)
+        }
+
+    init {
+        I18n.lang = I18n.resolve(language)
+    }
+
     private val dataFile = File(context.filesDir, "carlog.json")
     private val attachmentsDir = File(context.filesDir, "attachments").apply { mkdirs() }
     val scansDir = File(context.cacheDir, "scans").apply { mkdirs() }
@@ -107,10 +122,10 @@ class Store(private val context: Context) {
         return if (mime == "application/pdf") {
             val out = File(scansDir, "page_${System.currentTimeMillis()}.pdf")
             context.contentResolver.openInputStream(uri).use { input ->
-                requireNotNull(input) { "Datoteke ni mogoče odpreti." }
+                requireNotNull(input) { tr("Datoteke ni mogoče odpreti.") }
                 out.outputStream().use { input.copyTo(it) }
             }
-            require(out.length() < MAX_PDF_BYTES) { out.delete(); "PDF je prevelik (največ 20 MB)." }
+            require(out.length() < MAX_PDF_BYTES) { out.delete(); tr("PDF je prevelik (največ 20 MB).") }
             out
         } else {
             val out = File(scansDir, "page_${System.currentTimeMillis()}.jpg")
@@ -123,12 +138,12 @@ class Store(private val context: Context) {
         val resolver = context.contentResolver
         val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
         resolver.openInputStream(uri).use { BitmapFactory.decodeStream(it, null, bounds) }
-        require(bounds.outWidth > 0 && bounds.outHeight > 0) { "Slike ni mogoče prebrati." }
+        require(bounds.outWidth > 0 && bounds.outHeight > 0) { tr("Slike ni mogoče prebrati.") }
         var sample = 1
         while (max(bounds.outWidth, bounds.outHeight) / (sample * 2) >= maxSide) sample *= 2
         val decoded = resolver.openInputStream(uri).use {
             BitmapFactory.decodeStream(it, null, BitmapFactory.Options().apply { inSampleSize = sample })
-        } ?: error("Slike ni mogoče prebrati.")
+        } ?: error(tr("Slike ni mogoče prebrati."))
 
         val orientation = runCatching {
             resolver.openInputStream(uri).use { ExifInterface(it!!).getAttributeInt(ExifInterface.TAG_ORIENTATION, ExifInterface.ORIENTATION_NORMAL) }

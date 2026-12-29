@@ -31,6 +31,7 @@ import com.muri.carlog.core.SafetyRating
 import com.muri.carlog.core.Vehicle
 import com.muri.carlog.core.fmt
 import java.net.URLEncoder
+import com.muri.carlog.core.tr
 
 /** Picture, model description, crash-test stars and every collected spec, grouped by source. */
 @Composable
@@ -40,10 +41,10 @@ fun ProfileSection(vm: AppViewModel, vehicle: Vehicle) {
     val profile = vehicle.profile
     var showAll by rememberSaveable { mutableStateOf(false) }
 
-    TitledCard("Podatki o vozilu", Icons.Default.Info) {
+    TitledCard(tr("Podatki o vozilu"), Icons.Default.Info) {
         if (profile == null) {
             Text(
-                "Iz VIN-a in brezplačnih baz (NHTSA, Wikipedia) lahko zberem več podatkov o vozilu.",
+                tr("Iz VIN-a in brezplačnih baz (NHTSA, Wikipedia) lahko zberem več podatkov o vozilu."),
                 style = MaterialTheme.typography.bodyMedium,
             )
         } else {
@@ -59,7 +60,7 @@ fun ProfileSection(vm: AppViewModel, vehicle: Vehicle) {
                 Text(profile.about, style = MaterialTheme.typography.bodyMedium, maxLines = if (showAll) Int.MAX_VALUE else 6)
                 if (profile.aboutUrl.isNotBlank()) {
                     Text(
-                        "Wikipedia (angleško)", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.bodySmall,
+                        tr("Wikipedia (angleško)"), color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.bodySmall,
                         modifier = Modifier.clickable { open(profile.aboutUrl) }.padding(vertical = 4.dp),
                     )
                 }
@@ -68,18 +69,18 @@ fun ProfileSection(vm: AppViewModel, vehicle: Vehicle) {
 
             val groups = profile.specs.groupBy { it.source }
             groups.forEach { (source, specs) ->
-                Text(source.ifBlank { "Drugo" }, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(top = 10.dp))
+                Text(source.ifBlank { "Drugo" }.let { tr(it) }, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(top = 10.dp))
                 val shown = if (showAll) specs else specs.take(8)
-                shown.forEach { InfoRow(it.label, it.value) }
-                if (specs.size > shown.size) Text("… še ${specs.size - shown.size}", style = MaterialTheme.typography.bodySmall)
+                shown.forEach { InfoRow(tr(it.label), tr(it.value)) }
+                if (specs.size > shown.size) Text(tr("… še {0}", specs.size - shown.size), style = MaterialTheme.typography.bodySmall)
             }
             if (profile.specs.size > 8 || profile.about.isNotBlank()) {
-                TextButton(onClick = { showAll = !showAll }) { Text(if (showAll) "Prikaži manj" else "Prikaži vse podatke") }
+                TextButton(onClick = { showAll = !showAll }) { Text(if (showAll) tr("Prikaži manj") else tr("Prikaži vse podatke")) }
             }
-            Text("Posodobljeno ${fmt(profile.updated)}", style = MaterialTheme.typography.labelSmall)
+            Text(tr("Posodobljeno {0}", fmt(profile.updated)), style = MaterialTheme.typography.labelSmall)
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 6.dp)) {
-            OutlinedButton(onClick = { vm.refreshVehicleData(vehicle.id) }) { Text(if (profile == null) "Zberi podatke" else "Osveži podatke") }
+            OutlinedButton(onClick = { vm.refreshVehicleData(vehicle.id) }) { Text(if (profile == null) tr("Zberi podatke") else tr("Osveži podatke")) }
             val q = URLEncoder.encode("Euro NCAP ${vehicle.make} ${vehicle.model} ${vehicle.year ?: ""}".trim(), "UTF-8")
             TextButton(onClick = { open("https://www.google.com/search?q=$q") }) { Text("Euro NCAP") }
         }
@@ -93,13 +94,13 @@ private fun SafetyCard(r: SafetyRating) {
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
     ) {
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text("Ocene varnosti NHTSA (ZDA)", style = MaterialTheme.typography.titleSmall)
+            Text(tr("Ocene varnosti NHTSA (ZDA)"), style = MaterialTheme.typography.titleSmall)
             if (r.description.isNotBlank()) Text(r.description, style = MaterialTheme.typography.bodySmall)
-            StarRow("Skupaj", r.overall)
-            StarRow("Čelni trk", r.front)
-            StarRow("Bočni trk", r.side)
-            StarRow("Prevrnitev", r.rollover)
-            Text("Test ameriške različice; evropska ocena je Euro NCAP.", style = MaterialTheme.typography.labelSmall)
+            StarRow(tr("Skupaj"), r.overall)
+            StarRow(tr("Čelni trk"), r.front)
+            StarRow(tr("Bočni trk"), r.side)
+            StarRow(tr("Prevrnitev"), r.rollover)
+            Text(tr("Test ameriške različice; evropska ocena je Euro NCAP."), style = MaterialTheme.typography.labelSmall)
         }
     }
 }

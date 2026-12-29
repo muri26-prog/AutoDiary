@@ -19,33 +19,35 @@ import java.util.UUID
  * the user (or Claude's research for the exact model) sets vehicle-specific ones.
  * null means "no fixed interval": the work is logged, but only wear or a workshop decides when.
  */
-enum class Category(val label: String, val km: Int?, val months: Int?) {
-    SERVICE("Redni servis (pregled)", 30_000, 24),
-    OIL("Motorno olje in oljni filter", 15_000, 12),
-    AIR_FILTER("Zračni filter", 30_000, 24),
-    CABIN_FILTER("Filter kabine (klima)", 15_000, 12),
-    FUEL_FILTER("Filter goriva", 60_000, 48),
-    SPARK_PLUGS("Vžigalne svečke", 60_000, 48),
-    GLOW_PLUGS("Grelne svečke", null, null),
-    TIMING_BELT("Zobati jermen in vodna črpalka", 120_000, 72),
-    AUX_BELT("Pomožni (klinasti) jermen", null, null),
-    BRAKE_FLUID("Zavorna tekočina", null, 24),
-    BRAKES_FRONT("Zavore spredaj (ploščice, diski)", null, null),
-    BRAKES_REAR("Zavore zadaj (ploščice, diski)", null, null),
-    COOLANT("Hladilna tekočina", null, 60),
-    GEARBOX_OIL("Olje menjalnika", null, null),
-    AC_SERVICE("Servis klime", null, 24),
-    BATTERY("Akumulator", null, null),
-    WIPERS("Metlice brisalcev", null, 12),
-    TYRES_WINTER("Menjava na zimske pnevmatike", null, null),
-    TYRES_SUMMER("Menjava na letne pnevmatike", null, null),
-    TYRES_NEW("Nove pnevmatike", null, 72),
-    ALIGNMENT("Geometrija koles", null, null),
-    SUSPENSION("Podvozje in vzmetenje", null, null),
-    EXHAUST("Izpušni sistem", null, null),
-    INSPECTION("Tehnični pregled", null, null),
-    REPAIR("Popravilo", null, null),
-    OTHER("Drugo", null, null);
+enum class Category(private val sl: String, val km: Int?, val months: Int?) {
+    SERVICE(N("Redni servis (pregled)"), 30_000, 24),
+    OIL(N("Motorno olje in oljni filter"), 15_000, 12),
+    AIR_FILTER(N("Zračni filter"), 30_000, 24),
+    CABIN_FILTER(N("Filter kabine (klima)"), 15_000, 12),
+    FUEL_FILTER(N("Filter goriva"), 60_000, 48),
+    SPARK_PLUGS(N("Vžigalne svečke"), 60_000, 48),
+    GLOW_PLUGS(N("Grelne svečke"), null, null),
+    TIMING_BELT(N("Zobati jermen in vodna črpalka"), 120_000, 72),
+    AUX_BELT(N("Pomožni (klinasti) jermen"), null, null),
+    BRAKE_FLUID(N("Zavorna tekočina"), null, 24),
+    BRAKES_FRONT(N("Zavore spredaj (ploščice, diski)"), null, null),
+    BRAKES_REAR(N("Zavore zadaj (ploščice, diski)"), null, null),
+    COOLANT(N("Hladilna tekočina"), null, 60),
+    GEARBOX_OIL(N("Olje menjalnika"), null, null),
+    AC_SERVICE(N("Servis klime"), null, 24),
+    BATTERY(N("Akumulator"), null, null),
+    WIPERS(N("Metlice brisalcev"), null, 12),
+    TYRES_WINTER(N("Menjava na zimske pnevmatike"), null, null),
+    TYRES_SUMMER(N("Menjava na letne pnevmatike"), null, null),
+    TYRES_NEW(N("Nove pnevmatike"), null, 72),
+    ALIGNMENT(N("Geometrija koles"), null, null),
+    SUSPENSION(N("Podvozje in vzmetenje"), null, null),
+    EXHAUST(N("Izpušni sistem"), null, null),
+    INSPECTION(N("Tehnični pregled"), null, null),
+    REPAIR(N("Popravilo"), null, null),
+    OTHER(N("Drugo"), null, null);
+
+    val label: String get() = tr(sl)
 
     val hasDefaultInterval: Boolean get() = km != null || months != null
 
@@ -100,7 +102,7 @@ data class Vehicle(
     val notes: String = "",
 ) {
     val title: String
-        get() = listOf(make, model).filter { it.isNotBlank() }.joinToString(" ").ifBlank { "Vozilo" }
+        get() = listOf(make, model).filter { it.isNotBlank() }.joinToString(" ").ifBlank { tr("Vozilo") }
 
     val subtitle: String
         get() = listOfNotNull(
@@ -111,7 +113,7 @@ data class Vehicle(
     fun intervalFor(category: Category): IntervalSetting? {
         val own = intervals[category]
         if (own != null) return own.takeIf { it.enabled && (it.km != null || it.months != null) }
-        return if (category.hasDefaultInterval) IntervalSetting(category.km, category.months, source = "privzeto") else null
+        return if (category.hasDefaultInterval) IntervalSetting(category.km, category.months, source = N("privzeto")) else null
     }
 }
 

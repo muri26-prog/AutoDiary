@@ -3,14 +3,16 @@ package com.muri.carlog.core
 import java.util.Locale
 
 /** Groups on the live dashboard. */
-enum class PidGroup(val label: String) {
-    ENGINE("Motor"),
-    DRIVING("Vožnja"),
-    FUEL("Gorivo"),
-    AIR("Zrak in polnjenje"),
-    EXHAUST("Izpuh in emisije"),
-    ELECTRIC("Elektrika"),
-    COUNTERS("Števci"),
+enum class PidGroup(private val sl: String) {
+    ENGINE(N("Motor")),
+    DRIVING(N("Vožnja")),
+    FUEL(N("Gorivo")),
+    AIR(N("Zrak in polnjenje")),
+    EXHAUST(N("Izpuh in emisije")),
+    ELECTRIC(N("Elektrika")),
+    COUNTERS(N("Števci"));
+
+    val label: String get() = tr(sl)
 }
 
 /**
@@ -20,8 +22,9 @@ enum class PidGroup(val label: String) {
  */
 data class ObdPid(
     val pid: Int,
-    val name: String,
-    val short: String,
+    /** Slovenian names; [name] and [short] are in the app's language. */
+    val slName: String,
+    val slShort: String,
     val unit: String,
     val group: PidGroup,
     val min: Double = 0.0,
@@ -33,9 +36,12 @@ data class ObdPid(
     val warnBelow: Double? = null,
     val decode: (ByteArray) -> Double? = { null },
 ) {
+    val name: String get() = tr(slName)
+    val short: String get() = tr(slShort)
+
     fun format(value: Double): String = when (decimals) {
         0 -> "%d".format(Locale.ROOT, Math.round(value))
-        else -> "%.${decimals}f".format(Locale.GERMANY, value)
+        else -> "%.${decimals}f".format(I18n.locale, value)
     }
 
     fun text(value: Double): String = if (unit.isEmpty()) format(value) else "${format(value)} $unit"
@@ -68,81 +74,81 @@ object ObdPids {
 
     val all: List<ObdPid> = listOf(
         // Engine
-        ObdPid(0x0C, "Vrtljaji motorja", "Vrtljaji", "/min", PidGroup.ENGINE, 0.0, 7000.0, warnAbove = 5000.0, alarmAbove = 6200.0) { d -> d.ab()?.div(4) },
-        ObdPid(0x05, "Temperatura hladilne tekočine", "Hladilna tekočina", "°C", PidGroup.ENGINE, -40.0, 130.0, warnAbove = 105.0, alarmAbove = 115.0, decode = temp),
-        ObdPid(0x5C, "Temperatura olja", "Olje", "°C", PidGroup.ENGINE, -40.0, 160.0, warnAbove = 130.0, alarmAbove = 145.0, decode = temp),
-        ObdPid(0x04, "Obremenitev motorja", "Obremenitev", "%", PidGroup.ENGINE, warnAbove = 90.0, decode = percent),
-        ObdPid(0x43, "Absolutna obremenitev", "Abs. obremenitev", "%", PidGroup.ENGINE, 0.0, 200.0) { d -> d.ab()?.times(100.0 / 255) },
-        ObdPid(0x0E, "Predvžig (cilinder 1)", "Predvžig", "°", PidGroup.ENGINE, -20.0, 60.0, 1) { d -> d.a()?.let { it / 2 - 64 } },
-        ObdPid(0x62, "Dejanski navor motorja", "Navor", "%", PidGroup.ENGINE, -125.0, 130.0) { d -> d.a()?.minus(125) },
-        ObdPid(0x61, "Zahtevani navor (voznik)", "Zahtevani navor", "%", PidGroup.ENGINE, -125.0, 130.0) { d -> d.a()?.minus(125) },
-        ObdPid(0x63, "Referenčni navor motorja", "Ref. navor", "Nm", PidGroup.ENGINE, 0.0, 1000.0) { d -> d.ab() },
-        ObdPid(0x8E, "Navor trenja motorja", "Trenje", "%", PidGroup.ENGINE, -125.0, 130.0) { d -> d.a()?.minus(125) },
-        ObdPid(0x1F, "Čas delovanja od zagona", "Od zagona", "min", PidGroup.ENGINE, 0.0, 240.0, 1) { d -> d.ab()?.div(60) },
-        ObdPid(0x84, "Temperatura površine kolektorja", "Kolektor", "°C", PidGroup.ENGINE, -40.0, 200.0, decode = temp),
+        ObdPid(0x0C, N("Vrtljaji motorja"), N("Vrtljaji"), "/min", PidGroup.ENGINE, 0.0, 7000.0, warnAbove = 5000.0, alarmAbove = 6200.0) { d -> d.ab()?.div(4) },
+        ObdPid(0x05, N("Temperatura hladilne tekočine"), N("Hladilna tekočina"), "°C", PidGroup.ENGINE, -40.0, 130.0, warnAbove = 105.0, alarmAbove = 115.0, decode = temp),
+        ObdPid(0x5C, N("Temperatura olja"), N("Olje"), "°C", PidGroup.ENGINE, -40.0, 160.0, warnAbove = 130.0, alarmAbove = 145.0, decode = temp),
+        ObdPid(0x04, N("Obremenitev motorja"), N("Obremenitev"), "%", PidGroup.ENGINE, warnAbove = 90.0, decode = percent),
+        ObdPid(0x43, N("Absolutna obremenitev"), N("Abs. obremenitev"), "%", PidGroup.ENGINE, 0.0, 200.0) { d -> d.ab()?.times(100.0 / 255) },
+        ObdPid(0x0E, N("Predvžig (cilinder 1)"), N("Predvžig"), "°", PidGroup.ENGINE, -20.0, 60.0, 1) { d -> d.a()?.let { it / 2 - 64 } },
+        ObdPid(0x62, N("Dejanski navor motorja"), N("Navor"), "%", PidGroup.ENGINE, -125.0, 130.0) { d -> d.a()?.minus(125) },
+        ObdPid(0x61, N("Zahtevani navor (voznik)"), N("Zahtevani navor"), "%", PidGroup.ENGINE, -125.0, 130.0) { d -> d.a()?.minus(125) },
+        ObdPid(0x63, N("Referenčni navor motorja"), N("Ref. navor"), "Nm", PidGroup.ENGINE, 0.0, 1000.0) { d -> d.ab() },
+        ObdPid(0x8E, N("Navor trenja motorja"), N("Trenje"), "%", PidGroup.ENGINE, -125.0, 130.0) { d -> d.a()?.minus(125) },
+        ObdPid(0x1F, N("Čas delovanja od zagona"), N("Od zagona"), "min", PidGroup.ENGINE, 0.0, 240.0, 1) { d -> d.ab()?.div(60) },
+        ObdPid(0x84, N("Temperatura površine kolektorja"), N("Kolektor"), "°C", PidGroup.ENGINE, -40.0, 200.0, decode = temp),
 
         // Driving
-        ObdPid(0x0D, "Hitrost", "Hitrost", "km/h", PidGroup.DRIVING, 0.0, 220.0) { d -> d.a() },
-        ObdPid(0x11, "Položaj lopute za plin", "Loputa", "%", PidGroup.DRIVING, decode = percent),
-        ObdPid(0x45, "Relativni položaj lopute", "Rel. loputa", "%", PidGroup.DRIVING, decode = percent),
-        ObdPid(0x4C, "Zahtevani položaj lopute", "Zaht. loputa", "%", PidGroup.DRIVING, decode = percent),
-        ObdPid(0x49, "Položaj pedala za plin", "Pedal", "%", PidGroup.DRIVING, decode = percent),
-        ObdPid(0x5A, "Relativni položaj pedala", "Rel. pedal", "%", PidGroup.DRIVING, decode = percent),
+        ObdPid(0x0D, N("Hitrost"), N("Hitrost"), "km/h", PidGroup.DRIVING, 0.0, 220.0) { d -> d.a() },
+        ObdPid(0x11, N("Položaj lopute za plin"), N("Loputa"), "%", PidGroup.DRIVING, decode = percent),
+        ObdPid(0x45, N("Relativni položaj lopute"), N("Rel. loputa"), "%", PidGroup.DRIVING, decode = percent),
+        ObdPid(0x4C, N("Zahtevani položaj lopute"), N("Zaht. loputa"), "%", PidGroup.DRIVING, decode = percent),
+        ObdPid(0x49, N("Položaj pedala za plin"), N("Pedal"), "%", PidGroup.DRIVING, decode = percent),
+        ObdPid(0x5A, N("Relativni položaj pedala"), N("Rel. pedal"), "%", PidGroup.DRIVING, decode = percent),
 
         // Fuel
-        ObdPid(CONSUMPTION, "Trenutna poraba", "Poraba", "L/100 km", PidGroup.FUEL, 0.0, 30.0, 1, warnAbove = 15.0),
-        ObdPid(0x5E, "Poraba goriva na uro", "Poraba na uro", "L/h", PidGroup.FUEL, 0.0, 30.0, 1) { d -> d.ab()?.div(20) },
-        ObdPid(0x2F, "Gorivo v rezervoarju", "Rezervoar", "%", PidGroup.FUEL, warnBelow = 12.0, decode = percent),
-        ObdPid(0x06, "Kratkoročna korekcija goriva, banka 1", "Korekcija kratka B1", "%", PidGroup.FUEL, -25.0, 25.0, 1, decode = trim),
-        ObdPid(0x07, "Dolgoročna korekcija goriva, banka 1", "Korekcija dolga B1", "%", PidGroup.FUEL, -25.0, 25.0, 1, decode = trim),
-        ObdPid(0x08, "Kratkoročna korekcija goriva, banka 2", "Korekcija kratka B2", "%", PidGroup.FUEL, -25.0, 25.0, 1, decode = trim),
-        ObdPid(0x09, "Dolgoročna korekcija goriva, banka 2", "Korekcija dolga B2", "%", PidGroup.FUEL, -25.0, 25.0, 1, decode = trim),
-        ObdPid(0x0A, "Tlak goriva", "Tlak goriva", "bar", PidGroup.FUEL, 0.0, 8.0, 2) { d -> d.a()?.times(3)?.div(100) },
-        ObdPid(0x22, "Tlak goriva v razdelilniku (relativni)", "Tlak razdelilnika", "bar", PidGroup.FUEL, 0.0, 60.0, 1) { d -> d.ab()?.times(0.079)?.div(100) },
-        ObdPid(0x23, "Tlak goriva v razdelilniku (common rail, direktni vbrizg)", "Tlak common rail", "bar", PidGroup.FUEL, 0.0, 2500.0) { d -> d.ab()?.times(10)?.div(100) },
-        ObdPid(0x59, "Absolutni tlak goriva v razdelilniku", "Abs. tlak goriva", "bar", PidGroup.FUEL, 0.0, 2500.0) { d -> d.ab()?.times(10)?.div(100) },
-        ObdPid(0x44, "Zahtevano razmerje zrak-gorivo (lambda)", "Lambda zahtevana", "λ", PidGroup.FUEL, 0.5, 1.5, 3) { d -> d.ab()?.times(2.0 / 65536) },
-        ObdPid(0x5D, "Čas vbrizga goriva", "Vbrizg", "°", PidGroup.FUEL, -210.0, 302.0, 1) { d -> d.ab()?.let { (it - 26880) / 128 } },
-        ObdPid(0x52, "Delež etanola v gorivu", "Etanol", "%", PidGroup.FUEL, decode = percent),
-        ObdPid(0xA2, "Poraba goriva na cilinder", "Na cilinder", "mg/takt", PidGroup.FUEL, 0.0, 100.0, 1) { d -> d.ab()?.div(32) },
+        ObdPid(CONSUMPTION, N("Trenutna poraba"), N("Poraba"), "L/100 km", PidGroup.FUEL, 0.0, 30.0, 1, warnAbove = 15.0),
+        ObdPid(0x5E, N("Poraba goriva na uro"), N("Poraba na uro"), "L/h", PidGroup.FUEL, 0.0, 30.0, 1) { d -> d.ab()?.div(20) },
+        ObdPid(0x2F, N("Gorivo v rezervoarju"), N("Rezervoar"), "%", PidGroup.FUEL, warnBelow = 12.0, decode = percent),
+        ObdPid(0x06, N("Kratkoročna korekcija goriva, banka 1"), N("Korekcija kratka B1"), "%", PidGroup.FUEL, -25.0, 25.0, 1, decode = trim),
+        ObdPid(0x07, N("Dolgoročna korekcija goriva, banka 1"), N("Korekcija dolga B1"), "%", PidGroup.FUEL, -25.0, 25.0, 1, decode = trim),
+        ObdPid(0x08, N("Kratkoročna korekcija goriva, banka 2"), N("Korekcija kratka B2"), "%", PidGroup.FUEL, -25.0, 25.0, 1, decode = trim),
+        ObdPid(0x09, N("Dolgoročna korekcija goriva, banka 2"), N("Korekcija dolga B2"), "%", PidGroup.FUEL, -25.0, 25.0, 1, decode = trim),
+        ObdPid(0x0A, N("Tlak goriva"), N("Tlak goriva"), "bar", PidGroup.FUEL, 0.0, 8.0, 2) { d -> d.a()?.times(3)?.div(100) },
+        ObdPid(0x22, N("Tlak goriva v razdelilniku (relativni)"), N("Tlak razdelilnika"), "bar", PidGroup.FUEL, 0.0, 60.0, 1) { d -> d.ab()?.times(0.079)?.div(100) },
+        ObdPid(0x23, N("Tlak goriva v razdelilniku (common rail, direktni vbrizg)"), N("Tlak common rail"), "bar", PidGroup.FUEL, 0.0, 2500.0) { d -> d.ab()?.times(10)?.div(100) },
+        ObdPid(0x59, N("Absolutni tlak goriva v razdelilniku"), N("Abs. tlak goriva"), "bar", PidGroup.FUEL, 0.0, 2500.0) { d -> d.ab()?.times(10)?.div(100) },
+        ObdPid(0x44, N("Zahtevano razmerje zrak-gorivo (lambda)"), N("Lambda zahtevana"), "λ", PidGroup.FUEL, 0.5, 1.5, 3) { d -> d.ab()?.times(2.0 / 65536) },
+        ObdPid(0x5D, N("Čas vbrizga goriva"), N("Vbrizg"), "°", PidGroup.FUEL, -210.0, 302.0, 1) { d -> d.ab()?.let { (it - 26880) / 128 } },
+        ObdPid(0x52, N("Delež etanola v gorivu"), N("Etanol"), "%", PidGroup.FUEL, decode = percent),
+        ObdPid(0xA2, N("Poraba goriva na cilinder"), N("Na cilinder"), "mg/takt", PidGroup.FUEL, 0.0, 100.0, 1) { d -> d.ab()?.div(32) },
 
         // Air and boost
-        ObdPid(BOOST, "Tlak polnjenja (turbo)", "Turbo", "bar", PidGroup.AIR, -1.0, 2.5, 2, warnAbove = 2.0),
-        ObdPid(0x0B, "Tlak v sesalnem kolektorju", "Sesalni tlak", "kPa", PidGroup.AIR, 0.0, 255.0) { d -> d.a() },
-        ObdPid(0x10, "Pretok zraka (MAF)", "Pretok zraka", "g/s", PidGroup.AIR, 0.0, 200.0, 1) { d -> d.ab()?.div(100) },
-        ObdPid(0x0F, "Temperatura vsesanega zraka", "Vsesan zrak", "°C", PidGroup.AIR, -40.0, 80.0, warnAbove = 60.0, decode = temp),
-        ObdPid(0x46, "Zunanja temperatura", "Zunaj", "°C", PidGroup.AIR, -40.0, 50.0, decode = temp),
-        ObdPid(0x33, "Zračni tlak (barometer)", "Barometer", "kPa", PidGroup.AIR, 70.0, 110.0) { d -> d.a() },
+        ObdPid(BOOST, N("Tlak polnjenja (turbo)"), N("Turbo"), "bar", PidGroup.AIR, -1.0, 2.5, 2, warnAbove = 2.0),
+        ObdPid(0x0B, N("Tlak v sesalnem kolektorju"), N("Sesalni tlak"), "kPa", PidGroup.AIR, 0.0, 255.0) { d -> d.a() },
+        ObdPid(0x10, N("Pretok zraka (MAF)"), N("Pretok zraka"), "g/s", PidGroup.AIR, 0.0, 200.0, 1) { d -> d.ab()?.div(100) },
+        ObdPid(0x0F, N("Temperatura vsesanega zraka"), N("Vsesan zrak"), "°C", PidGroup.AIR, -40.0, 80.0, warnAbove = 60.0, decode = temp),
+        ObdPid(0x46, N("Zunanja temperatura"), N("Zunaj"), "°C", PidGroup.AIR, -40.0, 50.0, decode = temp),
+        ObdPid(0x33, N("Zračni tlak (barometer)"), N("Barometer"), "kPa", PidGroup.AIR, 70.0, 110.0) { d -> d.a() },
 
         // Exhaust
-        ObdPid(0x3C, "Temperatura katalizatorja, banka 1 senzor 1", "Katalizator B1", "°C", PidGroup.EXHAUST, 0.0, 1000.0, warnAbove = 850.0, alarmAbove = 950.0, decode = catalyst),
-        ObdPid(0x3D, "Temperatura katalizatorja, banka 2 senzor 1", "Katalizator B2", "°C", PidGroup.EXHAUST, 0.0, 1000.0, warnAbove = 850.0, alarmAbove = 950.0, decode = catalyst),
-        ObdPid(0x3E, "Temperatura katalizatorja, banka 1 senzor 2", "Katalizator B1S2", "°C", PidGroup.EXHAUST, 0.0, 1000.0, decode = catalyst),
-        ObdPid(0x14, "Lambda sonda B1S1 (napetost)", "Lambda B1S1", "V", PidGroup.EXHAUST, 0.0, 1.275, 2) { d -> d.a()?.div(200) },
-        ObdPid(0x15, "Lambda sonda B1S2 (napetost)", "Lambda B1S2", "V", PidGroup.EXHAUST, 0.0, 1.275, 2) { d -> d.a()?.div(200) },
-        ObdPid(0x24, "Širokopasovna lambda B1S1 (napetostni tip)", "λ B1S1", "λ", PidGroup.EXHAUST, 0.5, 1.5, 3) { d -> d.ab()?.times(2.0 / 65536) },
-        ObdPid(0x34, "Širokopasovna lambda B1S1 (tokovni tip)", "λ B1S1 (tok)", "λ", PidGroup.EXHAUST, 0.5, 1.5, 3) { d -> d.ab()?.times(2.0 / 65536) },
-        ObdPid(0x2C, "Zahtevan EGR", "EGR", "%", PidGroup.EXHAUST, decode = percent),
-        ObdPid(0x2D, "Napaka EGR", "EGR napaka", "%", PidGroup.EXHAUST, -100.0, 100.0, decode = trim),
-        ObdPid(0x2E, "Zahtevano čiščenje posode z ogljem (EVAP)", "EVAP", "%", PidGroup.EXHAUST, decode = percent),
-        ObdPid(0x7A, "Razlika tlaka na filtru trdnih delcev (DPF)", "Tlak DPF", "kPa", PidGroup.EXHAUST, 0.0, 30.0, 2, warnAbove = 15.0, alarmAbove = 25.0) { d ->
+        ObdPid(0x3C, N("Temperatura katalizatorja, banka 1 senzor 1"), N("Katalizator B1"), "°C", PidGroup.EXHAUST, 0.0, 1000.0, warnAbove = 850.0, alarmAbove = 950.0, decode = catalyst),
+        ObdPid(0x3D, N("Temperatura katalizatorja, banka 2 senzor 1"), N("Katalizator B2"), "°C", PidGroup.EXHAUST, 0.0, 1000.0, warnAbove = 850.0, alarmAbove = 950.0, decode = catalyst),
+        ObdPid(0x3E, N("Temperatura katalizatorja, banka 1 senzor 2"), N("Katalizator B1S2"), "°C", PidGroup.EXHAUST, 0.0, 1000.0, decode = catalyst),
+        ObdPid(0x14, N("Lambda sonda B1S1 (napetost)"), N("Lambda B1S1"), "V", PidGroup.EXHAUST, 0.0, 1.275, 2) { d -> d.a()?.div(200) },
+        ObdPid(0x15, N("Lambda sonda B1S2 (napetost)"), N("Lambda B1S2"), "V", PidGroup.EXHAUST, 0.0, 1.275, 2) { d -> d.a()?.div(200) },
+        ObdPid(0x24, N("Širokopasovna lambda B1S1 (napetostni tip)"), N("λ B1S1"), "λ", PidGroup.EXHAUST, 0.5, 1.5, 3) { d -> d.ab()?.times(2.0 / 65536) },
+        ObdPid(0x34, N("Širokopasovna lambda B1S1 (tokovni tip)"), N("λ B1S1 (tok)"), "λ", PidGroup.EXHAUST, 0.5, 1.5, 3) { d -> d.ab()?.times(2.0 / 65536) },
+        ObdPid(0x2C, N("Zahtevan EGR"), N("EGR"), "%", PidGroup.EXHAUST, decode = percent),
+        ObdPid(0x2D, N("Napaka EGR"), N("EGR napaka"), "%", PidGroup.EXHAUST, -100.0, 100.0, decode = trim),
+        ObdPid(0x2E, N("Zahtevano čiščenje posode z ogljem (EVAP)"), N("EVAP"), "%", PidGroup.EXHAUST, decode = percent),
+        ObdPid(0x7A, N("Razlika tlaka na filtru trdnih delcev (DPF)"), N("Tlak DPF"), "kPa", PidGroup.EXHAUST, 0.0, 30.0, 2, warnAbove = 15.0, alarmAbove = 25.0) { d ->
             d.bc()?.let { v -> (if (v >= 32768) v - 65536 else v) / 100 }
         },
-        ObdPid(0x7C, "Temperatura filtra trdnih delcev (DPF, vstop)", "DPF", "°C", PidGroup.EXHAUST, 0.0, 800.0) { d -> d.bc()?.let { it / 10 - 40 } },
-        ObdPid(0x78, "Temperatura izpušnih plinov, banka 1", "Izpuh B1", "°C", PidGroup.EXHAUST, 0.0, 1000.0, warnAbove = 850.0) { d -> d.bc()?.let { it / 10 - 40 } },
-        ObdPid(0x9E, "Pretok izpušnih plinov", "Pretok izpuha", "kg/h", PidGroup.EXHAUST, 0.0, 1000.0) { d -> d.ab()?.div(5)?.times(3.6) },
+        ObdPid(0x7C, N("Temperatura filtra trdnih delcev (DPF, vstop)"), N("DPF"), "°C", PidGroup.EXHAUST, 0.0, 800.0) { d -> d.bc()?.let { it / 10 - 40 } },
+        ObdPid(0x78, N("Temperatura izpušnih plinov, banka 1"), N("Izpuh B1"), "°C", PidGroup.EXHAUST, 0.0, 1000.0, warnAbove = 850.0) { d -> d.bc()?.let { it / 10 - 40 } },
+        ObdPid(0x9E, N("Pretok izpušnih plinov"), N("Pretok izpuha"), "kg/h", PidGroup.EXHAUST, 0.0, 1000.0) { d -> d.ab()?.div(5)?.times(3.6) },
 
         // Electric
-        ObdPid(0x42, "Napetost akumulatorja (krmilna enota)", "Akumulator", "V", PidGroup.ELECTRIC, 10.0, 16.0, 1, warnAbove = 15.0, alarmAbove = 15.5, warnBelow = 11.8) { d -> d.ab()?.div(1000) },
-        ObdPid(0x5B, "Preostala življenjska doba hibridne baterije", "Hibridna baterija", "%", PidGroup.ELECTRIC, warnBelow = 20.0, decode = percent),
+        ObdPid(0x42, N("Napetost akumulatorja (krmilna enota)"), N("Akumulator"), "V", PidGroup.ELECTRIC, 10.0, 16.0, 1, warnAbove = 15.0, alarmAbove = 15.5, warnBelow = 11.8) { d -> d.ab()?.div(1000) },
+        ObdPid(0x5B, N("Preostala življenjska doba hibridne baterije"), N("Hibridna baterija"), "%", PidGroup.ELECTRIC, warnBelow = 20.0, decode = percent),
 
         // Counters
-        ObdPid(0xA6, "Stanje števca kilometrov", "Števec", "km", PidGroup.COUNTERS, 0.0, 500_000.0) { d -> ObdParse.odometerKm(d)?.toDouble() },
-        ObdPid(0x31, "Prevoženo od brisanja napak", "Od brisanja", "km", PidGroup.COUNTERS, 0.0, 65_535.0) { d -> d.ab() },
-        ObdPid(0x21, "Prevoženo s prižgano lučko motorja", "Z lučko", "km", PidGroup.COUNTERS, 0.0, 65_535.0, warnAbove = 1.0) { d -> d.ab() },
-        ObdPid(0x4E, "Čas od brisanja napak", "Čas od brisanja", "min", PidGroup.COUNTERS, 0.0, 65_535.0) { d -> d.ab() },
-        ObdPid(0x4D, "Čas s prižgano lučko motorja", "Čas z lučko", "min", PidGroup.COUNTERS, 0.0, 65_535.0, warnAbove = 1.0) { d -> d.ab() },
-        ObdPid(0x30, "Ogrevanj motorja od brisanja napak", "Ogrevanj", "", PidGroup.COUNTERS, 0.0, 255.0) { d -> d.a() },
+        ObdPid(0xA6, N("Stanje števca kilometrov"), N("Števec"), "km", PidGroup.COUNTERS, 0.0, 500_000.0) { d -> ObdParse.odometerKm(d)?.toDouble() },
+        ObdPid(0x31, N("Prevoženo od brisanja napak"), N("Od brisanja"), "km", PidGroup.COUNTERS, 0.0, 65_535.0) { d -> d.ab() },
+        ObdPid(0x21, N("Prevoženo s prižgano lučko motorja"), N("Z lučko"), "km", PidGroup.COUNTERS, 0.0, 65_535.0, warnAbove = 1.0) { d -> d.ab() },
+        ObdPid(0x4E, N("Čas od brisanja napak"), N("Čas od brisanja"), "min", PidGroup.COUNTERS, 0.0, 65_535.0) { d -> d.ab() },
+        ObdPid(0x4D, N("Čas s prižgano lučko motorja"), N("Čas z lučko"), "min", PidGroup.COUNTERS, 0.0, 65_535.0, warnAbove = 1.0) { d -> d.ab() },
+        ObdPid(0x30, N("Ogrevanj motorja od brisanja napak"), N("Ogrevanj"), "", PidGroup.COUNTERS, 0.0, 255.0) { d -> d.a() },
     )
 
     val byPid: Map<Int, ObdPid> = all.associateBy { it.pid }

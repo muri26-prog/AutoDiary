@@ -28,6 +28,7 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.time.LocalDate
+import com.muri.carlog.core.tr
 
 /** What the OBD screen shows. */
 data class ObdState(
@@ -160,12 +161,12 @@ class ObdController(
     fun connect(vehicleId: String) {
         val a = adapter
         if (a == null) {
-            state = state.copy(error = "Najprej v nastavitvah izberite vmesnik OBD.")
+            state = state.copy(error = tr("Najprej v nastavitvah izberite vmesnik OBD."))
             return
         }
         disconnect()
         val demo = connection == ObdConnection.DEMO
-        state = state.copy(vehicleId = vehicleId, busy = "Povezujem z vmesnikom …", demo = demo, error = null, live = emptyMap(), min = emptyMap(), max = emptyMap())
+        state = state.copy(vehicleId = vehicleId, busy = tr("Povezujem z vmesnikom …"), demo = demo, error = null, live = emptyMap(), min = emptyMap(), max = emptyMap())
         job = scope.launch {
             try {
                 // The code descriptions are a 1 MB file: load them away from the screen thread.
@@ -177,7 +178,7 @@ class ObdController(
                         WifiObd.open(host, port, ObdBluetooth.wifiSocketFactory(context))
                     }
                     else -> {
-                        if (deviceAddress.isBlank()) throw ObdException("Najprej v nastavitvah izberite napravo Bluetooth (vmesnik).")
+                        if (deviceAddress.isBlank()) throw ObdException(tr("Najprej v nastavitvah izberite napravo Bluetooth (vmesnik)."))
                         bluetooth.open(deviceAddress, deviceBle, a)
                     }
                 }
@@ -194,7 +195,7 @@ class ObdController(
                 throw e
             } catch (e: Exception) {
                 closeSession()
-                state = state.copy(busy = null, connected = false, liveOn = false, error = e.message ?: "Branje ni uspelo (${e.javaClass.simpleName}).")
+                state = state.copy(busy = null, connected = false, liveOn = false, error = e.message ?: tr("Branje ni uspelo ({0}).", e.javaClass.simpleName))
             }
         }
     }
@@ -219,7 +220,7 @@ class ObdController(
                     throw e
                 } catch (e: Exception) {
                     closeSession()
-                    state = state.copy(connected = false, liveOn = false, error = "Povezava je prekinjena: ${e.message}")
+                    state = state.copy(connected = false, liveOn = false, error = tr("Povezava je prekinjena: {0}", e.message))
                     break
                 }
                 rounds++
@@ -252,6 +253,12 @@ class ObdController(
     private fun closeSession() {
         runCatching { session?.close() }
         session = null
+    }
+
+    /** Writes the findings again, e.g. in a new language. */
+    fun refreshFindings() {
+        val report = state.report ?: return
+        state = state.copy(findings = findings(report, state.live))
     }
 
     private fun findings(report: ObdReport, live: Map<Int, Double>): List<ObdFinding> =

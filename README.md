@@ -1,207 +1,221 @@
-# Avto Dnevnik (Android)
+# AutoDiary (Android)
 
-Dnevnik vzdrževanja avtomobila. Vozilo dodate z VIN številko, s fotografijo prometnega dovoljenja ali ročno.
-Servisne naloge in račune slikate, aplikacija pa iz njih sestavi zgodovino (kaj je bilo zamenjano, kdaj in pri koliko km),
-vas opomni na naslednji servis, pnevmatike, registracijo in zavarovanje ter poišče odpoklice in znane težave vašega modela.
-Z vmesnikom OBD (ELM327, Carly, Vgate, OBDLink ...) prebere kode napak, pripravljenost za tehnični pregled in podatke motorja v živo.
+**English** · [Slovenščina](README.sl.md)
 
-Večina funkcij je **brezplačna in brez API ključa**. Ključ za Claude ali ChatGPT je neobvezen in izboljša branje dokumentov.
+A car maintenance log. Add a vehicle by its VIN, with a photo of the registration certificate, or by hand.
+Photograph service orders and invoices, and the app builds the history from them (what was replaced, when and at what mileage),
+reminds you of the next service, tyres, registration and insurance, and finds recalls and known issues for your model.
+With an OBD adapter (ELM327, Carly, Vgate, OBDLink ...) it reads trouble codes, readiness for the roadworthiness test and live engine data.
 
-## Posnetki zaslona
+Most features are **free and need no API key**. A Claude or ChatGPT key is optional and improves document reading.
+
+The app is available in English, German, Spanish and Slovenian (Settings → Language; by default the phone's language).
+
+## Screenshots
 
 <table>
 <tr>
-<td align="center" width="33%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/vozila-dark.webp"><img src="docs/screenshots/vozila.webp" width="240" alt="Moja vozila"></picture><br><sub>Moja vozila</sub></td>
-<td align="center" width="33%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/opomniki-dark.webp"><img src="docs/screenshots/opomniki.webp" width="240" alt="Opomniki in kilometri"></picture><br><sub>Opomniki in kilometri</sub></td>
-<td align="center" width="33%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/zgodovina-dark.webp"><img src="docs/screenshots/zgodovina.webp" width="240" alt="Servisna zgodovina"></picture><br><sub>Servisna zgodovina</sub></td>
+<td align="center" width="33%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/vehicles-dark.webp"><img src="docs/screenshots/vehicles.webp" width="240" alt="My vehicles"></picture><br><sub>My vehicles</sub></td>
+<td align="center" width="33%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/reminders-dark.webp"><img src="docs/screenshots/reminders.webp" width="240" alt="Reminders and mileage"></picture><br><sub>Reminders and mileage</sub></td>
+<td align="center" width="33%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/history-dark.webp"><img src="docs/screenshots/history.webp" width="240" alt="Service history"></picture><br><sub>Service history</sub></td>
 </tr>
 <tr>
-<td align="center" width="33%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/tezave-dark.webp"><img src="docs/screenshots/tezave.webp" width="240" alt="Odpoklici in znane težave"></picture><br><sub>Odpoklici in znane težave</sub></td>
-<td align="center" width="33%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/podatki-dark.webp"><img src="docs/screenshots/podatki.webp" width="240" alt="Podatki o vozilu"></picture><br><sub>Podatki o vozilu</sub></td>
-<td align="center" width="33%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/novo-vozilo-dark.webp"><img src="docs/screenshots/novo-vozilo.webp" width="240" alt="Novo vozilo: VIN ali fotografija"></picture><br><sub>Novo vozilo: VIN ali fotografija</sub></td>
+<td align="center" width="33%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/issues-dark.webp"><img src="docs/screenshots/issues.webp" width="240" alt="Recalls and known issues"></picture><br><sub>Recalls and known issues</sub></td>
+<td align="center" width="33%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/data-dark.webp"><img src="docs/screenshots/data.webp" width="240" alt="Vehicle data"></picture><br><sub>Vehicle data</sub></td>
+<td align="center" width="33%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/new-vehicle-dark.webp"><img src="docs/screenshots/new-vehicle.webp" width="240" alt="New vehicle: VIN or photo"></picture><br><sub>New vehicle: VIN or photo</sub></td>
 </tr>
 <tr>
-<td align="center" width="33%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/obd-pregled-dark.webp"><img src="docs/screenshots/obd-pregled.webp" width="240" alt="Diagnostika OBD: kode napak"></picture><br><sub>Diagnostika OBD: kode napak</sub></td>
-<td align="center" width="33%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/obd-v-zivo-dark.webp"><img src="docs/screenshots/obd-v-zivo.webp" width="240" alt="OBD v živo"></picture><br><sub>OBD v živo</sub></td>
-<td align="center" width="33%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/obd-zgodovina-dark.webp"><img src="docs/screenshots/obd-zgodovina.webp" width="240" alt="Zgodovina meritev OBD"></picture><br><sub>Zgodovina meritev OBD</sub></td>
+<td align="center" width="33%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/obd-overview-dark.webp"><img src="docs/screenshots/obd-overview.webp" width="240" alt="OBD diagnostics: trouble codes"></picture><br><sub>OBD diagnostics: trouble codes</sub></td>
+<td align="center" width="33%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/obd-live-dark.webp"><img src="docs/screenshots/obd-live.webp" width="240" alt="OBD live"></picture><br><sub>OBD live</sub></td>
+<td align="center" width="33%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/obd-history-dark.webp"><img src="docs/screenshots/obd-history.webp" width="240" alt="OBD reading history"></picture><br><sub>OBD reading history</sub></td>
 </tr>
 </table>
 
-Posnetki so narejeni s preizkusnimi podatki. Na telefonu s temnim načinom se pokažejo temni posnetki.
+The screenshots use sample data. On a phone in dark mode the dark screenshots are shown.
 
-## Namestitev
+## Installation
 
-Spletna stran z gumbom za prenos: **https://muri26-prog.github.io/AutoDiary/**
+Website with a download button: **https://muri26-prog.github.io/AutoDiary/**
 
-Neposredna povezava na APK: https://github.com/muri26-prog/AutoDiary/releases/download/latest/AvtoDnevnik.apk
+Direct link to the APK: https://github.com/muri26-prog/AutoDiary/releases/download/latest/AvtoDnevnik.apk
 
-Odprite preneseno datoteko in dovolite *Namestitev neznanih aplikacij* za brskalnik. Potreben je Android 8.0 ali novejši.
-APK je podpisan s stalnim ključem, zato se nova različica namesti čez staro in podatki ostanejo.
-Vse izdaje: https://github.com/muri26-prog/AutoDiary/releases/tag/latest
+Open the downloaded file and allow *Install unknown apps* for the browser. Android 8.0 or newer is required.
+The APK is signed with a permanent key, so a new version installs over the old one and your data stays.
+All releases: https://github.com/muri26-prog/AutoDiary/releases/tag/latest
 
-## Kaj zna
+## Features
 
-### Vozilo in VIN
+### Vehicle and VIN
 
-| Funkcija | Vir | Ključ |
+| Feature | Source | Key |
 |---|---|---|
-| Preverjanje VIN: proizvajalec, država, letnik, kontrolna številka, pomen vsakega znaka | Na telefonu | Ne |
-| Model in generacija iz VIN za VW, Audi, Škoda, Seat in Mercedes-Benz (npr. "Golf VII (5G)", "C-razred (204)") | Na telefonu | Ne |
-| Gumb **Pridobi podatke**: model, motor, menjalnik, varnostna oprema, tovarna, ocene varnosti (zvezdice), opis generacije in slika | NHTSA vPIC, NHTSA ocene varnosti, Wikipedia | Ne |
-| Slika vozila: samodejno, takoj ko sta vpisana znamka in model, slika prave generacije glede na letnik (npr. Golf Mk7, Octavia 5E) | Wikipedia | Ne |
-| **Spletni dekoderji** (vindecoder.pl, VINDecoderz, carVertical, Vincario): stran se odpre v aplikaciji, VIN se vpiše sam in rezultat se prevzame. Rezervno: kopiraj in **Prilepi rezultat** | Vgrajen brskalnik | Ne |
-| Branje prometnega dovoljenja ali VIN tablice s fotografije: VIN, znamka, model, datumi, motor (P.5), moč, prostornina, gorivo, emisijski razred (V.9), CO2, mase, homologacija (K), barva, sedeži | Prepoznava besedila na telefonu (ML Kit) | Ne |
-| Natančnejše branje dokumentov in podatki, ki jih brezplačni viri nimajo (olje, pnevmatike, oznaka menjalnika ...) | Claude ali ChatGPT s spletnim iskanjem | Da |
+| VIN check: manufacturer, country, model year, check digit, meaning of every character | On the phone | No |
+| Model and generation from the VIN for VW, Audi, Škoda, Seat and Mercedes-Benz (e.g. "Golf VII (5G)", "C-Class (204)") | On the phone | No |
+| **Get data from the VIN** button: model, engine, gearbox, safety equipment, plant, safety ratings (stars), generation description and picture | NHTSA vPIC, NHTSA safety ratings, Wikipedia | No |
+| Vehicle picture: automatic as soon as make and model are entered, the right generation for the model year (e.g. Golf Mk7, Octavia 5E) | Wikipedia | No |
+| **Online decoders** (vindecoder.pl, VINDecoderz, carVertical, Vincario): the page opens in the app, the VIN is entered for you and the result is taken over. Fallback: copy and **Paste result** | Built-in browser | No |
+| Reading the registration certificate or VIN plate from a photo: VIN, make, model, dates, engine code (P.5), power, displacement, fuel, emission class (V.9), CO2, weights, type approval (K), colour, seats | Text recognition on the phone (ML Kit) | No |
+| More accurate document reading and data the free sources lack (oil, tyres, gearbox code ...) | Claude or ChatGPT with web search | Yes |
 
-### Servisna zgodovina
+### Service history
 
-| Funkcija | Vir | Ključ |
+| Feature | Source | Key |
 |---|---|---|
-| Skeniranje servisnega naloga, računa, potrdila vulkanizerja ali zapisnika tehničnega pregleda (foto ali PDF, več strani): datum, km, znesek, opravljena dela | Na telefonu (ML Kit) | Ne |
-| Natančno branje: posamezna dela, cene, priporočila servisa | Claude ali ChatGPT | Da |
-| Zgodovina po vozilu, filter po vrsti dela, stroški, shranjene slike dokumentov | Na telefonu | Ne |
+| Scanning a service order, invoice, tyre shop receipt or roadworthiness test report (photo or PDF, several pages): date, mileage, amount, work done | On the phone (ML Kit) | No |
+| Accurate reading: individual work items, prices, workshop recommendations | Claude or ChatGPT | Yes |
+| History per vehicle, filter by type of work, costs, saved document images | On the phone | No |
 
-### Opomniki
+### Reminders
 
-| Funkcija | Vir | Ključ |
+| Feature | Source | Key |
 |---|---|---|
-| Intervali po km in času (olje, filtri, jermen, zavorna tekočina ...), naslednji servis z naloga, priporočila servisa | Na telefonu, dnevno obvestilo | Ne |
-| Registracija, zavarovanje, sezonska menjava pnevmatik (zimska oprema v Sloveniji od 15. 11. do 15. 3.) | Na telefonu | Ne |
-| Opozorilo ob novem odpoklicu in ko vozilo doseže km, pri katerih se znana težava pogosto pojavi | Na telefonu | Ne |
-| Intervali proizvajalca za točen model in motor | Claude ali ChatGPT s spletnim iskanjem | Da |
-| Dodaj opomnik v koledar | Koledar telefona | Ne |
+| Intervals by km and time (oil, filters, timing belt, brake fluid ...), next service from the service order, workshop recommendations | On the phone, daily notification | No |
+| Registration, insurance, seasonal tyre change (winter equipment in Slovenia from 15 November to 15 March) | On the phone | No |
+| Warning about a new recall and when the vehicle reaches the mileage at which a known issue often appears | On the phone | No |
+| Manufacturer's intervals for the exact model and engine | Claude or ChatGPT with web search | Yes |
+| Add a reminder to the calendar | Phone calendar | No |
 
-### Odpoklici in znane težave (zavihek *Težave*)
+### Recalls and known issues (*Issues* tab)
 
-| Funkcija | Vir | Ključ |
+| Feature | Source | Key |
 |---|---|---|
-| **Evropski odpoklici**: ujemanje po številki homologacije (polje K) ali po znamki, modelu in obdobju izdelave; opis nevarnosti, ukrep, zajeta vozila, povezava na proizvajalca | EU Safety Gate (Evropska komisija) | Ne |
-| Ameriški odpoklici | NHTSA (ZDA) | Ne |
-| **Znane težave po kilometrih**: pritožbe lastnikov, združene po okvari, z običajnim razponom km in primeri prijav | NHTSA (ZDA) | Ne |
-| Povezave na forume (slovenski, motor-talk, Reddit), TÜV, ADAC, KBA | Brskalnik | Ne |
-| Povzetek forumov in evropskih virov | Claude ali ChatGPT s spletnim iskanjem | Da |
+| **European recalls**: matched by type-approval number (field K) or by make, model and production period; hazard, remedy, vehicles affected, link to the manufacturer | EU Safety Gate (European Commission) | No |
+| US recalls | NHTSA (US) | No |
+| **Known issues by mileage**: owner complaints grouped by fault, with the usual km range and sample reports | NHTSA (US) | No |
+| Links to forums (Slovenian, motor-talk, Reddit), TÜV, ADAC, KBA | Browser | No |
+| Summary of forums and European sources | Claude or ChatGPT with web search | Yes |
 
-### Diagnostika OBD (vmesnik v vtičnici OBD)
+### OBD diagnostics (adapter in the OBD socket)
 
-| Funkcija | Vir | Ključ |
+| Feature | Source | Key |
 |---|---|---|
-| Povezava z vmesniki **ELM327** prek Bluetootha, Bluetootha LE in Wi-Fi; izbira modela v nastavitvah: Carly, Vgate iCar Pro / vLinker, OBDLink, Veepeak, Konnwei, Carista, splošni ELM327 | Vmesnik | Ne |
-| **Kode napak** (shranjene, čakajoče, trajne) z opisom, pogostimi vzroki in okvirno ceno popravila, posnetek stanja ob napaki | Vmesnik, zbirka OBDex (9.533 kod, v angleščini) | Ne |
-| **Pripravljenost za tehnični pregled** (samodiagnostični testi), lučka motorja, km in čas od brisanja napak | Vmesnik | Ne |
-| **Analiza**: akumulator in polnjenje, pregrevanje ali termostat, mešanica goriva, filter trdnih delcev, nedavno izbrisane napake (pri nakupu rabljenega vozila), neujemanje km in VIN, povezava kod z znanimi težavami modela | Na telefonu | Ne |
-| **Nadzorna plošča v živo**: vrtljaji, hitrost, temperature, poraba, turbo, akumulator, korekcije goriva, lambda, katalizator, DPF … (kolikor jih avto sporoča), z min. in maks. | Vmesnik | Ne |
-| Programska oprema krmilne enote (CAL ID, CVN), standard OBD, gorivo; zgodovina meritev in ponavljajoče se napake | Vmesnik | Ne |
-| Preizkus brez vmesnika (izmišljeni podatki) | Na telefonu | Ne |
+| Connection to **ELM327** adapters over Bluetooth, Bluetooth LE and Wi-Fi; model choice in Settings: Carly, Vgate iCar Pro / vLinker, OBDLink, Veepeak, Konnwei, Carista, generic ELM327 | Adapter | No |
+| **Trouble codes** (stored, pending, permanent) with description, common causes and a rough repair cost, freeze frame | Adapter, OBDex collection (9,533 codes, in English) | No |
+| **Readiness for the roadworthiness test** (self-diagnostic monitors), engine light, km and time since codes were cleared | Adapter | No |
+| **Analysis**: battery and charging, overheating or thermostat, fuel mixture, particulate filter, recently cleared codes (when buying a used car), mileage and VIN mismatch, codes linked to the model's known issues | On the phone | No |
+| **Live dashboard**: RPM, speed, temperatures, consumption, turbo, battery, fuel trims, lambda, catalyst, DPF … (as far as the car reports them), with min and max | Adapter | No |
+| Control unit software (CAL ID, CVN), OBD standard, fuel; reading history and recurring faults | Adapter | No |
+| Test without an adapter (made-up data) | On the phone | No |
 
-### Drugo
+### Other
 
-- Varnostna kopija: izvoz in uvoz JSON (Nastavitve).
-- Izbira umetne inteligence: Claude (Anthropic) ali ChatGPT (OpenAI), z lastnim ključem in modelom.
+- Backup: JSON export and import (Settings).
+- Choice of AI: Claude (Anthropic) or ChatGPT (OpenAI), with your own key and model.
+- Language: English, Deutsch, Español, Slovenščina or the phone's language. Translations are in `carcore/src/main/resources/i18n/strings.tsv`.
 
-## Uporaba
+## Usage
 
-1. **Dodaj vozilo**:
-   - vpišite VIN in tapnite **Pridobi podatke**, ali
-   - slikajte prometno dovoljenje ali VIN tablico in tapnite **Preberi podatke na telefonu (brezplačno)**.
+1. **Add vehicle**:
+   - enter the VIN and tap **Get data from the VIN**, or
+   - photograph the registration certificate or VIN plate and tap **Read data on the phone (free)**.
 
-   Za več podatkov tapnite **Spletni dekoderji**. Preverite polja in tapnite **Shrani vozilo**.
-2. **Nov vnos → Skeniraj servisni nalog / račun**: slikajte vse strani ali izberite PDF, nato tapnite
-   **Preberi na telefonu (brezplačno)** ali **Preberi s Claude/ChatGPT**. Preverite podatke in tapnite **Shrani v zgodovino**.
-3. Zavihek **Opomniki** pokaže, kaj je zapadlo ali bo kmalu na vrsti. Iz zapisov aplikacija oceni letno kilometrino
-   in napove, kdaj bo dosežen interval po km. Stanje števca občasno vpišite ročno.
-4. Zavihek **Težave → Preveri brezplačno** poišče odpoklice in znane težave. Kartico tapnite za podrobnosti.
-   Prvo preverjanje prenese evropsko bazo (približno 5 MB, do 1 minute), naslednja prenesejo le nove tedne.
-5. Zavihek **Podatki** prikaže vse zbrane podatke o vozilu po virih. **Servisni intervali** se lahko spremenijo ročno
-   ali poiščejo z AI. Ročno nastavljeni intervali imajo vedno prednost.
-6. **Diagnostika OBD**:
-   - V **Nastavitve → Vmesnik OBD** izberite model vmesnika, nato **Izberi** in napravo Bluetooth (ali vpišite naslov Wi-Fi).
-     Klasične vmesnike Bluetooth najprej seznanite v nastavitvah telefona, vmesnike Bluetooth LE aplikacija poišče sama.
-   - Vmesnik vtaknite v vtičnico OBD (običajno pod volanom) in vklopite kontakt.
-   - Na vozilu tapnite ikono čipa ali kartico **Diagnostika OBD** in nato **Poveži**. Branje traja 10 do 30 sekund,
-     meritev se shrani v zgodovino, stanje km in VIN pa se dopolnita pri vozilu.
-   - Zavihek **V živo** prikazuje podatke motorja, dokler je odprt. Brez vmesnika izberite **Preizkus brez vmesnika**.
+   For more data tap **Online decoders**. Check the fields and tap **Save vehicle**.
+2. **New entry → Scan service order / invoice**: photograph all pages or choose a PDF, then tap
+   **Read on the phone (free)** or **Read with Claude/ChatGPT**. Check the data and tap **Save to history**.
+3. The **Reminders** tab shows what is overdue or due soon. From the records the app estimates the yearly mileage
+   and predicts when a km interval will be reached. Enter the odometer reading by hand now and then.
+4. **Issues → Check for free** finds recalls and known issues. Tap a card for details.
+   The first check downloads the European database (about 5 MB, up to 1 minute); later checks fetch only new weeks.
+5. The **Data** tab shows all collected vehicle data by source. **Service intervals** can be changed by hand
+   or researched with AI. Intervals set by hand always take precedence.
+6. **OBD diagnostics**:
+   - In **Settings → OBD adapter** choose the adapter model, then **Choose** and the Bluetooth device (or enter the Wi-Fi address).
+     Pair classic Bluetooth adapters in the phone's settings first; the app finds Bluetooth LE adapters itself.
+   - Plug the adapter into the OBD socket (usually under the steering wheel) and switch on the ignition.
+   - On the vehicle tap the chip icon or the **OBD diagnostics** card, then **Connect**. Reading takes 10 to 30 seconds,
+     the reading is saved to the history, and the vehicle's mileage and VIN are filled in.
+   - The **Live** tab shows engine data while it is open. Without an adapter choose **Test without an adapter**.
 
-## Kako se izračunajo opomniki
+## How reminders are calculated
 
-- Za vsako vrsto dela se vzame zadnji zapis in interval (km ali meseci, kar nastopi prej).
-  Status: *Zapadlo*, *Kmalu* (privzeto 30 dni ali 1.500 km), *Preveri*, *V redu*, *Ni podatka*.
-- Če dela ni v zgodovini, vozilo pa je že čez interval (po km ali starosti), je status *Preveri*.
-- Pnevmatike: opomnik za zimske od 15. 10., za letne od 15. 3. Za celoletne pnevmatike ga izklopite pri vozilu.
+- For each type of work the latest record and the interval are taken (km or months, whichever comes first).
+  Status: *Overdue*, *Soon* (by default 30 days or 1,500 km), *Check*, *OK*, *No data*.
+- If the work is not in the history but the vehicle is already past the interval (by km or age), the status is *Check*.
+- Tyres: the reminder for winter tyres starts on 15 October, for summer tyres on 15 March. Turn it off on the vehicle for all-season tyres.
 
-## Zasebnost in stroški
+## Privacy and costs
 
-Pravilnik o zasebnosti: https://muri26-prog.github.io/AutoDiary/zasebnost.html
+Privacy policy (in Slovenian): https://muri26-prog.github.io/AutoDiary/zasebnost.html
 
-- Vsi podatki in skenirane strani so samo na telefonu, v zasebnem prostoru aplikacije.
-- Brezplačni viri (NHTSA, EU Safety Gate, Wikipedia, spletni dekoderji) prejmejo le VIN ali znamko, model in letnik.
-- Slike dokumentov se pošljejo ponudniku AI (Anthropic ali OpenAI) samo, ko tapnete gumb za branje z AI.
-- Stroški AI gredo na vaš račun pri ponudniku. Uporabite ločen ključ in nastavite omejitev porabe.
-- API ključ je shranjen samo na telefonu in ni del APK.
-- Podatki iz vmesnika OBD gredo neposredno na telefon (Bluetooth ali Wi-Fi vmesnika) in se ne pošljejo nikamor.
+- All data and scanned pages stay on the phone, in the app's private storage.
+- The free sources (NHTSA, EU Safety Gate, Wikipedia, online decoders) receive only the VIN, or the make, model and year.
+- Document images are sent to the AI provider (Anthropic or OpenAI) only when you tap the AI reading button.
+- AI costs go to your account with the provider. Use a separate key and set a spending limit.
+- The API key is stored only on the phone and is not part of the APK.
+- Data from the OBD adapter goes straight to the phone (over Bluetooth or the adapter's Wi-Fi) and is not sent anywhere.
 
-## Omejitve
+## Limitations
 
-- **Vedno preverite prebrane podatke** pred shranjevanjem: prepoznava besedila in AI se pri slabi sliki lahko zmotita.
-- **Ali odpoklic velja za vaše vozilo, potrdi pooblaščeni servis po VIN.** Ujemanje po imenu modela je lahko preširoko,
-  kadar akcija ne navaja obdobja izdelave. Natančnejše je z izpolnjenim poljem K (homologacija).
-- **Pritožbe lastnikov (NHTSA) veljajo za ameriški trg.** Modeli, ki tam niso bili prodajani (Škoda, Renault, Peugeot,
-  Opel, Dacia ...), nimajo pritožb. Km so prebrani iz besedila lastnikov, zato so razponi okvirni.
-- Opisi odpoklicev in pritožb so v angleščini, kot v izvornih bazah.
-- Oznaka motorja, emisijski razred in mase evropskih vozil niso zapisani v VIN: preberite jih s prometnega dovoljenja.
-- Pri Fordu (Evropa) VIN ne razkrije modela; letnik iz VIN je pri nekaterih znamkah le ocena.
-- Spletni dekoderji nimajo javnega API-ja. Če stran spremeni obrazec, VIN vpišite sami (je že kopiran).
-  Preverite pogoje uporabe posamezne strani.
-- Splošni privzeti intervali niso podatki proizvajalca.
-- **OBD bere samo standardne podatke (SAE J1979)**: kode motorja in emisij ter podatke v živo. ABS, zračne blazine,
-  servisni interval, kode proizvajalca (P1xxx) in kodiranje niso del standarda; to ponujajo plačljive aplikacije s
-  tovarniškimi zbirkami (npr. Carly). Aplikacija napak ne briše in v avtu ničesar ne spreminja.
-- **Carly** uradno podpira samo svojo aplikacijo. Deluje le, če se vmesnik odzove kot ELM327; to pokaže prvi poskus povezave.
-- Stanje števca km prek OBD sporočajo predvsem vozila od leta 2019 naprej.
-- Izvoz JSON ne vsebuje skeniranih slik.
+- **Always check the data that was read** before saving: text recognition and AI can make mistakes with a poor picture.
+- **Whether a recall applies to your vehicle is confirmed by an authorised workshop from the VIN.** Matching by model name can be
+  too broad when a campaign does not state a production period. It is more precise with field K (type approval) filled in.
+- **Owner complaints (NHTSA) are for the US market.** Models not sold there (Škoda, Renault, Peugeot,
+  Opel, Dacia ...) have no complaints. Mileage is read from the owners' text, so ranges are approximate.
+- Descriptions of recalls and complaints are in English, as in the source databases.
+- The engine code, emission class and weights of European vehicles are not encoded in the VIN: read them from the registration certificate.
+- For Ford (Europe) the VIN does not reveal the model; for some makes the model year from the VIN is only an estimate.
+- Online decoders have no public API. If a page changes its form, enter the VIN yourself (it is already copied).
+  Check each site's terms of use.
+- The general default intervals are not manufacturer data.
+- **OBD reads only standard data (SAE J1979)**: engine and emission codes and live data. ABS, airbags,
+  service interval, manufacturer codes (P1xxx) and coding are not part of the standard; paid apps with
+  factory databases offer that (e.g. Carly). The app does not clear codes and changes nothing in the car.
+- **Carly** officially supports only its own app. It works only if the adapter answers like an ELM327; the first connection attempt shows this.
+- The odometer over OBD is reported mainly by vehicles from 2019 on.
+- The JSON export does not include scanned images.
+- German and Spanish translations were made without a native-speaker review; corrections are welcome.
 
-## Razvoj
+## Development
 
-Potrebujete Android SDK (API 36) in JDK 17.
+You need the Android SDK (API 36) and JDK 17.
 
 ```bash
 ./gradlew :carcore:test :carlog:assembleDebug
 # APK: carlog/build/outputs/apk/debug/carlog-debug.apk
 ```
 
-Vsak push na GitHub zažene CI (`.github/workflows/android.yml`): testi, gradnja in objava APK v izdajo `latest`.
-Podpisni ključ je v `signing/`, geslo v GitHub skrivnosti `SIGNING_PASSWORD`.
+Every push to GitHub runs CI (`.github/workflows/android.yml`): tests, build and publishing the APK to the `latest` release.
+The signing key is in `signing/`, the password in the GitHub secret `SIGNING_PASSWORD`.
+
+### Translations
+
+Texts in the code are written in Slovenian and wrapped in `tr("...")`; the Slovenian text is the key.
+`carcore/src/main/resources/i18n/strings.tsv` holds one row per text: `sl`, `en`, `de`, `es`, separated by tabs.
+`{0}`, `{1}` are values; plurals list the forms separated by `|` (four in Slovenian, two in the other languages).
+`I18nTest` fails if a text has no translation or its placeholders differ.
 
 ```
-carcore/   Čisti Kotlin/JVM, testi brez Androida
-  Model.kt       Vozilo, zapis, dela, kategorije, privzeti intervali
-  Vin.kt         Dekodiranje VIN brez povezave, kode modelov VW/Audi/Škoda/Seat/Mercedes
-  Vpic.kt        Spletna baza VIN (NHTSA vPIC)
-  VehicleData.kt Zbiranje podatkov iz VIN: ocene varnosti NHTSA, Wikipedia
-  CarPicture.kt  Slika modela: članek prave generacije na Wikipediji in njegova glavna slika
-  DecoderText.kt Branje rezultata spletnega dekoderja VIN (EN, PL, DE, SI)
-  OcrParser.kt   Pravila za branje prometnega dovoljenja in servisnih nalogov
-  Nhtsa.kt       Odpoklici in pritožbe lastnikov (NHTSA), znane težave po km
-  SafetyGate.kt  Evropski odpoklici (EU Safety Gate), predpomnilnik in ujemanje
-  SafetyLinks.kt Povezave na forume, KBA, TÜV, ADAC
-  Reminders.kt   Opomniki in ocena kilometrov
-  Obd.kt         ELM327: ukazi, branje odgovorov (CAN in starejši protokoli), kode napak, VIN, opisi kod
-  ObdPids.kt     Podatki v živo (mode 01): formule, enote, meje, poraba in turbo
-  ObdDiagnosis.kt  Branje celotnega poročila in analiza
-  ObdAdapters.kt Seznam podprtih vmesnikov in preizkusni vmesnik
-  resources/obd/dtc.tsv.gz  Opisi kod iz OBDex (CC0), zgrajeni s tools/build_dtc.py
-  CarAi.kt, LlmBackend.kt  Claude in ChatGPT: dokumenti, VIN, intervali, težave
-carlog/    Android aplikacija (Jetpack Compose)
-  obd/           Povezava z vmesnikom: Bluetooth, Bluetooth LE, Wi-Fi
-  ocr/           Prepoznava besedila (ML Kit), PDF
-  storage/       JSON datoteka, skenirane strani, nastavitve
-  notify/        Dnevni pregled (WorkManager) in obvestila
-  ui/            Zasloni in ViewModel
-docs/      Spletna stran (prenos, pravilnik o zasebnosti), objavljena na GitHub Pages
-app/       Trip Scout, druga aplikacija v repozitoriju (glej app/README.md)
+carcore/   Plain Kotlin/JVM, tests without Android
+  Model.kt       Vehicle, record, work items, categories, default intervals
+  Vin.kt         Offline VIN decoding, model codes for VW/Audi/Škoda/Seat/Mercedes
+  Vpic.kt        Online VIN database (NHTSA vPIC)
+  VehicleData.kt Collecting data from the VIN: NHTSA safety ratings, Wikipedia
+  CarPicture.kt  Model picture: the right generation's Wikipedia article and its main image
+  DecoderText.kt Reading the result of an online VIN decoder (EN, PL, DE, SI)
+  OcrParser.kt   Rules for reading registration certificates and service orders
+  Nhtsa.kt       Recalls and owner complaints (NHTSA), known issues by mileage
+  SafetyGate.kt  European recalls (EU Safety Gate), cache and matching
+  SafetyLinks.kt Links to forums, KBA, TÜV, ADAC
+  Reminders.kt   Reminders and mileage estimate
+  Obd.kt         ELM327: commands, parsing replies (CAN and older protocols), trouble codes, VIN, code descriptions
+  ObdPids.kt     Live data (mode 01): formulas, units, limits, consumption and turbo
+  ObdDiagnosis.kt  Reading the full report and the analysis
+  ObdAdapters.kt List of supported adapters and the demo adapter
+  I18n.kt        Languages: tr() looks up the translation of a Slovenian text in resources/i18n/strings.tsv
+  resources/obd/dtc.tsv.gz  Code descriptions from OBDex (CC0), built with tools/build_dtc.py
+  CarAi.kt, LlmBackend.kt  Claude and ChatGPT: documents, VIN, intervals, issues
+carlog/    Android app (Jetpack Compose)
+  obd/           Adapter connection: Bluetooth, Bluetooth LE, Wi-Fi
+  ocr/           Text recognition (ML Kit), PDF
+  storage/       JSON file, scanned pages, settings
+  notify/        Daily check (WorkManager) and notifications
+  ui/            Screens and ViewModel
+docs/      Website (download, privacy policy), published on GitHub Pages
+app/       Trip Scout, another app in the repository (see app/README.md)
 ```
 
 ## Trip Scout
 
-V repozitoriju je še aplikacija **Trip Scout** (načrtovanje potovanj: vreme, varnost, dogodki po dnevih in krajih).
-Opis: [app/README.md](app/README.md).
+The repository also contains **Trip Scout** (trip planning: weather, safety, events by day and place).
+Description: [app/README.md](app/README.md).
 APK: https://github.com/muri26-prog/AutoDiary/releases/download/latest/TripScout.apk

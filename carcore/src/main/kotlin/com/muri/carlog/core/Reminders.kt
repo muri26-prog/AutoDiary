@@ -5,12 +5,14 @@ import java.time.MonthDay
 import java.time.temporal.ChronoUnit
 import kotlin.math.roundToInt
 
-enum class Status(val label: String, val rank: Int) {
-    OVERDUE("Zapadlo", 0),
-    DUE_SOON("Kmalu", 1),
-    CHECK("Preveri", 2),
-    OK("V redu", 3),
-    UNKNOWN("Ni podatka", 4),
+enum class Status(private val sl: String, val rank: Int) {
+    OVERDUE(N("Zapadlo"), 0),
+    DUE_SOON(N("Kmalu"), 1),
+    CHECK(N("Preveri"), 2),
+    OK(N("V redu"), 3),
+    UNKNOWN(N("Ni podatka"), 4);
+
+    val label: String get() = tr(sl)
 }
 
 data class Reminder(
@@ -90,19 +92,19 @@ object ReminderEngine {
             val newerService = records.any { it.date.isAfter(r.date) && Category.SERVICE in it.categories }
             if (!newerService) {
                 out += dueReminder(
-                    key = "next-service-${r.id}", title = "Naslednji servis (po servisnem nalogu)",
+                    key = "next-service-${r.id}", title = tr("Naslednji servis (po servisnem nalogu)"),
                     category = Category.SERVICE, dueDate = r.nextServiceDate, dueKm = r.nextServiceKm,
                     lastDate = r.date, lastKm = r.km, km = km, today = today, settings = settings,
-                    extra = r.workshop.ifBlank { null }?.let { "Servis: $it" },
+                    extra = r.workshop.ifBlank { null }?.let { tr("Servis: {0}", it) },
                 )
             }
         }
 
         vehicle.registrationExpiry?.let {
-            out += dateReminder("registration", "Registracija in tehnični pregled", it, today, settings, Category.INSPECTION)
+            out += dateReminder("registration", tr("Registracija in tehnični pregled"), it, today, settings, Category.INSPECTION)
         }
         vehicle.insuranceExpiry?.let {
-            out += dateReminder("insurance", "Zavarovanje (AO / kasko)", it, today, settings, null)
+            out += dateReminder("insurance", tr("Zavarovanje (AO / kasko)"), it, today, settings, null)
         }
         if (vehicle.seasonalTyres) seasonalTyres(records, today)?.let { out += it }
 
@@ -112,7 +114,7 @@ object ReminderEngine {
             ?.let { r ->
                 r.recommendations.forEachIndexed { i, text ->
                     out += Reminder(
-                        key = "rec-${r.id}-$i", title = "Priporočilo servisa", detail = "$text (${fmt(r.date)})",
+                        key = "rec-${r.id}-$i", title = tr("Priporočilo servisa"), detail = "$text (${fmt(r.date)})",
                         status = Status.CHECK, lastDate = r.date, lastKm = r.km,
                     )
                 }
@@ -122,15 +124,14 @@ object ReminderEngine {
 
         if (km != null && ChronoUnit.DAYS.between(km.lastReadingDate, today) > settings.kmStaleDays) {
             out += Reminder(
-                key = "km-stale", title = "Posodobite stanje kilometrov",
-                detail = "Zadnji vpis: ${fmtKm(km.lastReadingKm)} " +
-                    "(${fmt(km.lastReadingDate)}). Ocena danes: ${fmtKm(km.km)}. Opomniki po km so točni le s svežim stanjem.",
+                key = "km-stale", title = tr("Posodobite stanje kilometrov"),
+                detail = tr("Zadnji vpis: {0} ({1}). Ocena danes: {2}. Opomniki po km so točni le s svežim stanjem.", fmtKm(km.lastReadingKm), fmt(km.lastReadingDate), fmtKm(km.km)),
                 status = Status.CHECK,
             )
         } else if (km == null) {
             out += Reminder(
-                key = "km-missing", title = "Vnesite stanje kilometrov",
-                detail = "Brez stanja kilometrov ni mogoče izračunati opomnikov po prevoženih km.",
+                key = "km-missing", title = tr("Vnesite stanje kilometrov"),
+                detail = tr("Brez stanja kilometrov ni mogoče izračunati opomnikov po prevoženih km."),
                 status = Status.CHECK,
             )
         }
@@ -150,9 +151,8 @@ object ReminderEngine {
                 val names = insights.recalls.take(4).joinToString("; ") { it.component.ifBlank { it.id }.substringBefore(':').lowercase() }
                 out += Reminder(
                     key = key,
-                    title = "Odpoklici: ${insights.recalls.size} za ta model",
-                    detail = "Pri pooblaščenem servisu po VIN preverite, ali so bili opravljeni ($names" +
-                        (if (insights.recalls.size > 4) " …" else "") + "). Podrobnosti so v zavihku Težave.",
+                    title = tr("Odpoklici: {0} za ta model", insights.recalls.size),
+                    detail = tr("Pri pooblaščenem servisu po VIN preverite, ali so bili opravljeni ({0}). Podrobnosti so v zavihku Težave.", names + if (insights.recalls.size > 4) " …" else ""),
                     status = Status.CHECK,
                 )
             }
@@ -169,12 +169,11 @@ object ReminderEngine {
                 .distinctBy { it.key } // the same fault from NHTSA and from the AI
                 .take(5)
                 .forEach { i ->
-                    val range = if (i.kmTo != null && i.kmTo != i.kmFrom) "${fmtKm(i.kmFrom)} do ${fmtKm(i.kmTo)}" else "okoli ${fmtKm(i.kmFrom)}"
+                    val range = if (i.kmTo != null && i.kmTo != i.kmFrom) tr("{0} do {1}", fmtKm(i.kmFrom), fmtKm(i.kmTo)) else tr("okoli {0}", fmtKm(i.kmFrom))
                     out += Reminder(
                         key = i.key,
-                        title = "Znana težava: ${i.title}",
-                        detail = "Pri tem modelu se pogosto pojavi pri $range (vir: ${i.source}). " +
-                            "Ob naslednjem servisu naj preverijo.",
+                        title = tr("Znana težava: {0}", i.title),
+                        detail = tr("Pri tem modelu se pogosto pojavi pri {0} (vir: {1}). Ob naslednjem servisu naj preverijo.", range, tr(i.source)),
                         status = Status.CHECK,
                     )
                 }
@@ -203,8 +202,8 @@ object ReminderEngine {
                 key = "interval-${category.name}", title = category.label, category = category,
                 status = if (pastKm || pastAge) Status.CHECK else Status.UNKNOWN,
                 detail = if (pastKm || pastAge) {
-                    "Ni zapisa o menjavi, vozilo pa je že čez interval ($intervalText). Vnesite zadnjo menjavo ali preverite."
-                } else "Ni zapisa. Interval: $intervalText.",
+                    tr("Ni zapisa o menjavi, vozilo pa je že čez interval ({0}). Vnesite zadnjo menjavo ali preverite.", intervalText)
+                } else tr("Ni zapisa. Interval: {0}.", intervalText),
             )
         }
         val dueDate = interval.months?.let { last.date.plusMonths(it.toLong()) }
@@ -212,7 +211,7 @@ object ReminderEngine {
         return dueReminder(
             key = "interval-${category.name}", title = category.label, category = category,
             dueDate = dueDate, dueKm = dueKm, lastDate = last.date, lastKm = last.km,
-            km = km, today = today, settings = settings, extra = "Interval: $intervalText",
+            km = km, today = today, settings = settings, extra = tr("Interval: {0}", intervalText),
         )
     }
 
@@ -237,12 +236,12 @@ object ReminderEngine {
         val kmDate = dueKm?.let { km?.dateFor(it) }
         val effectiveDate = listOfNotNull(dueDate, kmDate).minOrNull()
         val parts = mutableListOf<String>()
-        if (dueDate != null) parts += "do ${fmt(dueDate)} (${daysText(daysLeft!!)})"
+        if (dueDate != null) parts += tr("do {0} ({1})", fmt(dueDate), daysText(daysLeft!!))
         if (dueKm != null) {
-            parts += "pri ${fmtKm(dueKm)}" + (kmLeft?.let { " (${kmLeftText(it)})" } ?: "")
-            if (kmDate != null && (dueDate == null || kmDate.isBefore(dueDate))) parts += "glede na vožnjo okoli ${fmt(kmDate)}"
+            parts += tr("pri {0}", fmtKm(dueKm)) + (kmLeft?.let { " (${kmLeftText(it)})" } ?: "")
+            if (kmDate != null && (dueDate == null || kmDate.isBefore(dueDate))) parts += tr("glede na vožnjo okoli {0}", fmt(kmDate))
         }
-        val lastText = lastDate?.let { "Zadnjič: ${fmt(it)}" + (lastKm?.let { k -> ", ${fmtKm(k)}" } ?: "") }
+        val lastText = lastDate?.let { tr("Zadnjič: {0}", fmt(it) + (lastKm?.let { k -> ", ${fmtKm(k)}" } ?: "")) }
         return Reminder(
             key = key, title = title, category = category, status = status,
             detail = listOfNotNull(parts.joinToString(", ").ifBlank { null }, lastText, extra).joinToString("\n"),
@@ -259,7 +258,7 @@ object ReminderEngine {
             days <= settings.soonDays -> Status.DUE_SOON
             else -> Status.OK
         }
-        return Reminder(key, title, "Poteče ${fmt(date)} (${daysText(days)})", status, category, dueDate = date)
+        return Reminder(key, title, tr("Poteče {0} ({1})", fmt(date), daysText(days)), status, category, dueDate = date)
     }
 
     /**
@@ -284,8 +283,8 @@ object ReminderEngine {
             return Reminder(
                 key = "tyres-winter-$seasonStart", title = Category.TYRES_WINTER.label, category = Category.TYRES_WINTER,
                 status = status, dueDate = deadline,
-                detail = "Zimska oprema je obvezna od 15. 11. do 15. 3. (v zimskih razmerah)." +
-                    (lastSummer?.let { " Zadnja menjava na letne: ${fmt(it)}." } ?: " Ni zapisa o menjavi."),
+                detail = tr("Zimska oprema je obvezna od 15. 11. do 15. 3. (v zimskih razmerah).") + " " +
+                    (lastSummer?.let { tr("Zadnja menjava na letne: {0}.", fmt(it)) } ?: tr("Ni zapisa o menjavi.")),
             )
         }
         val inSummerPrep = md >= MonthDay.of(3, 15) && md <= MonthDay.of(5, 15)
@@ -293,8 +292,8 @@ object ReminderEngine {
             return Reminder(
                 key = "tyres-summer-${today.year}", title = Category.TYRES_SUMMER.label, category = Category.TYRES_SUMMER,
                 status = Status.DUE_SOON, dueDate = LocalDate.of(today.year, 4, 30),
-                detail = "Obdobje zimske opreme se je končalo 15. 3. Zimske pnevmatike se poleti hitreje obrabijo in slabše zavirajo." +
-                    " Na zimske ste zamenjali ${fmt(lastWinter!!)}.",
+                detail = tr("Obdobje zimske opreme se je končalo 15. 3. Zimske pnevmatike se poleti hitreje obrabijo in slabše zavirajo.") + " " +
+                    tr("Na zimske ste zamenjali {0}.", fmt(lastWinter!!)),
             )
         }
         return null
@@ -303,28 +302,22 @@ object ReminderEngine {
     fun intervalText(interval: IntervalSetting): String = listOfNotNull(
         interval.km?.let { fmtKm(it) },
         interval.months?.let { monthsText(it) },
-    ).joinToString(" ali ") + if (interval.km != null && interval.months != null) " (kar prej nastopi)" else ""
+    ).joinToString(tr(" ali ")) + if (interval.km != null && interval.months != null) " " + tr("(kar prej nastopi)") else ""
 
     private fun monthsText(m: Int): String = when {
-        m % 12 == 0 -> when (val y = m / 12) { 1 -> "1 leto"; 2 -> "2 leti"; 3, 4 -> "$y leta"; else -> "$y let" }
-        else -> "$m mes."
+        m % 12 == 0 -> trn(m / 12, "{0} leto|{0} leti|{0} leta|{0} let")
+        else -> tr("{0} mes.", m)
     }
 
     private fun daysText(days: Long): String = when {
-        days < 0 -> "pred ${-days} dnevi"
-        days == 0L -> "danes"
-        days == 1L -> "jutri"
-        else -> "čez $days dni"
+        days < 0 -> trn(-days, "pred {0} dnevom|pred {0} dnevoma|pred {0} dnevi|pred {0} dnevi")
+        days == 0L -> tr("danes")
+        days == 1L -> tr("jutri")
+        else -> trn(days, "čez {0} dan|čez {0} dneva|čez {0} dni|čez {0} dni")
     }
 
     private fun kmLeftText(kmLeft: Int): String =
-        if (kmLeft < 0) "${fmtKm(-kmLeft)} čez" else "še ${fmtKm(kmLeft)}"
+        if (kmLeft < 0) tr("{0} čez", fmtKm(-kmLeft)) else tr("še {0}", fmtKm(kmLeft))
 }
 
-fun fmt(date: LocalDate): String = "${date.dayOfMonth}. ${date.monthValue}. ${date.year}"
-
-fun fmtKm(km: Int?): String {
-    if (km == null) return "? km"
-    val s = km.toString().reversed().chunked(3).joinToString(".").reversed()
-    return "$s km"
-}
+fun fmtKm(km: Int?): String = if (km == null) "? km" else fmtNum(km) + " km"

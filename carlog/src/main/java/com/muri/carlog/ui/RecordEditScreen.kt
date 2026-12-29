@@ -51,6 +51,7 @@ import androidx.compose.ui.unit.dp
 import com.muri.carlog.core.Category
 import com.muri.carlog.core.ServiceItem
 import com.muri.carlog.core.VinDecoder
+import com.muri.carlog.core.tr
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -62,15 +63,15 @@ fun RecordEditScreen(vm: AppViewModel, draft: RecordDraft) {
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(if (draft.scan != null) "Preveri prebrano" else if (draft.isNew) "Nov zapis" else "Uredi zapis") },
+                title = { Text(if (draft.scan != null) tr("Preveri prebrano") else if (draft.isNew) tr("Nov zapis") else tr("Uredi zapis")) },
                 navigationIcon = {
                     IconButton(onClick = { if (draft.isNew) confirmDiscard = true else vm.discardRecordDraft() }) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, "Nazaj")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, tr("Nazaj"))
                     }
                 },
             )
         },
-        bottomBar = { SaveBar("Shrani v zgodovino", { vm.saveRecord() }) },
+        bottomBar = { SaveBar(tr("Shrani v zgodovino"), { vm.saveRecord() }) },
     ) { padding ->
         AppDialogs(vm)
         Column(
@@ -89,23 +90,23 @@ fun RecordEditScreen(vm: AppViewModel, draft: RecordDraft) {
             }
             draft.scan?.let { scan ->
                 val warnings = buildList {
-                    if (scan.documentType == "not_service") add("${vm.aiName} meni, da to ni servisni dokument.")
+                    if (scan.documentType == "not_service") add(tr("{0} meni, da to ni servisni dokument.", vm.aiName))
                     if (scan.vin.isNotBlank() && vehicle != null && vehicle.vin.isNotBlank() &&
                         VinDecoder.normalize(vehicle.vin) != scan.vin
-                    ) add("VIN na dokumentu (${scan.vin}) se ne ujema z VIN vozila (${vehicle.vin}).")
-                    if (scan.confidence == "low") add("Branje je negotovo: preverite vse podatke.")
+                    ) add(tr("VIN na dokumentu ({0}) se ne ujema z VIN vozila ({1}).", scan.vin, vehicle.vin))
+                    if (scan.confidence == "low") add(tr("Branje je negotovo: preverite vse podatke."))
                     addAll(scan.warnings)
-                    scan.rawText?.let { add("${vm.aiName} ni vrnil strukturiranih podatkov:\n$it") }
+                    scan.rawText?.let { add(tr("{0} ni vrnil strukturiranih podatkov:\n{1}", vm.aiName, it)) }
                 }
                 AppCard(color = if (warnings.isEmpty()) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.errorContainer) {
                     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Icon(if (warnings.isEmpty()) Icons.Default.CheckCircle else Icons.Default.Warning, null, Modifier.size(20.dp))
                             Spacer(Modifier.width(8.dp))
-                            Text("Dokument je prebran", style = MaterialTheme.typography.titleSmall)
+                            Text(tr("Dokument je prebran"), style = MaterialTheme.typography.titleSmall)
                         }
                         Text(
-                            "${vm.aiName} je prebral dokument. Preverite in popravite podatke, nato shranite.",
+                            tr("{0} je prebral dokument. Preverite in popravite podatke, nato shranite.", vm.aiName),
                             style = MaterialTheme.typography.bodyMedium,
                         )
                         warnings.forEach { w ->
@@ -125,19 +126,19 @@ fun RecordEditScreen(vm: AppViewModel, draft: RecordDraft) {
                 }
             }
 
-            FormSection("Dokument", ReceiptIcon) {
+            FormSection(tr("Dokument"), ReceiptIcon) {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    DateField("Datum", r.date, { d -> if (d != null) vm.updateRecordDraft { it.copy(date = d) } }, Modifier.weight(1f), clearable = false)
-                    NumberField("Kilometri", r.km, { km -> vm.updateRecordDraft { it.copy(km = km) } }, Modifier.weight(1f), suffix = "km")
+                    DateField(tr("Datum"), r.date, { d -> if (d != null) vm.updateRecordDraft { it.copy(date = d) } }, Modifier.weight(1f), clearable = false)
+                    NumberField(tr("Kilometri"), r.km, { km -> vm.updateRecordDraft { it.copy(km = km) } }, Modifier.weight(1f), suffix = "km")
                 }
-                TextInput("Servis / delavnica", r.workshop, { s -> vm.updateRecordDraft { it.copy(workshop = s) } })
+                TextInput(tr("Servis / delavnica"), r.workshop, { s -> vm.updateRecordDraft { it.copy(workshop = s) } })
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    TextInput("Št. dokumenta", r.documentNumber, { s -> vm.updateRecordDraft { it.copy(documentNumber = s) } }, Modifier.weight(1f))
-                    AmountField("Skupaj", r.totalCost, { c -> vm.updateRecordDraft { it.copy(totalCost = c) } }, Modifier.weight(1f))
+                    TextInput(tr("Št. dokumenta"), r.documentNumber, { s -> vm.updateRecordDraft { it.copy(documentNumber = s) } }, Modifier.weight(1f))
+                    AmountField(tr("Skupaj"), r.totalCost, { c -> vm.updateRecordDraft { it.copy(totalCost = c) } }, Modifier.weight(1f))
                 }
             }
 
-            FormSection("Opravljena dela", Icons.Default.Build, hint = if (r.items.isEmpty()) "Dodajte vsaj eno delo, da se izračunajo naslednji roki." else null) {
+            FormSection(tr("Opravljena dela"), Icons.Default.Build, hint = if (r.items.isEmpty()) tr("Dodajte vsaj eno delo, da se izračunajo naslednji roki.") else null) {
                 r.items.forEachIndexed { index, item ->
                     ItemEditor(
                         item = item,
@@ -147,27 +148,27 @@ fun RecordEditScreen(vm: AppViewModel, draft: RecordDraft) {
                 }
                 OutlinedButton(onClick = { vm.updateRecordDraft { it.copy(items = it.items + ServiceItem()) } }, modifier = Modifier.fillMaxWidth()) {
                     Icon(Icons.Default.Add, null)
-                    Text(" Dodaj delo")
+                    Text(tr(" Dodaj delo"))
                 }
             }
 
             FormSection(
-                "Priporočila servisa", Icons.Default.Info,
-                hint = "Kar je servis priporočil, a ni opravil. Ena vrstica = eno priporočilo; prikažejo se kot opomniki \"Preveri\".",
+                tr("Priporočila servisa"), Icons.Default.Info,
+                hint = tr("Kar je servis priporočil, a ni opravil. Ena vrstica = eno priporočilo; prikažejo se kot opomniki \"Preveri\"."),
             ) {
                 TextInput(
-                    "Priporočila", r.recommendations.joinToString("\n"),
+                    tr("Priporočila"), r.recommendations.joinToString("\n"),
                     { s -> vm.updateRecordDraft { it.copy(recommendations = s.lines().map(String::trim).filter(String::isNotBlank)) } },
                     singleLine = false,
                 )
             }
 
-            FormSection("Naslednji servis", Icons.Default.DateRange, hint = "Če je na dokumentu naveden, ima prednost pred splošnim intervalom.") {
+            FormSection(tr("Naslednji servis"), Icons.Default.DateRange, hint = tr("Če je na dokumentu naveden, ima prednost pred splošnim intervalom.")) {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    DateField("Datum", r.nextServiceDate, { d -> vm.updateRecordDraft { it.copy(nextServiceDate = d) } }, Modifier.weight(1f))
-                    NumberField("Pri km", r.nextServiceKm, { km -> vm.updateRecordDraft { it.copy(nextServiceKm = km) } }, Modifier.weight(1f), suffix = "km")
+                    DateField(tr("Datum"), r.nextServiceDate, { d -> vm.updateRecordDraft { it.copy(nextServiceDate = d) } }, Modifier.weight(1f))
+                    NumberField(tr("Pri km"), r.nextServiceKm, { km -> vm.updateRecordDraft { it.copy(nextServiceKm = km) } }, Modifier.weight(1f), suffix = "km")
                 }
-                TextInput("Opombe", r.notes, { s -> vm.updateRecordDraft { it.copy(notes = s) } }, singleLine = false)
+                TextInput(tr("Opombe"), r.notes, { s -> vm.updateRecordDraft { it.copy(notes = s) } }, singleLine = false)
             }
             Spacer(Modifier.size(8.dp))
         }
@@ -175,10 +176,10 @@ fun RecordEditScreen(vm: AppViewModel, draft: RecordDraft) {
     if (confirmDiscard) {
         AlertDialog(
             onDismissRequest = { confirmDiscard = false },
-            title = { Text("Zavržem vnos?") },
-            text = { Text("Podatki in skenirane strani tega vnosa ne bodo shranjeni.") },
-            confirmButton = { TextButton(onClick = { confirmDiscard = false; vm.discardRecordDraft() }) { Text("Zavrzi") } },
-            dismissButton = { TextButton(onClick = { confirmDiscard = false }) { Text("Nadaljuj urejanje") } },
+            title = { Text(tr("Zavržem vnos?")) },
+            text = { Text(tr("Podatki in skenirane strani tega vnosa ne bodo shranjeni.")) },
+            confirmButton = { TextButton(onClick = { confirmDiscard = false; vm.discardRecordDraft() }) { Text(tr("Zavrzi")) } },
+            dismissButton = { TextButton(onClick = { confirmDiscard = false }) { Text(tr("Nadaljuj urejanje")) } },
         )
     }
 }
@@ -194,12 +195,12 @@ private fun ItemEditor(item: ServiceItem, onChange: (ServiceItem) -> Unit, onDel
                 Icon(item.category.icon(), null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
                 Spacer(Modifier.width(8.dp))
                 CategoryPicker(item.category, { onChange(item.copy(category = it)) }, Modifier.weight(1f))
-                IconButton(onClick = onDelete) { Icon(Icons.Default.Delete, "Odstrani delo") }
+                IconButton(onClick = onDelete) { Icon(Icons.Default.Delete, tr("Odstrani delo")) }
             }
-            TextInput("Opis", item.description, { onChange(item.copy(description = it)) }, singleLine = false)
+            TextInput(tr("Opis"), item.description, { onChange(item.copy(description = it)) }, singleLine = false)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                TextInput("Št. dela", item.partNumber, { onChange(item.copy(partNumber = it)) }, Modifier.weight(1f))
-                AmountField("Cena", item.cost, { onChange(item.copy(cost = it)) }, Modifier.weight(1f))
+                TextInput(tr("Št. dela"), item.partNumber, { onChange(item.copy(partNumber = it)) }, Modifier.weight(1f))
+                AmountField(tr("Cena"), item.cost, { onChange(item.copy(cost = it)) }, Modifier.weight(1f))
             }
         }
     }
