@@ -89,7 +89,7 @@ fun StatusPill(status: Status, text: String = status.label) {
         Row(Modifier.padding(horizontal = 10.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(8.dp).clip(CircleShape).background(status.color()))
             Spacer(Modifier.width(6.dp))
-            Text(text, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurface)
+            Text(text, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurface, maxLines = 1, softWrap = false)
         }
     }
 }
@@ -171,7 +171,7 @@ fun VehicleAvatar(imageUrl: String?, size: Dp = 56.dp) {
     } else {
         Box(
             Modifier.size(size).clip(MaterialTheme.shapes.medium).background(
-                Brush.linearGradient(listOf(MaterialTheme.colorScheme.primary, MaterialTheme.colorScheme.tertiary)),
+                Brush.linearGradient(listOf(Color(0xFF2E8B47), Color(0xFF2B6385))),
             ),
             contentAlignment = Alignment.Center,
         ) { Icon(CarIcon, null, tint = Color.White, modifier = Modifier.size(size * 0.62f)) }

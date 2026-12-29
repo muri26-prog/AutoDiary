@@ -148,10 +148,14 @@ private fun VehicleHeader(vm: AppViewModel, vehicle: Vehicle) {
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             StatTile(km?.let { fmtKm(it) } ?: "?", "ocena km", Modifier.weight(1.3f))
-            StatTile(
-                "$overdue", if (soon > 0) "zapadlo · $soon kmalu" else "zapadlo", Modifier.weight(1f),
-                accent = if (overdue > 0) Status.OVERDUE.color() else MaterialTheme.colorScheme.onSurface,
-            )
+            if (overdue == 0 && soon > 0) {
+                StatTile("$soon", "kmalu na vrsti", Modifier.weight(1f), accent = Status.DUE_SOON.color())
+            } else {
+                StatTile(
+                    "$overdue", "zapadlo", Modifier.weight(1f),
+                    accent = if (overdue > 0) Status.OVERDUE.color() else MaterialTheme.colorScheme.onSurface,
+                )
+            }
             StatTile(
                 recalls?.toString() ?: "–", "odpoklici", Modifier.weight(1f),
                 accent = if ((recalls ?: 0) > 0) Status.CHECK.color() else MaterialTheme.colorScheme.onSurface,

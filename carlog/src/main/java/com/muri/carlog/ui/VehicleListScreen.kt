@@ -6,6 +6,8 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -122,6 +124,7 @@ private fun FeatureRow(title: String, text: String) {
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun VehicleCard(vm: AppViewModel, vehicle: Vehicle) {
     val reminders = vm.reminders(vehicle)
@@ -144,7 +147,7 @@ private fun VehicleCard(vm: AppViewModel, vehicle: Vehicle) {
             }
             Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.padding(top = 4.dp)) {
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.padding(top = 4.dp)) {
             if (vehicle.plate.isNotBlank()) InfoPill(vehicle.plate, color = MaterialTheme.colorScheme.secondaryContainer)
             when {
                 overdue > 0 -> StatusPill(Status.OVERDUE, "Zapadlo: $overdue")
