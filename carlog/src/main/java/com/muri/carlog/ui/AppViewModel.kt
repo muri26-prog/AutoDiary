@@ -80,6 +80,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     private var job: Job? = null
 
     var data by mutableStateOf(store.load())
+        private set
 
     /** The language texts are shown in; the screens are composed again when it changes. */
     var lang by mutableStateOf(I18n.lang)
@@ -95,7 +96,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         lang = I18n.lang
         obd.refreshFindings()
     }
-        private set
+
     var screen by mutableStateOf<Screen>(Screen.Vehicles)
         private set
     var apiKey by mutableStateOf(store.apiKey)
