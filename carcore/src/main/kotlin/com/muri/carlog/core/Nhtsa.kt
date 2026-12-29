@@ -123,7 +123,8 @@ object NhtsaSafety {
         val summary = o.s("summary")
         val comps = when (val c = o.get("components")) {
             is JsonArray -> c.mapNotNull { (it as? JsonPrimitive)?.content }
-            is JsonPrimitive -> c.content.split(",")
+            // "FUEL SYSTEM, GASOLINE,ENGINE": a comma with a space belongs to the name.
+            is JsonPrimitive -> c.content.split(Regex(",(?! )"))
             else -> emptyList()
         }.map { it.trim() }.filter { it.isNotBlank() && it != "null" }
         Complaint(
@@ -268,6 +269,7 @@ object NhtsaSafety {
                     }
                 },
                 source = "NHTSA pritožbe (ZDA)",
+                examples = examples(hits),
             )
         }
         // Components with many complaints that no term covers, so nothing big goes missing.
@@ -287,10 +289,23 @@ object NhtsaSafety {
                     severity = if (hits.any { it.crash || it.fire }) "visoka" else "nizka",
                     description = "${hits.size} pritožb lastnikov v skupini \"$name\".",
                     source = "NHTSA pritožbe (ZDA)",
+                    examples = examples(hits),
                 )
             }
         return (issues + byComponent).sortedByDescending { it.reports ?: 0 }
     }
+
+    /** Up to four reports, first those with a mileage, then crashes and fires, then the longest. */
+    private fun examples(hits: List<Complaint>): List<IssueExample> = hits
+        .sortedWith(compareByDescending<Complaint> { it.km != null }.thenByDescending { it.crash || it.fire }.thenByDescending { it.summary.length.coerceAtMost(600) })
+        .take(4)
+        .map { c ->
+            val t = c.summary.replace(Regex("\\s+"), " ").trim()
+            IssueExample(
+                text = if (t.length > 500) t.take(500).substringBeforeLast(' ') + " …" else t,
+                km = c.km, date = c.date, crash = c.crash, fire = c.fire, id = c.id,
+            )
+        }
 
     private fun percentile(sorted: List<Int>, p: Double): Int {
         val index = ((sorted.size - 1) * p).roundToInt().coerceIn(0, sorted.size - 1)
@@ -320,10 +335,25 @@ object NhtsaSafety {
 
     /** Model names to try: the full name, then the first word ("Golf Variant" -> "Golf"). */
     fun modelCandidates(model: String): List<String> {
-        val clean = model.trim().replace(Regex("\\s+"), " ")
-        return listOf(clean, clean.substringBefore(' '), clean.replace(" ", "-"))
+        val raw = model.substringBefore('(').trim().replace(Regex("\\s+"), " ")
+        // Mercedes "C-razred" is "C-Class" in the US.
+        Regex("^([A-Za-z]{1,3})-?razred", RegexOption.IGNORE_CASE).find(raw)?.let {
+            val c = it.groupValues[1].uppercase()
+            return listOf("$c-Class", "$c Class", c)
+        }
+        val words = raw.split(' ').filter { w ->
+            w.isNotBlank() && w.uppercase() !in EU_BODY && !w.uppercase().matches(Regex("(I|II|III|IV|V|VI|VII|VIII|IX|X|MK\\d+)"))
+        }
+        val clean = words.joinToString(" ")
+        return listOf(raw, clean, words.firstOrNull().orEmpty(), clean.replace(" ", "-"))
             .filter { it.isNotBlank() }.distinct()
     }
+
+    /** Body names used in Europe that the US model names do not carry. */
+    private val EU_BODY = setOf(
+        "KARAVAN", "VARIANT", "COMBI", "KOMBI", "LIMUZINA", "HATCHBACK", "AVANT", "TOURING", "ESTATE", "SW",
+        "GRANDTOUR", "SPORTBACK", "KABRIOLET", "NOVI",
+    )
 
     /** NHTSA make names for makers we label differently. */
     fun usMake(make: String): String {

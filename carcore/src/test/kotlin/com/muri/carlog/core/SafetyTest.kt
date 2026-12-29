@@ -89,7 +89,7 @@ class SafetyTest {
         assertTrue(list[1].crash)
         assertEquals(LocalDate.of(2019, 1, 5), list[1].date)
         assertEquals("Pogon in menjalnik", NhtsaSafety.componentName("POWER TRAIN:AUTOMATIC TRANSMISSION"))
-        assertEquals(listOf("Golf Variant", "Golf", "Golf-Variant"), NhtsaSafety.modelCandidates(" Golf  Variant"))
+        assertEquals(listOf("Golf Variant", "Golf"), NhtsaSafety.modelCandidates(" Golf  Variant"))
         assertEquals("Mercedes-Benz", NhtsaSafety.usMake("Mercedes"))
     }
 

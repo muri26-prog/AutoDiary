@@ -31,6 +31,7 @@ import androidx.compose.ui.unit.dp
 import com.muri.carlog.core.KnownIssue
 import com.muri.carlog.core.Recall
 import com.muri.carlog.core.ReminderEngine
+import com.muri.carlog.core.SafetyGate
 import com.muri.carlog.core.SafetyLinks
 import com.muri.carlog.core.Vehicle
 import com.muri.carlog.core.fmt
@@ -57,7 +58,8 @@ fun IssuesTab(vm: AppViewModel, vehicle: Vehicle) {
                     Text("Odpoklici in znane težave", style = MaterialTheme.typography.titleMedium)
                     Text(
                         insights?.let { "Zadnje preverjanje: ${fmt(it.updated)}" }
-                            ?: "Še ni preverjeno. Brezplačno preverjanje uporablja javno bazo NHTSA (odpoklici in pritožbe lastnikov).",
+                            ?: "Še ni preverjeno. Brezplačno preverjanje uporablja uradni bazi: EU Safety Gate (evropski odpoklici, " +
+                                "Evropska komisija) in NHTSA (ameriški odpoklici in pritožbe lastnikov s kilometri).",
                         style = MaterialTheme.typography.bodyMedium,
                     )
                     insights?.notes?.forEach { Text(it, style = MaterialTheme.typography.bodySmall) }
@@ -87,7 +89,11 @@ fun IssuesTab(vm: AppViewModel, vehicle: Vehicle) {
             if (insights.recalls.isEmpty()) {
                 item { Text("Ni najdenih odpoklicev v preverjenih virih.", style = MaterialTheme.typography.bodyMedium) }
             }
-            items(insights.recalls) { RecallCard(it, open) }
+            // European campaigns first: they are the ones that apply to cars sold here.
+            val recalls = insights.recalls.sortedWith(
+                compareBy<Recall> { if (it.source == SafetyGate.SOURCE) 0 else 1 }.thenByDescending { it.date ?: LocalDate.MIN },
+            )
+            items(recalls) { RecallCard(it, open) }
 
             item {
                 SectionTitle("Znane težave po kilometrih (${issues.size})")
@@ -127,7 +133,8 @@ fun IssuesTab(vm: AppViewModel, vehicle: Vehicle) {
         }
         item {
             Text(
-                "Podatki NHTSA veljajo za ameriški trg. Odpoklic za vaše vozilo vedno potrdi pooblaščeni servis po VIN.",
+                "EU Safety Gate: odpoklici vozil v EU, ki so jih prijavili nacionalni organi. NHTSA velja za ameriški trg; " +
+                    "pritožbe lastnikov niso potrjene okvare. Ali odpoklic velja za vaše vozilo, vedno potrdi pooblaščeni servis po VIN.",
                 style = MaterialTheme.typography.labelSmall,
             )
         }
@@ -141,17 +148,31 @@ private fun isNear(issue: KnownIssue, km: Int): Boolean {
 
 @Composable
 private fun RecallCard(r: Recall, open: (String) -> Unit) {
-    Card(Modifier.fillMaxWidth()) {
+    var expanded by rememberSaveable(r.id, r.source) { mutableStateOf(false) }
+    val lines = if (expanded) Int.MAX_VALUE else 4
+    Card(Modifier.fillMaxWidth().clickable { expanded = !expanded }) {
         Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(r.component.ifBlank { r.id }, style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
                 r.date?.let { Text(fmt(it), style = MaterialTheme.typography.labelSmall) }
             }
-            if (r.summary.isNotBlank()) Text(r.summary, style = MaterialTheme.typography.bodyMedium, maxLines = 6)
-            if (r.consequence.isNotBlank()) Text("Posledica: ${r.consequence}", style = MaterialTheme.typography.bodySmall, maxLines = 3)
-            if (r.remedy.isNotBlank()) Text("Popravilo: ${r.remedy}", style = MaterialTheme.typography.bodySmall, maxLines = 3)
+            Text(
+                if (r.source == SafetyGate.SOURCE) "EU odpoklic" else r.source,
+                style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary,
+            )
+            if (r.summary.isNotBlank()) Text(r.summary, style = MaterialTheme.typography.bodyMedium, maxLines = lines)
+            if (r.consequence.isNotBlank()) Text("Posledica: ${r.consequence}", style = MaterialTheme.typography.bodySmall, maxLines = lines)
+            if (r.remedy.isNotBlank()) Text("Ukrep: ${r.remedy}", style = MaterialTheme.typography.bodySmall, maxLines = lines)
+            if (expanded) {
+                if (r.affected.isNotBlank()) Text("Zajeta vozila: ${r.affected}", style = MaterialTheme.typography.bodySmall)
+                if (r.match.isNotBlank()) Text(r.match, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.tertiary)
+            }
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("${r.id} · ${r.source}", style = MaterialTheme.typography.labelSmall, modifier = Modifier.weight(1f))
+                Text(
+                    "${r.id} · ${if (expanded) "tapnite za manj" else "tapnite za podrobnosti"}",
+                    style = MaterialTheme.typography.labelSmall, modifier = Modifier.weight(1f),
+                )
+                if (r.manufacturerUrl.isNotBlank()) TextButton(onClick = { open(r.manufacturerUrl) }) { Text("Proizvajalec") }
                 if (r.url.isNotBlank()) TextButton(onClick = { open(r.url) }) { Text("Vir") }
             }
         }
@@ -160,8 +181,9 @@ private fun RecallCard(r: Recall, open: (String) -> Unit) {
 
 @Composable
 private fun IssueCard(i: KnownIssue, near: Boolean, open: (String) -> Unit) {
+    var expanded by rememberSaveable(i.key) { mutableStateOf(false) }
     val colors = if (near) CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.tertiaryContainer) else CardDefaults.cardColors()
-    Card(Modifier.fillMaxWidth(), colors = colors) {
+    Card(Modifier.fillMaxWidth().clickable { expanded = !expanded }, colors = colors) {
         Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(i.title, style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
@@ -176,7 +198,26 @@ private fun IssueCard(i: KnownIssue, near: Boolean, open: (String) -> Unit) {
                 else -> "Kilometri niso navedeni"
             }
             Text(range + if (near) " · vaše vozilo je v tem območju" else "", style = MaterialTheme.typography.labelMedium)
-            if (i.description.isNotBlank()) Text(i.description, style = MaterialTheme.typography.bodyMedium, maxLines = 6)
+            if (i.description.isNotBlank()) {
+                // The examples below replace the single quote in the description.
+                val text = if (expanded && i.examples.isNotEmpty()) i.description.substringBefore(" Primer:") else i.description
+                Text(text, style = MaterialTheme.typography.bodyMedium, maxLines = if (expanded) Int.MAX_VALUE else 5)
+            }
+            if (expanded && i.examples.isNotEmpty()) {
+                Text("Prijave lastnikov (izvirnik v angleščini):", style = MaterialTheme.typography.labelMedium)
+                i.examples.forEach { e ->
+                    val head = listOfNotNull(
+                        e.km?.let { fmtKm(it) }, e.date?.let { fmt(it) },
+                        "trk".takeIf { e.crash }, "požar".takeIf { e.fire },
+                    ).joinToString(" · ").ifBlank { "km ni naveden" }
+                    Column(Modifier.padding(start = 8.dp, top = 2.dp)) {
+                        Text(head, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
+                        Text(e.text, style = MaterialTheme.typography.bodySmall)
+                    }
+                }
+            } else if (i.examples.isNotEmpty()) {
+                Text("Tapnite za ${i.examples.size} prijave lastnikov", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
+            }
             if (i.fix.isNotBlank()) Text("Popravilo: ${i.fix}", style = MaterialTheme.typography.bodySmall)
             Text(listOfNotNull(i.component.ifBlank { null }, i.source).joinToString(" · "), style = MaterialTheme.typography.labelSmall)
             i.links.take(3).forEach { s ->

@@ -26,8 +26,9 @@ Geslo ključa je v GitHub skrivnosti `SIGNING_PASSWORD`; brez nje CI podpiše z 
 | Podatki s spletnih dekoderjev (vindecoder.pl, VINDecoderz, carVertical, Vincario): stran se odpre v vgrajenem brskalniku, aplikacija sama vpiše VIN, odda obrazec in prevzame rezultat, ko je na strani; oznake prepozna v angleščini, poljščini, nemščini in slovenščini. Rezervno: kopiraj in *Prilepi rezultat* | Vgrajen brskalnik | Ne |
 | Dodatna polja prometnega dovoljenja: oznaka motorja (P.5), emisijski razred (V.9), CO2 (V.7), mase (F.1, F.2, G), kategorija (J), homologacija (K), barva (R), sedeži (S.1), največja hitrost (T) | Prepoznava besedila na telefonu | Ne |
 | Podatki, ki jih brezplačni viri nimajo (oznaka menjalnika, olje, pnevmatike ...) | Claude ali ChatGPT s spletnim iskanjem | API ključ |
-| Odpoklici in tovarniške akcije za model | Spletna baza NHTSA (ZDA), samodejno ob shranjevanju vozila | Ne |
-| Znane težave po kilometrih (pritožbe lastnikov, združene po okvari, z razponom km) | Spletna baza NHTSA (ZDA) | Ne |
+| Evropski odpoklici za model (znamka, model, obdobje izdelave ali številka homologacije iz polja K), z opisom nevarnosti, ukrepom in povezavo na proizvajalca | EU Safety Gate (Evropska komisija); tedenska poročila se shranijo na telefon (~5 MB), nato se prenašajo le novi tedni | Ne |
+| Ameriški odpoklici za model | Spletna baza NHTSA (ZDA), samodejno ob shranjevanju vozila | Ne |
+| Znane težave po kilometrih (pritožbe lastnikov, združene po okvari, z razponom km in primeri prijav) | Spletna baza NHTSA (ZDA) | Ne |
 | Znane težave iz evropskih forumov, TÜV, ADAC, KBA in Safety Gate | Povezave za brskalnik (brezplačno) ali povzetek s Claude/ChatGPT | Ne / API ključ |
 | Opomnik, ko vozilo doseže km, pri katerih se znana težava pogosto pojavi; obvestilo ob novem odpoklicu | Lokalno | Ne |
 | Model, motor, menjalnik iz VIN | Claude s spletnim iskanjem | Anthropic API |
@@ -74,8 +75,9 @@ Geslo ključa je v GitHub skrivnosti `SIGNING_PASSWORD`; brez nje CI podpiše z 
 - Splošni privzeti intervali niso podatki proizvajalca. Za pravilne opomnike zaženite raziskavo ali jih vpišite ročno.
 - Izvoz JSON ne vsebuje skeniranih slik.
 - Kilometrina je ocena; za točne opomnike po km občasno vpišite stanje števca.
-- Brezplačni viri odpoklicev in pritožb (NHTSA) pokrivajo ameriški trg. Modeli, ki tam niso bili prodajani
-  (Škoda, Renault, Peugeot, Opel, Dacia ...), nimajo podatkov; evropske različice imajo lahko druge motorje in akcije.
+- Evropski odpoklici (Safety Gate) zajemajo akcije, ki so jih prijavili nacionalni organi; ujemanje po imenu modela
+  je lahko preširoko (npr. vse generacije modela, kadar obdobje izdelave ni navedeno). Pritožbe lastnikov (NHTSA)
+  pokrivajo ameriški trg: modeli, ki tam niso bili prodajani (Škoda, Renault, Peugeot, Opel, Dacia ...), nimajo pritožb.
   Odpoklic za konkretno vozilo vedno potrdi pooblaščeni servis po VIN.
 - Km iz pritožb so prebrani iz besedila lastnikov (milje pretvorjene v km), zato so razponi okvirni.
 - Evropski forumi, KBA in EU Safety Gate nimajo odprtega API-ja: aplikacija odpre iskanje v brskalniku, samodejni povzetek pa zahteva API ključ.
@@ -93,6 +95,7 @@ carcore/   Čisti Kotlin/JVM (testi brez Androida)
   Vin.kt        Dekodiranje VIN brez povezave (tudi kode modelov VW/Audi/Škoda/Seat/Mercedes)
   Vpic.kt       Brezplačna spletna baza VIN (NHTSA vPIC)
   Nhtsa.kt      Odpoklici in pritožbe lastnikov (NHTSA), združevanje v znane težave po km
+  SafetyGate.kt Evropski odpoklici vozil (EU Safety Gate), predpomnilnik in ujemanje z vozilom
   SafetyLinks.kt Iskanja po forumih, KBA, Safety Gate, TÜV, ADAC
   DecoderText.kt Branje prilepljenega rezultata spletnega dekoderja VIN
   VehicleData.kt Zbiranje podatkov iz VIN: ocene varnosti NHTSA, Wikipedia, usklajevanje virov

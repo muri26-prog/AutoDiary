@@ -178,6 +178,23 @@ data class Recall(
     /** Where it comes from, e.g. "NHTSA (ZDA)" or the AI that found it. */
     val source: String = "",
     val url: String = "",
+    /** Models, production period and type approvals the campaign names. */
+    val affected: String = "",
+    /** Why the app thinks it applies to this vehicle. */
+    val match: String = "",
+    /** The manufacturer's own recall page, when the source names one. */
+    val manufacturerUrl: String = "",
+)
+
+/** One owner's report behind a known fault. */
+@Serializable
+data class IssueExample(
+    val text: String,
+    val km: Int? = null,
+    val date: LocalDate? = null,
+    val crash: Boolean = false,
+    val fire: Boolean = false,
+    val id: String = "",
 )
 
 /** A fault that owners of this model report, ideally with the mileage at which it shows up. */
@@ -195,6 +212,8 @@ data class KnownIssue(
     val fix: String = "",
     val source: String = "",
     val links: List<Source> = emptyList(),
+    /** A few owner reports, preferably with the mileage stated. */
+    val examples: List<IssueExample> = emptyList(),
 ) {
     val key: String get() = "issue-" + (component + "|" + title).lowercase().hashCode().toUInt().toString(16)
 }

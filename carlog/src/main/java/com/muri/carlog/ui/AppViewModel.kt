@@ -17,7 +17,9 @@ import com.muri.carlog.core.ScanResult
 import com.muri.carlog.core.ScheduleResearch
 import com.muri.carlog.core.ServiceRecord
 import com.muri.carlog.core.Vehicle
+import com.muri.carlog.core.GateCache
 import com.muri.carlog.core.NhtsaSafety
+import com.muri.carlog.core.SafetyGate
 import com.muri.carlog.core.OcrParser
 import com.muri.carlog.core.SafetyReport
 import com.muri.carlog.core.VehicleInsights
@@ -31,6 +33,8 @@ import com.muri.carlog.storage.Store
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
@@ -243,7 +247,27 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     private fun safetyYear(v: Vehicle): Int? = v.year ?: v.firstRegistration?.year
 
-    /** Free check (NHTSA recalls and owner complaints), with a progress dialog. */
+    private val gateFile get() = File(getApplication<Application>().filesDir, "safetygate.json")
+
+    /**
+     * EU recalls (Safety Gate, weekly reports cached on the phone) and US recalls and owner
+     * complaints (NHTSA), side by side.
+     */
+    private suspend fun safetyReport(v: Vehicle, year: Int, progress: ((String) -> Unit)? = null): SafetyReport = coroutineScope {
+        val us = async {
+            runCatching { NhtsaSafety.check(v.make, v.model, year) }
+                .getOrElse { SafetyReport(emptyList(), emptyList(), listOf("NHTSA ni dosegljiva: ${it.message}"), 0) }
+        }
+        val cache = withContext(Dispatchers.IO) { GateCache.decode(gateFile.takeIf { it.exists() }?.readText()) }
+        val gate = SafetyGate.check(v, cache, LocalDate.now()) { done, total ->
+            if (done == total || done % 10 == 0) progress?.invoke("Evropski odpoklici (Safety Gate): tedenska poročila $done/$total …")
+        }
+        if (gate.cache !== cache) withContext(Dispatchers.IO) { runCatching { gateFile.writeText(gate.cache.encode()) } }
+        val u = us.await()
+        SafetyReport(gate.recalls + u.recalls, u.issues, gate.notes + u.notes, u.complaintCount)
+    }
+
+    /** Free check (EU Safety Gate and NHTSA), with a progress dialog. */
     fun checkSafety(vehicleId: String) {
         val v = vehicle(vehicleId) ?: return
         val year = safetyYear(v)
@@ -251,10 +275,12 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             error = "Za preverjanje vnesite znamko, model in letnik vozila."
             return
         }
-        runLocal("Preverjam odpoklice in pritožbe lastnikov …") {
-            val report = NhtsaSafety.check(v.make, v.model, year)
+        val first = !gateFile.exists()
+        runLocal(if (first) "Prvič prenašam evropsko bazo odpoklicev (nekaj MB, do 1 minute) …" else "Preverjam odpoklice in pritožbe lastnikov …") {
+            val report = safetyReport(v, year) { busy = it }
             storeSafety(vehicleId, report)
-            message = "Najdeno: ${report.recalls.size} odpoklicev, ${report.issues.size} znanih težav."
+            val eu = report.recalls.count { it.source == SafetyGate.SOURCE }
+            message = "Najdeno: ${report.recalls.size} odpoklicev (EU $eu, ZDA ${report.recalls.size - eu}), ${report.issues.size} znanih težav."
         }
     }
 
@@ -262,20 +288,23 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         val v = vehicle(vehicleId) ?: return
         val year = safetyYear(v) ?: return
         viewModelScope.launch {
-            runCatching { NhtsaSafety.check(v.make, v.model, year) }.getOrNull()?.let { storeSafety(vehicleId, it) }
+            runCatching { safetyReport(v, year) }.getOrNull()?.let { storeSafety(vehicleId, it) }
         }
     }
 
-    /** Replaces what NHTSA returned before; findings of the AI research stay. */
+    private fun isFreeSource(source: String) = source.startsWith("NHTSA") || source == SafetyGate.SOURCE
+    private fun isFreeNote(note: String) = note.startsWith("NHTSA") || note.startsWith("EU Safety Gate")
+
+    /** Replaces what the free databases returned before; findings of the AI research stay. */
     private fun storeSafety(vehicleId: String, report: SafetyReport) {
         val current = vehicle(vehicleId) ?: return
         val old = current.insights
-        val keep = { source: String -> !source.startsWith("NHTSA") }
+        val keep = { source: String -> !isFreeSource(source) }
         val insights = VehicleInsights(
             updated = LocalDate.now(),
             recalls = report.recalls + old?.recalls.orEmpty().filter { keep(it.source) },
             issues = report.issues + old?.issues.orEmpty().filter { keep(it.source) },
-            notes = report.notes + old?.notes.orEmpty().filterNot { it.startsWith("NHTSA") },
+            notes = report.notes + old?.notes.orEmpty().filterNot(::isFreeNote),
             summary = old?.summary.orEmpty(),
             dismissed = old?.dismissed.orEmpty(),
         )
@@ -296,12 +325,12 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             }
             val current = vehicle(vehicleId) ?: return@runAi
             val old = current.insights
-            val fromNhtsa = { source: String -> source.startsWith("NHTSA") }
+            val fromNhtsa = ::isFreeSource
             val insights = VehicleInsights(
                 updated = LocalDate.now(),
                 recalls = old?.recalls.orEmpty().filter { fromNhtsa(it.source) } + result.recalls,
                 issues = old?.issues.orEmpty().filter { fromNhtsa(it.source) } + result.issues,
-                notes = old?.notes.orEmpty().filter { it.startsWith("NHTSA") } +
+                notes = old?.notes.orEmpty().filter(::isFreeNote) +
                     "$aiName: ${result.issues.size} znanih težav, ${result.recalls.size} odpoklicev (${fmt(LocalDate.now())}).",
                 summary = result.summary,
                 dismissed = old?.dismissed.orEmpty(),

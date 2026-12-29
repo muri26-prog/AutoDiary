@@ -20,11 +20,11 @@ internal object Http {
     // Wikipedia asks API clients to identify themselves; nothing about the user is sent.
     private const val AGENT = "AvtoDnevnik/1.0 (Android app; car maintenance log)"
 
-    fun get(url: String): String? {
+    fun get(url: String, accept: String = "application/json"): String? {
         val conn = (URI(url).toURL().openConnection() as HttpURLConnection).apply {
             connectTimeout = 15_000
             readTimeout = 25_000
-            setRequestProperty("Accept", "application/json")
+            setRequestProperty("Accept", accept)
             setRequestProperty("User-Agent", AGENT)
         }
         try {
