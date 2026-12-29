@@ -30,14 +30,6 @@ jobs:
       - name: Unit tests
         run: ./gradlew --no-daemon testDebugUnitTest :carcore:test
 
-      - name: Picture download check (temporary)
-        continue-on-error: true
-        run: |
-          U="https://upload.wikimedia.org/wikipedia/commons/thumb/6/6d/2018_Ford_Focus_Titanium_X_1.0.jpg/960px-2018_Ford_Focus_Titanium_X_1.0.jpg"
-          for A in "okhttp/4.12.0" "AvtoDnevnik/1.0 (Android app; car maintenance log)"; do
-            echo "PICCHECK $A -> $(curl -s -o /dev/null -w '%{http_code} %{content_type} %{size_download}' -A "$A" "$U")"
-          done
-
       # Screenshots of the main screens, rendered by the Robolectric tests above (carlog/build/screenshots).
       - name: Publish screenshots
         if: always() && github.event_name != 'pull_request'
