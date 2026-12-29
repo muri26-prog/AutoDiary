@@ -204,8 +204,8 @@ class OcrParserTest {
             DDV: 22,00%   od: 676,75   148,89
             Skupaj EUR:   825,64
             Za plačilo EUR:   Gotovina preko blagajne   825,64
-            ZOI a2bd4ad8dfed206c3214f88e998f27c2
-            EOR f8093fc1-cc8c-4bf1-a55f-351abc56662a
+            ZOI 0123456789abcdef0123456789abcdef
+            EOR 00000000-1111-2222-3333-444444444444
             Blagajnik: (1) JANEZ NOVAK
             1/2
             DELO

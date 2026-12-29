@@ -30,6 +30,7 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Build
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Refresh
@@ -48,7 +49,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Tab
-import androidx.compose.material3.TabRow
+import androidx.compose.material3.ScrollableTabRow
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
@@ -74,6 +75,8 @@ import com.muri.carlog.core.Status
 import com.muri.carlog.core.Vehicle
 import com.muri.carlog.core.fmt
 import com.muri.carlog.core.fmtKm
+import com.muri.carlog.core.ObdAnalysis
+import com.muri.carlog.core.ReminderGroup
 import java.time.LocalDate
 import java.time.ZoneId
 import com.muri.carlog.core.tr
@@ -113,16 +116,18 @@ fun VehicleDetailScreen(vm: AppViewModel, vehicle: Vehicle, initialTab: Int = 0)
         AppDialogs(vm)
         Column(Modifier.fillMaxSize().padding(padding)) {
             VehicleHeader(vm, vehicle)
-            TabRow(selectedTabIndex = tab, containerColor = MaterialTheme.colorScheme.surface) {
+            ScrollableTabRow(selectedTabIndex = tab, containerColor = MaterialTheme.colorScheme.surface, edgePadding = 8.dp) {
                 Tab(selected = tab == 0, onClick = { tab = 0 }, text = { Text(tr("Stanje")) })
                 Tab(selected = tab == 1, onClick = { tab = 1 }, text = { Text(tr("Zgodovina")) })
                 Tab(selected = tab == 2, onClick = { tab = 2 }, text = { Text(tr("Težave")) })
-                Tab(selected = tab == 3, onClick = { tab = 3 }, text = { Text(tr("Podatki")) })
+                Tab(selected = tab == 3, onClick = { tab = 3 }, text = { Text(tr("Diagnostika")) })
+                Tab(selected = tab == 4, onClick = { tab = 4 }, text = { Text(tr("Podatki")) })
             }
             when (tab) {
                 0 -> RemindersTab(vm, vehicle)
                 1 -> HistoryTab(vm, vehicle)
                 2 -> IssuesTab(vm, vehicle)
+                3 -> DiagnosticsTab(vm, vehicle)
                 else -> DataTab(vm, vehicle)
             }
         }
@@ -174,15 +179,14 @@ private fun VehicleHeader(vm: AppViewModel, vehicle: Vehicle) {
 
 @Composable
 private fun RemindersTab(vm: AppViewModel, vehicle: Vehicle) {
-    val reminders = vm.reminders(vehicle)
+    val all = vm.allReminders(vehicle)
     val records = vm.records(vehicle.id)
     val km = ReminderEngine.estimateKm(vehicle, records, LocalDate.now())
-    var showAll by rememberSaveable { mutableStateOf(false) }
-    val shown = if (showAll) reminders else reminders.filter { it.status != Status.OK && it.status != Status.UNKNOWN }
+    val visible = ReminderEngine.visible(vehicle, all)
+    val hidden = all - visible.toSet()
+    var showHidden by rememberSaveable { mutableStateOf(false) }
+    val byGroup = visible.groupBy { ReminderEngine.groupOf(it) }
     LazyColumn(contentPadding = PaddingValues(16.dp, 12.dp, 16.dp, 96.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        item { KmCard(vm, vehicle, km?.km, km?.kmPerDay) }
-        item { ObdEntryCard(vm.obdReports(vehicle.id).firstOrNull()) { vm.openObd(vehicle.id) } }
-        item { InsuranceEntryCard(vehicle) { vm.openInsurance(vehicle.id) } }
         if (records.isEmpty()) {
             item {
                 AppCard(color = MaterialTheme.colorScheme.tertiaryContainer) {
@@ -197,7 +201,7 @@ private fun RemindersTab(vm: AppViewModel, vehicle: Vehicle) {
                 }
             }
         }
-        if (shown.isEmpty()) {
+        if (visible.none { it.status == Status.OVERDUE || it.status == Status.DUE_SOON }) {
             item {
                 AppCard {
                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -211,20 +215,83 @@ private fun RemindersTab(vm: AppViewModel, vehicle: Vehicle) {
                 }
             }
         }
-        items(shown, key = { it.key }) { r ->
-            val insight = r.key.startsWith("issue-") || r.key.startsWith("recalls-")
-            val category = r.category.takeUnless { insight }
-            ReminderCard(
-                r, vehicle,
-                onChecked = if (insight) { { vm.dismissInsight(vehicle.id, r.key) } } else null,
-                history = category?.let { c -> records.flatMap { rec -> rec.items.filter { it.category == c }.map { rec to it } } }.orEmpty(),
-                onOpenRecord = { vm.open(Screen.RecordDetail(it)) },
-                onAdd = category?.let { c -> { vm.startRecordEdit(vehicle.id, null, c) } },
-            )
+        for (group in ReminderGroup.entries) {
+            val list = byGroup[group].orEmpty()
+            // Kilometres and insurance always have their own card; the other sections only when they hold something.
+            if (list.isEmpty() && group != ReminderGroup.KM && group != ReminderGroup.PAPERS) continue
+            item(key = "head-${group.name}") { SectionTitle(group.label, list.count { it.status == Status.OVERDUE || it.status == Status.DUE_SOON }) }
+            when (group) {
+                ReminderGroup.KM -> item(key = "km-card") { KmCard(vm, vehicle, km?.km, km?.kmPerDay) }
+                ReminderGroup.PAPERS -> item(key = "insurance-card") { InsuranceEntryCard(vehicle) { vm.openInsurance(vehicle.id) } }
+                else -> Unit
+            }
+            items(list, key = { it.key }) { r ->
+                val insight = r.key.startsWith("issue-") || r.key.startsWith("recalls-")
+                val category = r.category.takeUnless { insight }
+                ReminderCard(
+                    r, vehicle,
+                    onChecked = if (insight) { { vm.dismissInsight(vehicle.id, r.key) } } else null,
+                    onHide = if (insight) null else { { vm.setReminderHidden(vehicle.id, ReminderEngine.hideKey(r), true) } },
+                    history = category?.let { c -> records.flatMap { rec -> rec.items.filter { it.category == c }.map { rec to it } } }.orEmpty(),
+                    onOpenRecord = { vm.open(Screen.RecordDetail(it)) },
+                    onAdd = category?.let { c -> { vm.startRecordEdit(vehicle.id, null, c) } },
+                )
+            }
         }
+        if (hidden.isNotEmpty()) {
+            item(key = "hidden-toggle") {
+                TextButton(onClick = { showHidden = !showHidden }) {
+                    Text(if (showHidden) tr("Skrij seznam skritih opravil") else tr("Skrita opravila ({0})", hidden.size))
+                }
+            }
+            if (showHidden) {
+                items(hidden, key = { "hidden-" + it.key }) { r ->
+                    AppCard {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Icon(r.category.icon(), null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(20.dp))
+                            Spacer(Modifier.width(12.dp))
+                            Column(Modifier.weight(1f)) {
+                                Text(r.title, style = MaterialTheme.typography.titleSmall)
+                                Text(ReminderEngine.groupOf(r).label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
+                            TextButton(onClick = { vm.setReminderHidden(vehicle.id, ReminderEngine.hideKey(r), false) }) { Text(tr("Pokaži znova")) }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+/** A section heading of the Status tab, with how many of its items need attention. */
+@Composable
+private fun SectionTitle(text: String, attention: Int) {
+    Row(Modifier.fillMaxWidth().padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+        Text(text, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary, modifier = Modifier.weight(1f))
+        if (attention > 0) InfoPill(tr("{0} za pozornost", attention))
+    }
+}
+
+/** The Diagnostics tab: the last OBD reading and the way into the full OBD screen. */
+@Composable
+private fun DiagnosticsTab(vm: AppViewModel, vehicle: Vehicle) {
+    val reports = vm.obdReports(vehicle.id)
+    LazyColumn(contentPadding = PaddingValues(16.dp, 12.dp, 16.dp, 96.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        item { ObdEntryCard(reports.firstOrNull()) { vm.openObd(vehicle.id) } }
         item {
-            TextButton(onClick = { showAll = !showAll }) {
-                Text(if (showAll) tr("Prikaži samo opravila, ki zahtevajo pozornost") else tr("Prikaži vse (tudi v redu in brez podatkov)"))
+            Button(onClick = { vm.openObd(vehicle.id) }, modifier = Modifier.fillMaxWidth()) {
+                Text(if (reports.isEmpty()) tr("Poveži vmesnik OBD") else tr("Odpri diagnostiko"))
+            }
+        }
+        if (reports.size > 1) {
+            item { SectionTitle(tr("Prejšnja branja"), 0) }
+            items(reports.drop(1).take(20), key = { it.id }) { r ->
+                AppCard(onClick = { vm.openObd(vehicle.id) }) {
+                    Column {
+                        Text(fmt(r.date) + (r.odometerKm?.let { " · " + fmtKm(it) } ?: ""), style = MaterialTheme.typography.titleSmall)
+                        Text(ObdAnalysis.summary(r), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                }
             }
         }
     }
@@ -260,6 +327,8 @@ private fun ReminderCard(
     r: Reminder,
     vehicle: Vehicle,
     onChecked: (() -> Unit)? = null,
+    /** Hides this reminder; it is then listed under "Skrita opravila". */
+    onHide: (() -> Unit)? = null,
     /** Earlier entries of this work, newest first: the record and the item for this category. */
     history: List<Pair<ServiceRecord, ServiceItem>> = emptyList(),
     onOpenRecord: (String) -> Unit = {},
@@ -281,8 +350,8 @@ private fun ReminderCard(
                 Text(r.detail, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 val due = r.dueDate
                 val showCalendar = due != null && r.status != Status.UNKNOWN
-                if (showCalendar || onChecked != null) {
-                    Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                if (showCalendar || onChecked != null || onHide != null) {
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                         if (showCalendar && due != null) {
                             TextButton(onClick = { addToCalendar(context, "${vehicle.title}: ${r.title}", r.detail, due) }, contentPadding = PaddingValues(horizontal = 0.dp)) {
                                 Icon(Icons.Default.DateRange, null, Modifier.size(18.dp))
@@ -295,6 +364,13 @@ private fun ReminderCard(
                                 Icon(Icons.Default.Check, null, Modifier.size(18.dp))
                                 Spacer(Modifier.width(6.dp))
                                 Text(tr("Preverjeno, skrij"))
+                            }
+                        }
+                        if (onHide != null) {
+                            TextButton(onClick = onHide) {
+                                Icon(Icons.Default.Close, null, Modifier.size(18.dp))
+                                Spacer(Modifier.width(6.dp))
+                                Text(tr("Skrij"))
                             }
                         }
                     }

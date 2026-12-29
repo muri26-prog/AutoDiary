@@ -106,6 +106,8 @@ data class Vehicle(
     /** Everything collected about the car from its VIN, documents and free databases. */
     val profile: VehicleProfile? = null,
     val notes: String = "",
+    /** Reminders the owner does not want to see, by [ReminderEngine.hideKey]. */
+    val hiddenReminders: List<String> = emptyList(),
 ) {
     val title: String
         get() = listOf(make, model).filter { it.isNotBlank() }.joinToString(" ").ifBlank { tr("Vozilo") }

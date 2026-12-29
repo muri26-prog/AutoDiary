@@ -136,6 +136,8 @@ Vse izdaje: https://github.com/muri26-prog/AutoDiary/releases/tag/latest
 3. Zavihek **Stanje** pokaže, kaj je zapadlo ali bo kmalu na vrsti. Iz zapisov aplikacija oceni letno kilometrino
    in napove, kdaj bo dosežen interval po km. Stanje števca občasno vpišite ročno.
    Pri avtih, starejših od 8 let, ni opomnika "redni servis"; olje, filtri, jermeni in ostala dela imajo svoje.
+   Zavihek je razdeljen na Kilometri, Servis in vzdrževanje, Zavarovanje in registracija ter Odpoklici in znane težave.
+   **Skrij** odstrani opomnik, ki ga ne potrebujete; najdete ga pod **Skrita opravila**, kjer ga **Pokaži znova** vrne.
 4. Zavihek **Težave → Preveri brezplačno** poišče odpoklice in znane težave. Kartico tapnite za podrobnosti.
    Prvo preverjanje prenese evropsko bazo (približno 5 MB, do 1 minute), naslednja prenesejo le nove tedne.
 5. Zavihek **Podatki** prikaže vse zbrane podatke o vozilu po virih. **Servisni intervali** se lahko spremenijo ročno
@@ -144,7 +146,7 @@ Vse izdaje: https://github.com/muri26-prog/AutoDiary/releases/tag/latest
    in, če jih imate, pogoje, ali izberite PDF. Preverite kritja in franšizo ter tapnite **Shrani polico**.
    Ob nesreči kartico odprite znova: **Ali me polica krije?** pokaže, katero kritje plača, gumba pa pokličeta asistenco ali prijavo škode.
    Preverjanje je informativno; odloči zavarovalnica.
-7. **Diagnostika OBD**:
+7. **Diagnostika OBD** (zavihek **Diagnostika** pri vozilu):
    - V **Nastavitve → Vmesnik OBD** izberite model vmesnika, nato **Izberi** in napravo Bluetooth (ali vpišite naslov Wi-Fi).
      Klasične vmesnike Bluetooth najprej seznanite v nastavitvah telefona, vmesnike Bluetooth LE aplikacija poišče sama.
    - Vmesnik vtaknite v vtičnico OBD (običajno pod volanom) in vklopite kontakt.

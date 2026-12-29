@@ -221,7 +221,9 @@ class ScreenshotTest {
 
     @Test fun issues() = shoot("04_tezave", sample) { VehicleDetailScreen(it, octavia, initialTab = 2) }
 
-    @Test fun data() = shoot("05_podatki", sample) { VehicleDetailScreen(it, octavia, initialTab = 3) }
+    @Test fun diagnostics() = shoot("16_diagnostika", sample) { VehicleDetailScreen(it, octavia, initialTab = 3) }
+
+    @Test fun data() = shoot("05_podatki", sample) { VehicleDetailScreen(it, octavia, initialTab = 4) }
 
     @Test fun vehicleForm() = shoot("06_uredi_vozilo", sample, { it.startVehicleEdit("octavia") }) { VehicleEditScreen(it, it.vehicleDraft!!) }
 

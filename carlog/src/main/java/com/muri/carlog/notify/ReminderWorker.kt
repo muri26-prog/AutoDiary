@@ -45,7 +45,7 @@ class ReminderWorker(context: Context, params: WorkerParameters) : CoroutineWork
         val seen = mutableSetOf<String>()
 
         for (vehicle in data.vehicles) {
-            val due = ReminderEngine.reminders(vehicle, data.records, today, settings)
+            val due = ReminderEngine.visible(vehicle, ReminderEngine.reminders(vehicle, data.records, today, settings))
                 .filter { it.status == Status.OVERDUE || it.status == Status.DUE_SOON || isInsight(it.key) }
             val fresh = due.filter { r ->
                 val key = "${vehicle.id}/${r.key}"

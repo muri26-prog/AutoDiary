@@ -50,7 +50,41 @@ data class KmEstimate(
     }
 }
 
+/** Sections of the Status tab. */
+enum class ReminderGroup(private val sl: String) {
+    KM(N("Kilometri")),
+    SERVICE(N("Servis in vzdrževanje")),
+    PAPERS(N("Zavarovanje in registracija")),
+    ISSUES(N("Odpoklici in znane težave"));
+
+    val label: String get() = tr(sl)
+}
+
 object ReminderEngine {
+
+    /** The section a reminder belongs to. */
+    fun groupOf(r: Reminder): ReminderGroup = when {
+        r.key.startsWith("km-") -> ReminderGroup.KM
+        r.key == "registration" || r.key == "insurance" -> ReminderGroup.PAPERS
+        r.key.startsWith("issue-") || r.key.startsWith("recalls-") -> ReminderGroup.ISSUES
+        else -> ReminderGroup.SERVICE
+    }
+
+    /**
+     * What is remembered when the owner hides a reminder: the kind of reminder, not this year's or
+     * this record's copy of it, so a hidden tyre change or next service stays hidden.
+     */
+    fun hideKey(r: Reminder): String = when {
+        r.key.startsWith("next-service-") -> "next-service"
+        r.key.startsWith("tyres-winter-") -> "tyres-winter"
+        r.key.startsWith("tyres-summer-") -> "tyres-summer"
+        else -> r.key
+    }
+
+    /** The reminders the owner has not hidden. */
+    fun visible(vehicle: Vehicle, reminders: List<Reminder>): List<Reminder> =
+        if (vehicle.hiddenReminders.isEmpty()) reminders else reminders.filter { hideKey(it) !in vehicle.hiddenReminders }
+
 
     fun estimateKm(vehicle: Vehicle, records: List<ServiceRecord>, today: LocalDate): KmEstimate? {
         val points = buildList {

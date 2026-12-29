@@ -136,6 +136,8 @@ All releases: https://github.com/muri26-prog/AutoDiary/releases/tag/latest
 3. The **Status** tab shows what is overdue or due soon. From the records the app estimates the yearly mileage
    and predicts when a km interval will be reached. Enter the odometer reading by hand now and then.
    For cars older than 8 years there is no "regular service" reminder; oil, filters, belts and the other jobs keep theirs.
+   The tab is split into Kilometres, Service and maintenance, Insurance and registration, and Recalls and known issues.
+   **Hide** removes a reminder you do not need; it is listed under **Hidden items**, where **Show again** brings it back.
 4. **Issues → Check for free** finds recalls and known issues. Tap a card for details.
    The first check downloads the European database (about 5 MB, up to 1 minute); later checks fetch only new weeks.
 5. The **Data** tab shows all collected vehicle data by source. **Service intervals** can be changed by hand
@@ -144,7 +146,7 @@ All releases: https://github.com/muri26-prog/AutoDiary/releases/tag/latest
    and, if you have them, the terms, or choose the PDF. Check the covers and the excess and tap **Save policy**.
    After an accident open the card again: **Am I covered?** shows which cover pays, and the buttons call assistance or report the claim.
    The check is for information only; the insurer decides.
-7. **OBD diagnostics**:
+7. **OBD diagnostics** (the **Diagnostics** tab of the vehicle):
    - In **Settings → OBD adapter** choose the adapter model, then **Choose** and the Bluetooth device (or enter the Wi-Fi address).
      Pair classic Bluetooth adapters in the phone's settings first; the app finds Bluetooth LE adapters itself.
    - Plug the adapter into the OBD socket (usually under the steering wheel) and switch on the ignition.

@@ -922,6 +922,7 @@ Pri pooblaščenem servisu po VIN preverite, ali so bili opravljeni ({0}). Podro
 Pri tem modelu se pogosto pojavi pri {0} (vir: {1}). Ob naslednjem servisu naj preverijo.	On this model it often appears at {0} (source: {1}). Have it checked at the next service.	Bei diesem Modell tritt es oft bei {0} auf (Quelle: {1}). Beim nächsten Service prüfen lassen.	En este modelo suele aparecer a los {0} (fuente: {1}). Que lo revisen en el próximo mantenimiento.
 Priporočilo servisa	Workshop recommendation	Empfehlung der Werkstatt	Recomendación del taller
 Registracija in tehnični pregled	Registration and roadworthiness test	Zulassung und Hauptuntersuchung	Matriculación e inspección técnica
+Servis in vzdrževanje	Service and maintenance	Service und Wartung	Servicio y mantenimiento
 Servis: {0}	Service: {0}	Service: {0}	Mantenimiento: {0}
 Vnesite stanje kilometrov	Enter the mileage	Kilometerstand eingeben	Introduzca el kilometraje
 Zadnja menjava na letne: {0}.	Last change to summer tyres: {0}.	Letzter Wechsel auf Sommerreifen: {0}.	Último cambio a neumáticos de verano: {0}.
@@ -929,6 +930,7 @@ Zadnji vpis: {0} ({1}). Ocena danes: {2}. Opomniki po km so točni le s svežim 
 Zadnjič: {0}	Last: {0}	Zuletzt: {0}	Última vez: {0}
 Zapadlo	Overdue	Überfällig	Vencido
 Zavarovanje (AO / kasko)	Insurance (liability / comprehensive)	Versicherung (Haftpflicht / Kasko)	Seguro (obligatorio / todo riesgo)
+Zavarovanje in registracija	Insurance and registration	Versicherung und Zulassung	Seguro y matriculación
 Zimska oprema je obvezna od 15. 11. do 15. 3. (v zimskih razmerah).	Winter equipment is mandatory from 15 November to 15 March (in winter conditions).	Winterausrüstung ist vom 15. November bis 15. März Pflicht (bei winterlichen Verhältnissen).	El equipamiento de invierno es obligatorio del 15 de noviembre al 15 de marzo (en condiciones invernales).
 Znana težava: {0}	Known issue: {0}	Bekanntes Problem: {0}	Problema conocido: {0}
 danes	today	heute	hoy
@@ -1055,6 +1057,7 @@ pravilna	correct	korrekt	correcto
 se ne ujema (preverite VIN)	does not match (check the VIN)	stimmt nicht (FIN prüfen)	no coincide (compruebe el VIN)
 {0}/5 zvezdic	{0}/5 stars	{0}/5 Sterne	{0}/5 estrellas
  · približno {0} na leto	 · about {0} per year	 · etwa {0} pro Jahr	 · unos {0} al año
+Diagnostika	Diagnostics	Diagnose	Diagnóstico
 Dodaj vnos	Add entry	Eintrag hinzufügen	Añadir entrada
 Letnik	Year	Baujahr	Año
 Moč	Power	Leistung	Potencia
@@ -1066,10 +1069,12 @@ Nobeno opravilo ni zapadlo ali kmalu na vrsti.	Nothing is overdue or due soon.	N
 Nov vnos	New entry	Neuer Eintrag	Nueva entrada
 Novo stanje	New reading	Neuer Stand	Nuevo kilometraje
 Ocena danes: {0}	Estimate today: {0}	Schätzung heute: {0}	Estimación hoy: {0}
+Odpri diagnostiko	Open diagnostics	Diagnose öffnen	Abrir diagnóstico
 Podatki	Data	Daten	Datos
+Pokaži znova	Show again	Wieder anzeigen	Mostrar de nuevo
+Poveži vmesnik OBD	Connect an OBD adapter	OBD-Adapter verbinden	Conectar un adaptador OBD
+Prejšnja branja	Earlier readings	Frühere Messungen	Lecturas anteriores
 Preverjeno, skrij	Checked, hide	Geprüft, ausblenden	Revisado, ocultar
-Prikaži samo opravila, ki zahtevajo pozornost	Show only items that need attention	Nur Punkte anzeigen, die Aufmerksamkeit brauchen	Mostrar solo lo que requiere atención
-Prikaži vse (tudi v redu in brez podatkov)	Show all (including OK and no data)	Alle anzeigen (auch in Ordnung und ohne Daten)	Mostrar todo (también correcto y sin datos)
 Prostornina	Displacement	Hubraum	Cilindrada
 Raziskaj s {0}	Research with {0}	Mit {0} recherchieren	Investigar con {0}
 Raziskaj znova	Research again	Erneut recherchieren	Investigar de nuevo
@@ -1078,6 +1083,9 @@ Različica	Variant	Variante	Versión
 Ročni vnos	Manual entry	Manuelle Eingabe	Entrada manual
 Shrani	Save	Speichern	Guardar
 Skeniraj servisni nalog / račun	Scan service order / invoice	Werkstattauftrag / Rechnung scannen	Escanear orden de trabajo / factura
+Skrij	Hide	Ausblenden	Ocultar
+Skrij seznam skritih opravil	Close the list of hidden items	Liste der ausgeblendeten Einträge schließen	Cerrar la lista de elementos ocultos
+Skrita opravila ({0})	Hidden items ({0})	Ausgeblendete Einträge ({0})	Elementos ocultos ({0})
 Stanje	Status	Status	Estado
 Stroški skupaj	Total costs	Gesamtkosten	Costes totales
 Tapnite "Nov vnos" in slikajte servisni nalog, račun vulkanizerja ali zapisnik tehničnega pregleda.	Tap "New entry" and photograph a service order, a tyre shop invoice or a roadworthiness test report.	Tippen Sie auf „Neuer Eintrag“ und fotografieren Sie einen Werkstattauftrag, eine Reifenrechnung oder einen HU-Bericht.	Toque «Nueva entrada» y fotografíe una orden de trabajo, una factura del taller de neumáticos o un informe de la ITV.
@@ -1116,6 +1124,7 @@ zapisov	records	Einträge	registros
 {0} ccm	{0} cc	{0} cm³	{0} cc
 {0} kW ({1} KM)	{0} kW ({1} hp)	{0} kW ({1} PS)	{0} kW ({1} CV)
 {0} stran dokumenta|{0} strani dokumenta|{0} strani dokumenta|{0} strani dokumenta	{0} document page|{0} document pages	{0} Dokumentseite|{0} Dokumentseiten	{0} página del documento|{0} páginas del documento
+{0} za pozornost	{0} need attention	{0} zu beachten	{0} requieren atención
 Še ni servisnih zapisov. Tapnite "Nov vnos" in slikajte zadnji servisni nalog ali račun, da se izračunajo naslednji roki.	No service records yet. Tap "New entry" and photograph your last service order or invoice so the next dates can be calculated.	Noch keine Serviceeinträge. Tippen Sie auf „Neuer Eintrag“ und fotografieren Sie den letzten Werkstattauftrag oder die letzte Rechnung, damit die nächsten Termine berechnet werden.	Aún no hay registros de mantenimiento. Toque «Nueva entrada» y fotografíe la última orden de trabajo o factura para que se calculen las próximas fechas.
 Še ni zapisov	No records yet	Noch keine Einträge	Aún no hay registros
 še {0} del	{0} more items	noch {0} Arbeiten	{0} trabajos más

@@ -115,4 +115,20 @@ class RemindersTest {
         assertTrue(Category.SERVICE in keys(chosen))
     }
 
+
+    @Test
+    fun hiddenRemindersAndGroups() {
+        val today = LocalDate.of(2026, 12, 29)
+        val car = Vehicle(id = "c", make = "Ford", firstRegistration = LocalDate.of(2022, 5, 1), insuranceExpiry = today.plusDays(10))
+        val all = ReminderEngine.reminders(car, emptyList(), today)
+        val insurance = all.first { it.key == "insurance" }
+        assertEquals(ReminderGroup.PAPERS, ReminderEngine.groupOf(insurance))
+        assertEquals(ReminderGroup.SERVICE, ReminderEngine.groupOf(all.first { it.category == Category.OIL }))
+        assertEquals(ReminderGroup.KM, ReminderEngine.groupOf(all.first { it.key == "km-missing" }))
+        val hidden = car.copy(hiddenReminders = listOf("insurance", "interval-OIL"))
+        val visible = ReminderEngine.visible(hidden, all)
+        assertTrue(visible.none { it.key == "insurance" || it.category == Category.OIL })
+        assertEquals(all.size - 2, visible.size)
+    }
+
 }

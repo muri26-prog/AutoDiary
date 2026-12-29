@@ -230,7 +230,18 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     fun vehicle(id: String): Vehicle? = data.vehicles.firstOrNull { it.id == id }
     fun record(id: String): ServiceRecord? = data.records.firstOrNull { it.id == id }
     fun records(vehicleId: String): List<ServiceRecord> = data.recordsFor(vehicleId)
-    fun reminders(vehicle: Vehicle) = ReminderEngine.reminders(vehicle, data.records, LocalDate.now(), reminderSettings)
+    /** Reminders the owner has not hidden: header counts, list badges. */
+    fun reminders(vehicle: Vehicle) = ReminderEngine.visible(vehicle, allReminders(vehicle))
+
+    /** Every reminder, hidden ones included (the Status tab lists those apart). */
+    fun allReminders(vehicle: Vehicle) = ReminderEngine.reminders(vehicle, data.records, LocalDate.now(), reminderSettings)
+
+    /** Hides a reminder for good, or shows it again. */
+    fun setReminderHidden(vehicleId: String, hideKey: String, hidden: Boolean) {
+        val v = vehicle(vehicleId) ?: return
+        val keys = if (hidden) (v.hiddenReminders + hideKey).distinct() else v.hiddenReminders - hideKey
+        commit(data.copy(vehicles = data.vehicles.map { if (it.id == vehicleId) v.copy(hiddenReminders = keys) else it }))
+    }
 
     private fun commit(newData: AppData) {
         data = newData
