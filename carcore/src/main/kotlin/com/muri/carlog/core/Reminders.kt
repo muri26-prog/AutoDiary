@@ -83,7 +83,7 @@ object ReminderEngine {
         val out = mutableListOf<Reminder>()
 
         for (category in Category.entries) {
-            val interval = vehicle.intervalFor(category) ?: continue
+            val interval = vehicle.intervalFor(category, today) ?: continue
             out += intervalReminder(vehicle, category, interval, records, km, today, settings)
         }
 

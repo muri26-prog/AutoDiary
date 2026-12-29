@@ -100,4 +100,19 @@ class RemindersTest {
         val back = AppData.decode(data.encode())
         assertEquals(data, back)
     }
+
+    @Test
+    fun noRegularServiceForCarsOlderThanEightYears() {
+        val today = LocalDate.of(2026, 12, 29)
+        val old = Vehicle(id = "old", make = "Ford", model = "S-Max", firstRegistration = LocalDate.of(2012, 5, 1))
+        val young = old.copy(id = "young", firstRegistration = LocalDate.of(2022, 5, 1))
+        fun keys(v: Vehicle) = ReminderEngine.reminders(v, emptyList(), today).mapNotNull { it.category }
+        assertTrue(Category.SERVICE !in keys(old))
+        assertTrue(Category.OIL in keys(old))
+        assertTrue(Category.SERVICE in keys(young))
+        // An interval the owner sets by hand still applies.
+        val chosen = old.copy(intervals = mapOf(Category.SERVICE to IntervalSetting(km = 20_000, months = 12, source = "ročno")))
+        assertTrue(Category.SERVICE in keys(chosen))
+    }
+
 }

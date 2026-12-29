@@ -135,6 +135,7 @@ All releases: https://github.com/muri26-prog/AutoDiary/releases/tag/latest
    **Read on the phone (free)** or **Read with Claude/ChatGPT**. Check the data and tap **Save to history**.
 3. The **Status** tab shows what is overdue or due soon. From the records the app estimates the yearly mileage
    and predicts when a km interval will be reached. Enter the odometer reading by hand now and then.
+   For cars older than 8 years there is no "regular service" reminder; oil, filters, belts and the other jobs keep theirs.
 4. **Issues → Check for free** finds recalls and known issues. Tap a card for details.
    The first check downloads the European database (about 5 MB, up to 1 minute); later checks fetch only new weeks.
 5. The **Data** tab shows all collected vehicle data by source. **Service intervals** can be changed by hand

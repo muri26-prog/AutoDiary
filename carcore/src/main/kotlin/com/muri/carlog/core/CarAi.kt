@@ -379,12 +379,16 @@ class CarAi(private val backend: LlmBackend) {
             - Read the WHOLE document, every page, and list EVERY printed line of work, parts, labour,
               consumables and fees as its own item, in the order printed. Never drop a line because it
               fits no category: repair parts (control arms, bearings, hoses, sensors ...) are REPAIR,
-              labour, consumables and fees that belong to no single job are OTHER. The same category may
+              labour (hours of work, "delo", "servisna ura", "Arbeitszeit", "mano de obra") is LABOUR,
+              consumables and fees that belong to no single job are OTHER. An item printed on two or three
+              rows (description, then part number, price with VAT and discount below) is ONE item; put the
+              part number in part_number and the quantity with its unit ("5 l", "2 h"). The same category may
               appear several times (pads and discs are two BRAKES_REAR items). Add SERVICE once for an
               inspection/"redni servis" or a manufacturer service package.
             - Handwritten additions are part of the document: a handwritten labour line ("delo 3h 105,00")
-              is an item. If a printed total is crossed out or a handwritten amount to pay is added, set
-              total_cost to the amount actually paid and explain it in notes.
+              is an item (LABOUR). The total is then the printed total plus the handwritten work; if a
+              handwritten amount to pay is added (or a total crossed out), set total_cost to the amount
+              actually paid and explain it in notes.
             - Seasonal tyre swap: TYRES_WINTER when winter tyres were fitted, TYRES_SUMMER when summer
               tyres were fitted. New tyres bought: TYRES_NEW (put size, brand and DOT in description).
             - Only list work that WAS done. Work the workshop recommends for later ("priporočamo",

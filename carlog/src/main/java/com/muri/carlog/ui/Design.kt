@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Build
+import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.DateRange
@@ -68,6 +69,7 @@ fun Category?.icon(): ImageVector = when (this) {
     Category.INSPECTION -> Icons.Default.Search
     Category.TYRES_WINTER, Category.TYRES_SUMMER, Category.TYRES_NEW, Category.ALIGNMENT -> Icons.Default.Refresh
     Category.REPAIR -> Icons.Default.Warning
+    Category.LABOUR -> Icons.Default.Person
     null -> Icons.Default.DateRange
     else -> Icons.Default.Build
 }

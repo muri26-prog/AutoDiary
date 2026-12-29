@@ -265,6 +265,7 @@ velja do {0}	valid until {0}	gültig bis {0}	válida hasta {0}
 Škodo čim prej prijavite zavarovalnici{0}; rok je v pogojih police.	Report the claim to the insurer as soon as possible{0}; the deadline is in the policy terms.	Melden Sie den Schaden so bald wie möglich Ihrem Versicherer{0}; die Frist steht in den Bedingungen.	Declare el siniestro a la aseguradora lo antes posible{0}; el plazo figura en las condiciones de la póliza.
 Številka police	Policy number	Policennummer	Número de póliza
 še {0} dan|še {0} dni|še {0} dni|še {0} dni	{0} day left|{0} days left	noch {0} Tag|noch {0} Tage	queda {0} día|quedan {0} días
+Izklopljeno, ker je vozilo starejše od {0} let. Olje, filtri in ostala dela imajo svoje opomnike.	Off because the vehicle is older than {0} years. Oil, filters and the other jobs have their own reminders.	Aus, weil das Fahrzeug älter als {0} Jahre ist. Öl, Filter und die übrigen Arbeiten haben eigene Erinnerungen.	Desactivado porque el vehículo tiene más de {0} años. El aceite, los filtros y los demás trabajos tienen sus propios recordatorios.
 Kilometri	Kilometres	Kilometer	Kilómetros
 Meseci	Months	Monate	Meses
 Poišči intervale proizvajalca ({0})	Find the manufacturer's intervals ({0})	Herstellerintervalle suchen ({0})	Buscar los intervalos del fabricante ({0})
@@ -311,6 +312,7 @@ trk	crash	Unfall	accidente
 ChatGPT ni dokončal odgovora (omejitev dolžine). Poskusite znova.	ChatGPT did not finish the answer (length limit). Try again.	ChatGPT hat die Antwort nicht beendet (Längenlimit). Versuchen Sie es erneut.	ChatGPT no terminó la respuesta (límite de longitud). Inténtelo de nuevo.
 Claude je zahtevo zavrnil.	Claude refused the request.	Claude hat die Anfrage abgelehnt.	Claude rechazó la solicitud.
 Akumulator	Battery	Batterie	Batería
+Delo	Labour	Arbeitszeit	Mano de obra
 Drugo	Other	Sonstiges	Otros
 Filter goriva	Fuel filter	Kraftstofffilter	Filtro de combustible
 Filter kabine (klima)	Cabin filter (A/C)	Innenraumfilter (Klima)	Filtro de habitáculo (A/C)
@@ -823,9 +825,9 @@ Prebrano brez AI: razvrstitev del, cene in priporočila so približni. Preverite
 Prometno dovoljenje	Registration certificate	Fahrzeugschein	Permiso de circulación
 Prostornina rezervoarja (W)	Tank capacity (W)	Tankinhalt (W)	Capacidad del depósito (W)
 Razmerje moč/masa (Q)	Power-to-weight ratio (Q)	Leistungsgewicht (Q)	Relación potencia/peso (Q)
+Skupaj z ročno dopisanim delom: {0} (natisnjeno {1}). Preverite.	Total with the work written by hand: {0} (printed: {1}). Please check.	Summe mit der handschriftlich ergänzten Arbeit: {0} (gedruckt: {1}). Bitte prüfen.	Total con el trabajo escrito a mano: {0} (impreso: {1}). Revíselo.
 Stanje kilometrov ni bilo prepoznano.	The mileage was not recognised.	Der Kilometerstand wurde nicht erkannt.	No se reconoció el kilometraje.
 Tip / različica / izvedenka (D.2)	Type / variant / version (D.2)	Typ / Variante / Version (D.2)	Tipo / variante / versión (D.2)
-Upoštevan je ročno dopisan znesek {0} (natisnjeno {1}). Preverite.	The amount written by hand, {0}, is used (printed: {1}). Please check.	Der handschriftliche Betrag {0} wird verwendet (gedruckt: {1}). Bitte prüfen.	Se usa el importe escrito a mano, {0} (impreso: {1}). Revíselo.
 Vsota postavk ({0}) se ne ujema s skupnim zneskom ({1}). Preverite ročno dopisane ali prečrtane zneske.	Sum of the lines ({0}) does not match the total ({1}). Check amounts written by hand or crossed out.	Summe der Positionen ({0}) passt nicht zum Gesamtbetrag ({1}). Prüfen Sie handschriftliche oder durchgestrichene Beträge.	La suma de las líneas ({0}) no coincide con el total ({1}). Revise los importes escritos a mano o tachados.
 spredaj	front	vorne	delante
 zadaj	rear	hinten	detrás

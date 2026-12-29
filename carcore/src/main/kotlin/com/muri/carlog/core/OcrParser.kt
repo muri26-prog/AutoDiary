@@ -139,7 +139,7 @@ object OcrParser {
     // --- Service documents ----------------------------------------------------------
 
     fun parseService(text: String, vehicleId: String, today: LocalDate = LocalDate.now()): ScanResult {
-        val lines = lines(text)
+        val lines = joinWrittenWork(lines(text))
         val warnings = mutableListOf(tr("Prebrano brez AI: razvrstitev del, cene in priporočila so približni. Preverite vse."))
 
         val date = documentDate(text, today) ?: today.also { warnings += tr("Datum ni bil prepoznan, nastavljen je današnji.") }
@@ -173,10 +173,14 @@ object OcrParser {
                 lastWasItem = true
                 continue
             }
-            // A short line under an item without numbers is usually its brand or detail ("SMAX").
-            if (lastWasItem && items.isNotEmpty() && line.length <= 24 && line.none(Char::isDigit) && line.count(Char::isLetter) >= 2) {
-                val last = items.last()
-                items[items.lastIndex] = last.copy(description = "${last.description} ($line)".take(100))
+            // Lines under an item belong to it: its part number ("11177246"), the rest of a long
+            // description ("VODE"), a brand ("S-MAX"), and its second row of prices and discount.
+            if (lastWasItem && items.isNotEmpty()) {
+                val merged = continuation(items.last(), line)
+                if (merged != null) {
+                    items[items.lastIndex] = merged
+                    continue
+                }
             }
             lastWasItem = false
         }
@@ -186,14 +190,22 @@ object OcrParser {
         // Work added by hand under the printed total ("DELO 20", then "180"): the hand-written amount
         // that equals all the items is the new total, and a later one below it (a rounded price) is what was paid.
         val written = writtenTotals(lines)
-        val matched = written.indexOfFirst { kotlin.math.abs(it - sum) < 0.5 }
-        val totalCost = if (matched >= 0 && printedTotal != null && sum > printedTotal + 0.5) written.last().also {
-            warnings += tr("Upoštevan je ročno dopisan znesek {0} (natisnjeno {1}). Preverite.", fmtNum(it, 2), fmtNum(printedTotal, 2))
+        val handWork = items.filter { it.writtenByHand }.sumOf { it.cost ?: 0.0 }
+        val totalCost = if (printedTotal != null && handWork > 0) {
+            // Printed total plus the work written by hand; a hand-written amount near that (rounded,
+            // or a cash discount on the crossed-out sum) is what was actually paid.
+            val expected = printedTotal + handWork
+            val paid = written.lastOrNull { it in expected * 0.8..expected + 1.0 }
+            (paid ?: expected).also {
+                warnings += tr("Skupaj z ročno dopisanim delom: {0} (natisnjeno {1}). Preverite.", fmtNum(it, 2), fmtNum(printedTotal, 2))
+            }
         } else printedTotal
-        if (totalCost != null && items.count { it.cost != null } >= 2 && kotlin.math.abs(sum - totalCost) > 1.0) {
+        if (totalCost != null && items.count { it.cost != null } >= 2 && kotlin.math.abs(sum - totalCost) > 1.0 &&
+            (handWork == 0.0 || kotlin.math.abs(sum - (printedTotal ?: 0.0) - handWork) > 1.0)) {
             warnings += tr("Vsota postavk ({0}) se ne ujema s skupnim zneskom ({1}). Preverite ročno dopisane ali prečrtane zneske.", fmtNum(sum, 2), fmtNum(totalCost, 2))
         }
 
+        val cleaned = items.map { it.copy(writtenByHand = false) }
         return ScanResult(
             record = ServiceRecord(
                 vehicleId = vehicleId,
@@ -202,7 +214,7 @@ object OcrParser {
                 workshop = workshop(lines).orEmpty(),
                 documentNumber = documentNumber(text).orEmpty(),
                 totalCost = totalCost,
-                items = items,
+                items = cleaned,
                 recommendations = recommendations,
                 nextServiceDate = nextDate,
                 nextServiceKm = nextKm,
@@ -240,12 +252,13 @@ object OcrParser {
      */
     fun lineItem(line: String, date: LocalDate? = null): ServiceItem? {
         val lower = line.lowercase()
-        val segments = line.split(Regex("\\s{3,}|\\t")).map { it.trim() }.filter { it.isNotEmpty() }
+        val segments = line.replace(ROW_NUMBER, "").split(Regex("\\s{3,}|\\t")).map { it.trim() }.filter { it.isNotEmpty() }
         val first = segments.firstOrNull().orEmpty()
         var description = if (segments.size > 1 && first.count(Char::isLetter) >= 3) first else {
             val cut = listOfNotNull(QUANTITY.find(line)?.range?.first, moneyRanges(line).firstOrNull()?.first).minOrNull() ?: line.length
             line.substring(0, cut)
         }
+        description = description.replace(ROW_NUMBER, "")
         description = description.trim().trimEnd(',', ';', ':', '-').trim().replace(Regex("\\s+"), " ")
         if (description.count(Char::isLetter) < 3) return null
         val rest = line.substring(minOf(line.length, line.indexOf(description.take(8)).coerceAtLeast(0) + description.length))
@@ -259,7 +272,7 @@ object OcrParser {
         val folded = InsuranceCheck.fold(lower)
         return ServiceItem(
             category = category ?: when {
-                Regex("\\b(delo|dela|ur[ae]? dela|storitev|storitve|montaz\\w*|arbeit\\w*|lohn|labou?r|mano de obra|work)\\b").containsMatchIn(folded) -> Category.OTHER
+                LABOUR.containsMatchIn(folded) -> Category.LABOUR
                 Regex("potrosn|drobni material|material|verbrauch|kleinteil|consumable|ekolog|odpad|taksa|gebuhr|fee").containsMatchIn(folded) -> Category.OTHER
                 else -> Category.REPAIR
             },
@@ -275,6 +288,56 @@ object OcrParser {
         )
     }
 
+    /** "1.", "12)" in front of a row: the row number of the table. */
+    private val ROW_NUMBER = Regex("^\\s*\\d{1,3}[.)]\\s+(?=\\p{L})")
+
+    /** Labour: hours of work, "servisna ura", "delo", "Arbeitszeit", "mano de obra". */
+    private val LABOUR = Regex("\\b(delo|dela|delovn\\w* ur\\w*|servisn\\w* ur\\w*|ur[ae]? dela|norma ur\\w*|storitev|storitve|montaz\\w*|arbeit\\w*|lohn|labou?r|mano de obra|work)\\b")
+
+    /** A part number on its own: "11177246", "10339670/10086177", "1K0 698 451". */
+    private val PART_ALONE = Regex("^(?=(?:[^\\d]*\\d){5})[A-Z0-9][A-Z0-9/.\\-]{4,40}(?: [A-Z0-9]{2,6}){0,3}$")
+
+    /**
+     * The item with [line] added when the line belongs to it, else null. The line's numbers are
+     * its second row of prices ("82,5086   5,00 %") and are dropped; what is left is a part number,
+     * the rest of the description, or a brand.
+     */
+    private fun continuation(item: ServiceItem, line: String): ServiceItem? {
+        val segments = line.split(Regex("\\s{3,}|\\t")).map { it.trim() }.filter { it.isNotEmpty() }
+        val numeric = Regex("^[-+(]?\\d[\\d.,]*\\s*(%|€|eur)?\\)?(\\s*\\(\\d+[.,]?\\d*\\s?%\\))?$", RegexOption.IGNORE_CASE)
+        // A whole number of 5 or more digits is a part number, not a price ("11177246").
+        val words = segments.filter { !numeric.matches(it) || Regex("^\\d{5,}$").matches(it) }
+        if (words.isEmpty()) return item.takeIf { segments.isNotEmpty() }
+        if (words.size > 2 || words.any { it.length > 40 }) return null
+        var out = item
+        for (w in words) {
+            out = when {
+                PART_ALONE.matches(w.uppercase()) && out.partNumber.isBlank() -> out.copy(partNumber = w)
+                PART_ALONE.matches(w.uppercase()) -> out.copy(partNumber = "${out.partNumber}, $w".take(60))
+                w.count(Char::isLetter) < 2 -> return null
+                // A word on the row of prices continues the description; a word alone is a brand or detail.
+                segments.size > words.size -> out.copy(description = "${out.description} $w".take(100))
+                else -> out.copy(description = "${out.description} ($w)".take(100))
+            }
+        }
+        return out
+    }
+
+    /** "DELO" and its hand-written amount read as two rows: one line again. */
+    private fun joinWrittenWork(lines: List<String>): List<String> {
+        val out = mutableListOf<String>()
+        var i = 0
+        while (i < lines.size) {
+            val l = lines[i]
+            val next = lines.getOrNull(i + 1)
+            if (next != null && Regex("(?iu)^(delo|dela|storitev|ura dela)\\s*(\\(\\s?\\d+[.,]?\\d*\\s?h\\s?\\))?$").matches(l.trim()) &&
+                Regex("^\\d{1,4}(?:[.,]\\d{2})?\\s*(€|eur)?$", RegexOption.IGNORE_CASE).matches(next.trim())) {
+                out += "$l   $next"; i += 2
+            } else { out += l; i++ }
+        }
+        return out
+    }
+
     /** Money amounts on a line, without percentages ("10,00 %") and VAT rates. */
     private fun moneyRanges(line: String): List<IntRange> =
         Regex("(?<![\\d.,])(\\d{1,3}(?:\\.\\d{3})+,\\d{2}|\\d+,\\d{2}|\\d+\\.\\d{2})(?![\\d])(?!\\s?%)").findAll(line).map { it.range }.toList()
@@ -285,14 +348,15 @@ object OcrParser {
         return when {
             has("grelna sveč", "grelne sveč", "glühkerze", "gluhkerze", "glow plug") -> Category.GLOW_PLUGS
             has("vžigaln", "vzigaln", "svečk", "sveck", "zündkerze", "zundkerze", "spark plug") -> Category.SPARK_PLUGS
-            has("zobati jermen", "zobni jermen", "jermen razvod", "komplet razvod", "veriga razvod", "zahnriemen", "steuerkette", "timing belt", "timing chain") -> Category.TIMING_BELT
-            has("klinast", "rebrast", "jermen alternator", "pomožni jermen", "keilrippen", "poly-v", "drive belt") -> Category.AUX_BELT
-            has("zračni filter", "zracni filter", "filter zraka", "luftfilter", "air filter") -> Category.AIR_FILTER
-            has("filter kabin", "kabinski filter", "potniškega prostora", "cvetni prah", "pollen", "innenraum", "cabin filter", "klima filter") -> Category.CABIN_FILTER
-            has("filter goriva", "gorivni filter", "filter dizl", "kraftstofffilter", "dieselfilter", "fuel filter") -> Category.FUEL_FILTER
-            has("olje menjalnik", "menjalniško olje", "menjalnisko olje", "getriebeöl", "getriebeol", "atf", "dsg olje", "gearbox oil", "transmission fluid") -> Category.GEARBOX_OIL
-            has("oljni filter", "filter olja", "ölfilter", "olfilter", "oil filter", "motorno olje", "motorolje", "motoröl", "motorol", "menjava olja", "engine oil") ||
-                Regex("\\b(0|5|10|15)\\s?w\\s?-?\\s?(20|30|40|50)\\b").containsMatchIn(lower) -> Category.OIL
+            has("zobati jermen", "zobni jermen", "jermen zobat", "jermen zobni", "jermen razvod", "komplet razvod", "veriga razvod", "zahnriemen", "steuerkette", "timing belt", "timing chain") -> Category.TIMING_BELT
+            has("klinast", "rebrast", "jermen alternator", "jermenica", "jermen mikro", "mikro jermen", "pomožni jermen", "keilrippen", "poly-v", "drive belt") -> Category.AUX_BELT
+            has("zračni filter", "zracni filter", "filter zraka", "čistilec zraka", "cistilec zraka", "luftfilter", "air filter") -> Category.AIR_FILTER
+            has("filter kabin", "kabinski filter", "čistilec kabine", "cistilec kabine", "filter notranj", "potniškega prostora", "cvetni prah", "pollen", "innenraum", "cabin filter", "klima filter") -> Category.CABIN_FILTER
+            has("filter goriva", "gorivni filter", "čistilec goriva", "cistilec goriva", "filter dizl", "kraftstofffilter", "dieselfilter", "fuel filter") -> Category.FUEL_FILTER
+            has("olje menjalnik", "olje za menjalnik", "olje za dsg", "olje za avtomat", "filter avtom", "filter menjalnik", "menjalniško olje", "menjalnisko olje", "getriebeöl", "getriebeol", "atf", "dsg olje", "gearbox oil", "transmission fluid") -> Category.GEARBOX_OIL
+            has("oljni filter", "filter olja", "čistilec olja", "cistilec olja", "ölfilter", "olfilter", "oil filter", "motorno olje", "motorolje", "motoröl", "motorol", "menjava olja", "engine oil") ||
+                Regex("\\b(0|5|10|15)\\s?w\\s?-?\\s?(20|30|40|50)\\b").containsMatchIn(lower) ||
+                (has("olje", "oil", "öl") && Regex("\\b(0|5|10|15)\\s?-\\s?(20|30|40|50)\\b").containsMatchIn(lower)) -> Category.OIL
             has("zavorna tekočin", "zavorne tekočin", "zavorna tekocin", "bremsflüssigkeit", "bremsflussigkeit", "brake fluid", "dot 4", "dot4") -> Category.BRAKE_FLUID
             has("zavorn", "bremsbel", "bremsschei", "brake pad", "brake disc", "ploščic", "ploscic") ->
                 if (has("zad", "hint", "rear", "zadnj")) Category.BRAKES_REAR else Category.BRAKES_FRONT
@@ -385,7 +449,8 @@ object OcrParser {
         val m = LABOUR_WRITTEN.find(line.trim()) ?: return null
         val cost = m.groupValues[4].replace(',', '.').toDoubleOrNull()?.takeIf { it > 0 } ?: return null
         val description = (m.groupValues[1] + m.groupValues[2]).replace(Regex("\\s+"), " ").trim()
-        return ServiceItem(category = Category.OTHER, description = description, cost = cost)
+        val hours = Regex("(\\d+[.,]?\\d*)\\s?h").find(m.groupValues[3])?.groupValues?.get(1)?.let { "$it h" }.orEmpty()
+        return ServiceItem(category = Category.LABOUR, description = description, quantity = hours, cost = cost, writtenByHand = true)
     }
 
     /** Amounts alone on a line below the amount due, as written by hand ("180", "750 €"). */

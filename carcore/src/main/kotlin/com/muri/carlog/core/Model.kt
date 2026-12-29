@@ -45,6 +45,7 @@ enum class Category(private val sl: String, val km: Int?, val months: Int?) {
     EXHAUST(N("Izpušni sistem"), null, null),
     INSPECTION(N("Tehnični pregled"), null, null),
     REPAIR(N("Popravilo"), null, null),
+    LABOUR(N("Delo"), null, null),
     OTHER(N("Drugo"), null, null);
 
     val label: String get() = tr(sl)
@@ -115,10 +116,25 @@ data class Vehicle(
         ).joinToString(" · ")
 
     /** The interval that applies: the vehicle's own setting, else the generic default. null if disabled or none. */
-    fun intervalFor(category: Category): IntervalSetting? {
+    fun intervalFor(category: Category, today: LocalDate = LocalDate.now()): IntervalSetting? {
         val own = intervals[category]
         if (own != null) return own.takeIf { it.enabled && (it.km != null || it.months != null) }
+        if (category == Category.SERVICE && isOld(today)) return null
         return if (category.hasDefaultInterval) IntervalSetting(category.km, category.months, source = N("privzeto")) else null
+    }
+
+    /** Full years since first registration (or the middle of the model year). */
+    fun ageYears(today: LocalDate = LocalDate.now()): Int? =
+        (firstRegistration ?: year?.let { LocalDate.of(it, 7, 1) })?.let { java.time.temporal.ChronoUnit.YEARS.between(it, today).toInt() }
+
+    /**
+     * Older than [OLD_YEARS]: no regular service package by default; oil, filters, belts and the
+     * other jobs keep their own reminders. A service interval set by hand still applies.
+     */
+    fun isOld(today: LocalDate = LocalDate.now()): Boolean = (ageYears(today) ?: 0) >= OLD_YEARS
+
+    companion object {
+        const val OLD_YEARS = 8
     }
 }
 
@@ -248,6 +264,8 @@ data class ServiceItem(
     val cost: Double? = null,
     /** e.g. "spredaj", "zadaj levo"; free text from the document. */
     val position: String = "",
+    /** Only while a scan is parsed: the amount was written by hand on the document. */
+    @kotlinx.serialization.Transient val writtenByHand: Boolean = false,
 )
 
 @Serializable

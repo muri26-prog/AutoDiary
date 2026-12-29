@@ -57,7 +57,7 @@ fun IntervalsScreen(vm: AppViewModel, vehicle: Vehicle) {
                     Text(tr("Poišči intervale proizvajalca ({0})", vm.aiName))
                 }
             }
-            items(Category.entries.filter { it != Category.REPAIR && it != Category.OTHER }, key = { it.name }) { c ->
+            items(Category.entries.filter { it != Category.REPAIR && it != Category.OTHER && it != Category.LABOUR }, key = { it.name }) { c ->
                 IntervalRow(vm, vehicle, c)
             }
         }
@@ -67,7 +67,10 @@ fun IntervalsScreen(vm: AppViewModel, vehicle: Vehicle) {
 @Composable
 private fun IntervalRow(vm: AppViewModel, vehicle: Vehicle, category: Category) {
     val own = vehicle.intervals[category]
-    val effective = own ?: IntervalSetting(category.km, category.months, source = "privzeto")
+    val effective = own ?: if (category == Category.SERVICE && vehicle.isOld()) {
+        IntervalSetting(category.km, category.months, enabled = false, source = "privzeto",
+            note = tr("Izklopljeno, ker je vozilo starejše od {0} let. Olje, filtri in ostala dela imajo svoje opomnike.", Vehicle.OLD_YEARS))
+    } else IntervalSetting(category.km, category.months, source = "privzeto")
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
