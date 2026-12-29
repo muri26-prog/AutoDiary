@@ -20,6 +20,7 @@ import com.muri.carlog.ui.SettingsScreen
 import com.muri.carlog.ui.VehicleDetailScreen
 import com.muri.carlog.ui.VehicleEditScreen
 import com.muri.carlog.ui.VehicleListScreen
+import com.muri.carlog.ui.WebDecoderScreen
 
 class MainActivity : ComponentActivity() {
     private val viewModel: AppViewModel by viewModels()
