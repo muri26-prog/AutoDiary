@@ -105,9 +105,14 @@ class DemoObdTransport(private val replies: Map<String, String> = DEMO_REPLIES, 
     private val queue = ArrayDeque<ByteArray>()
     private var tick = 0
 
+    /** Address set with ATSH; replies for one unit are keyed "7E0:1902FF". */
+    private var header = "7DF"
+
     override suspend fun send(bytes: ByteArray) {
         val cmd = String(bytes, Charsets.US_ASCII).trim().uppercase()
-        val reply = replies[cmd] ?: live(cmd) ?: if (cmd.startsWith("AT")) "OK" else "NO DATA"
+        if (cmd.startsWith("ATSH")) header = cmd.removePrefix("ATSH").trim()
+        val reply = replies["$header:$cmd"] ?: (if (header == "7DF") replies[cmd] ?: live(cmd) else null)
+            ?: if (cmd.startsWith("AT")) "OK" else "NO DATA"
         queue.addLast("$reply\r\r>".toByteArray(Charsets.US_ASCII))
     }
 
@@ -180,6 +185,9 @@ class DemoObdTransport(private val replies: Map<String, String> = DEMO_REPLIES, 
             "020C00" to "420C000E10",
             "020D00" to "420D0032",
             "020400" to "42040066",
+            // Fault memory: the two OBD codes, a maker code from earlier and a code from the ABS link; gearbox history.
+            "7E0:1902FF" to "5902FF0133002B0420002415450020C4150028",
+            "7E1:1902FF" to "5902FF07150020",
             // Self-tests: oxygen sensor slow, catalyst over its limit, cylinder 3 misfiring a little.
             "0600" to "4600C0000001",
             "0620" to "462080000001",

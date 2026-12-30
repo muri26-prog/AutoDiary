@@ -70,6 +70,26 @@ class ObdSession(private val transport: ObdTransport) {
         val pending = runCatching { ObdParse.dtcs(elm.command("07", 8_000), 0x47) }.getOrDefault(emptyList())
         val permanent = runCatching { ObdParse.dtcs(elm.command("0A", 8_000), 0x4A) }.getOrDefault(emptyList())
 
+        // Fault memory of the engine and gearbox (UDS): maker codes and faults that are no longer active.
+        val uds = mutableListOf<UdsDtc>()
+        val udsUnits = mutableListOf<String>()
+        if (elm.protocol.contains("CAN 11")) {
+            progress(tr("Berem pomnilnik napak motorja in menjalnika …"))
+            try {
+                for ((header, unit) in ObdUds.units) {
+                    runCatching { elm.command("ATSH$header", 3_000) }
+                    val got = runCatching { ObdUds.parse(elm.command("1902FF", 6_000), unit) }.getOrNull()
+                    if (got != null) {
+                        udsUnits += unit
+                        uds += got
+                    }
+                }
+            } finally {
+                // Back to the address all units listen to, for the standard requests that follow.
+                runCatching { elm.command("ATSH7DF", 3_000) }
+            }
+        }
+
         progress(tr("Berem pripravljenost sistemov …"))
         val status = raw(0x01)?.let { ObdParse.monitorStatus(it) }
         // Without a fuel type (PID 51), diesel monitors in PID 01 tell the engine kind.
@@ -146,7 +166,7 @@ class ObdSession(private val transport: ObdTransport) {
             engineRunning = rpm?.let { it > 300 }, fuelType = fuelType, obdStandard = standard,
             calibrationIds = calibration, calibrationNumbers = cvn, ecuNames = ecuNames,
             freezeCode = freezeCode, freezeFrame = freeze, live = live, supportedPids = supported?.size ?: 0,
-            tests = tests, iupr = iupr?.monitors.orEmpty(), ignitionCycles = iupr?.ignitions, notes = notes,
+            tests = tests, iupr = iupr?.monitors.orEmpty(), udsCodes = uds, udsUnits = udsUnits, ignitionCycles = iupr?.ignitions, notes = notes,
         )
     }
 
@@ -229,6 +249,7 @@ object ObdAnalysis {
         }
 
         // Self-tests (mode 06), how often they finish, and earlier readings.
+        out += ObdUds.findings(report)
         out += ObdSelfTests.findings(report.tests)
         out += ObdSelfTests.iuprFindings(report.iupr)
         out += ObdHistory.findings(report, history)

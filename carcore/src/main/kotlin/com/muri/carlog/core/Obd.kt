@@ -83,6 +83,10 @@ data class ObdReport(
     val tests: List<ObdTestResult> = emptyList(),
     /** How often each self-test finished (mode 09, in-use performance). */
     val iupr: List<ObdIupr> = emptyList(),
+    /** Fault memory of the engine and gearbox units (UDS 19 02), with maker codes and history. */
+    val udsCodes: List<UdsDtc> = emptyList(),
+    /** Units that answered the UDS request ("Motor", "Menjalnik"). */
+    val udsUnits: List<String> = emptyList(),
     /** Ignition cycles counted by the engine unit (mode 09); not reset by clearing codes. */
     val ignitionCycles: Int? = null,
     val notes: List<String> = emptyList(),

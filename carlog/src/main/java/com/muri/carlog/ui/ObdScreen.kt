@@ -66,6 +66,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.muri.carlog.core.ObdAnalysis
 import com.muri.carlog.core.ObdCode
+import com.muri.carlog.core.DtcDatabase
 import com.muri.carlog.core.ObdFinding
 import com.muri.carlog.core.ObdPid
 import com.muri.carlog.core.ObdPids
@@ -250,6 +251,7 @@ private fun OverviewTab(st: ObdState, connect: () -> Unit) {
         }
         if (general.isNotEmpty()) item { FindingsCard(general) }
         if (report.allCodes.isNotEmpty()) item { CodesCard(report) }
+        if (report.udsUnits.isNotEmpty()) item { UdsCard(report) }
         if (report.freezeFrame.isNotEmpty()) {
             item {
                 TitledCard(tr("Stanje ob napaki {0}", report.freezeCode), Icons.Default.Settings) {
@@ -300,7 +302,7 @@ private fun OverviewTab(st: ObdState, connect: () -> Unit) {
         }
         item {
             Text(
-                tr("Aplikacija samo bere podatke in v avtu ničesar ne spreminja; kod napak ne briše, ker se z njimi izbriše tudi podatek za servis. Opisi kod so iz odprte zbirke OBDex (CC0), v angleščini. Kode proizvajalca (npr. P1xxx) in sistemi, kot so ABS, zračne blazine ali servisni interval, niso del standardnega OBD in jih splošni vmesniki ne preberejo."),
+                tr("Aplikacija samo bere podatke in v avtu ničesar ne spreminja; kod napak ne briše, ker se z njimi izbriše tudi podatek za servis. Opisi kod so iz odprte zbirke OBDex (CC0), v angleščini. Pri avtih s CAN aplikacija prebere tudi pomnilnik napak motorja in menjalnika, s kodami proizvajalca, ki pa nimajo opisa. Sistemi, kot so ABS, zračne blazine ali servisni interval, niso del standardnega OBD in jih splošni vmesniki ne preberejo."),
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
@@ -402,6 +404,23 @@ private fun CodesCard(report: ObdReport) {
         report.stored.forEach { CodeRow(it, tr("shranjena"), if (report.milOn == true && it.mil) Status.OVERDUE else Status.CHECK) }
         report.pending.filter { p -> report.stored.none { it.code == p.code } }.forEach { CodeRow(it, tr("čakajoča"), Status.DUE_SOON) }
         report.permanent.filter { p -> report.stored.none { it.code == p.code } }.forEach { CodeRow(it, tr("trajna"), Status.CHECK) }
+    }
+}
+
+/** Fault memory of the engine and gearbox units (UDS), with the status of each code. */
+@Composable
+private fun UdsCard(report: ObdReport) {
+    TitledCard(tr("Pomnilnik napak enot"), ChipIcon) {
+        Text(
+            tr("Kode, ki si jih enota zapomni, tudi kode proizvajalca in napake, ki trenutno niso aktivne. Stanje pove, ali je napaka prisotna zdaj ali samo občasno."),
+            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        report.udsUnits.forEach { unit ->
+            Text(tr(unit), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(top = 8.dp))
+            val codes = report.udsCodes.filter { it.unit == unit }.sortedBy { it.kind.ordinal }
+            if (codes.isEmpty()) Text(tr("Ni kod v pomnilniku."), style = MaterialTheme.typography.bodyMedium)
+            codes.forEach { d -> CodeRow(DtcDatabase.describe(d.code).copy(code = d.fullCode), d.kind.label, d.kind.status) }
+        }
     }
 }
 
