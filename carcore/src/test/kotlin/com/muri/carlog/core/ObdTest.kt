@@ -310,3 +310,64 @@ class ObdAnalysisTest {
         assertEquals(ObdAdapters.all.size, ObdAdapters.all.map { it.id }.toSet().size)
     }
 }
+
+/** An adapter whose answer to the first RPM request comes too late. */
+private class LateTransport(private val lateMs: Long) : ObdTransport {
+    private val queue = mutableListOf<Pair<Long, ByteArray>>()
+    private var rpmAsked = false
+    private fun now() = System.nanoTime() / 1_000_000
+
+    override suspend fun send(bytes: ByteArray) {
+        val cmd = String(bytes, Charsets.US_ASCII).trim()
+        val reply = when (cmd) {
+            "010C" -> "41 0C 0B 40"
+            "010D" -> "41 0D 32"
+            "0902" -> "014\r0:490201575657\r1:5A5A5A314A5A33\r2:57333836313337"
+            else -> "NO DATA"
+        }
+        val delay = when {
+            cmd == "010C" && !rpmAsked -> lateMs
+            cmd == "010D" -> 150L
+            else -> 5L
+        }
+        if (cmd == "010C") rpmAsked = true
+        synchronized(queue) { queue += now() + delay to "$reply\r\r>".toByteArray(Charsets.US_ASCII) }
+    }
+
+    override suspend fun receive(timeoutMs: Long): ByteArray? {
+        val end = now() + timeoutMs
+        while (true) {
+            synchronized(queue) {
+                val ready = queue.filter { it.first <= now() }.minByOrNull { it.first }
+                if (ready != null) { queue.remove(ready); return ready.second }
+            }
+            if (now() >= end) return null
+            kotlinx.coroutines.delay(5)
+        }
+    }
+
+    override fun close() {}
+}
+
+class ElmSyncTest {
+    @Test
+    fun aLateAnswerDoesNotShiftTheNextOnes() = runBlocking {
+        val elm = Elm327(LateTransport(lateMs = 250))
+        assertNull(runCatching { elm.pid(0x0C, 200) }.getOrNull())
+        // The late RPM answer arrives while the speed is asked: it is skipped, not taken as speed.
+        val speed = elm.pid(0x0D, 1_000)
+        assertNotNull(speed)
+        assertEquals(50.0, ObdPids.byPid.getValue(0x0D).decode(speed!!)!!, 0.01)
+        assertEquals(720.0, ObdPids.byPid.getValue(0x0C).decode(elm.pid(0x0C, 1_000)!!)!!, 0.01)
+        assertTrue(elm.logText(), elm.logText().contains("skipped"))
+    }
+
+    @Test
+    fun theLogHidesTheVin() = runBlocking {
+        val elm = Elm327(LateTransport(lateMs = 0))
+        elm.command("0902", 500)
+        assertFalse(elm.logText().contains("575657"))
+        assertTrue(elm.logText().contains("> 0902"))
+    }
+}
+

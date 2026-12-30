@@ -48,6 +48,11 @@ data class ObdState(
     val liveOn: Boolean = false,
     /** Dashboard refreshes per second. */
     val rate: Double = 0.0,
+    /** Finished dashboard rounds since live reading started. */
+    val rounds: Int = 0,
+    /** The car answered nothing in the last round; with its last reply ("NO DATA" …). */
+    val silent: Boolean = false,
+    val lastProblem: String = "",
     val error: String? = null,
 )
 
@@ -69,6 +74,10 @@ class ObdController(
     val bluetooth by lazy { ObdBluetooth(context) }
 
     private var session: ObdSession? = null
+    private var lastLog = ""
+
+    /** Commands and replies of the current or last connection, to send for help. */
+    fun logText(): String = session?.logText() ?: lastLog
     private var job: Job? = null
     private var liveJob: Job? = null
 
@@ -209,13 +218,14 @@ class ObdController(
             if (state.liveOn) state = state.copy(liveOn = false, rate = 0.0)
             return
         }
-        state = state.copy(liveOn = true)
+        state = state.copy(liveOn = true, rounds = 0, rate = 0.0, silent = false)
         liveJob = scope.launch {
             var rounds = 0
             val started = System.nanoTime()
             while (isActive) {
                 val values = try {
-                    s.liveRound()
+                    // Values appear as they come, not only at the end of a round.
+                    s.liveRound { partial -> state = withValues(state, partial) }
                 } catch (e: CancellationException) {
                     throw e
                 } catch (e: Exception) {
@@ -224,21 +234,26 @@ class ObdController(
                     break
                 }
                 rounds++
-                val min = state.min.toMutableMap()
-                val max = state.max.toMutableMap()
-                values.forEach { (k, v) ->
-                    min[k] = minOf(min[k] ?: v, v)
-                    max[k] = maxOf(max[k] ?: v, v)
-                }
                 val seconds = (System.nanoTime() - started) / 1e9
                 val report = state.report
-                state = state.copy(
-                    live = values, min = min, max = max, rate = if (seconds > 0) rounds / seconds else 0.0,
+                state = withValues(state, values).copy(
+                    rate = if (seconds > 0) rounds / seconds else 0.0, rounds = rounds,
+                    silent = s.silentRounds > 0, lastProblem = s.lastProblem,
                     findings = if (report != null && rounds % 5 == 1) findings(report, values) else state.findings,
                 )
                 delay(50)
             }
         }
+    }
+
+    private fun withValues(st: ObdState, values: Map<Int, Double>): ObdState {
+        val min = st.min.toMutableMap()
+        val max = st.max.toMutableMap()
+        values.forEach { (k, v) ->
+            min[k] = minOf(min[k] ?: v, v)
+            max[k] = maxOf(max[k] ?: v, v)
+        }
+        return st.copy(live = values, min = min, max = max)
     }
 
     fun disconnect() {
@@ -251,6 +266,7 @@ class ObdController(
     }
 
     private fun closeSession() {
+        session?.let { lastLog = it.logText() }
         runCatching { session?.close() }
         session = null
     }

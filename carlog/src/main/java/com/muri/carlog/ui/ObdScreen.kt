@@ -2,6 +2,11 @@ package com.muri.carlog.ui
 
 import android.bluetooth.BluetoothAdapter
 import android.content.Intent
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.foundation.text.selection.SelectionContainer
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.layout.heightIn
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.core.animateFloatAsState
@@ -88,6 +93,7 @@ fun ObdScreen(vm: AppViewModel, vehicle: Vehicle, initialTab: Int = 0) {
     val obd = vm.obd
     val st = obd.state
     var tab by rememberSaveable { mutableIntStateOf(initialTab) }
+    var showLog by remember { mutableStateOf(false) }
     val permissions = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
         if (obd.bluetooth.hasPermissions()) obd.connect(vehicle.id)
         else vm.error = tr("Brez dovoljenja za naprave v bližini (Bluetooth) se aplikacija ne more povezati z vmesnikom.")
@@ -131,7 +137,7 @@ fun ObdScreen(vm: AppViewModel, vehicle: Vehicle, initialTab: Int = 0) {
             }
             when (tab) {
                 0 -> OverviewTab(st, connect)
-                1 -> LiveTab(st, connect)
+                1 -> LiveTab(st, connect) { showLog = true }
                 else -> ReadingsTab(vm, vehicle) { obd.show(it); tab = 0 }
             }
         }
@@ -144,10 +150,14 @@ fun ObdScreen(vm: AppViewModel, vehicle: Vehicle, initialTab: Int = 0) {
             text = { Text(text) },
             confirmButton = { TextButton(onClick = { obd.clearError() }) { Text(tr("V redu")) } },
             dismissButton = {
-                TextButton(onClick = { obd.clearError(); vm.open(Screen.Settings) }) { Text(tr("Nastavitve vmesnika")) }
+                Row {
+                    if (obd.logText().isNotBlank()) TextButton(onClick = { obd.clearError(); showLog = true }) { Text(tr("Dnevnik")) }
+                    TextButton(onClick = { obd.clearError(); vm.open(Screen.Settings) }) { Text(tr("Nastavitve vmesnika")) }
+                }
             },
         )
     }
+    if (showLog) ObdLogDialog(obd.logText()) { showLog = false }
 }
 
 @Composable
@@ -453,7 +463,7 @@ private fun MonitorsCard(report: ObdReport) {
 // --- Live dashboard --------------------------------------------------------------------
 
 @Composable
-private fun LiveTab(st: ObdState, connect: () -> Unit) {
+private fun LiveTab(st: ObdState, connect: () -> Unit, openLog: () -> Unit) {
     if (!st.connected) {
         LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             item {
@@ -470,11 +480,29 @@ private fun LiveTab(st: ObdState, connect: () -> Unit) {
     val rest = st.available.filter { it !in headline }
     LazyColumn(contentPadding = PaddingValues(16.dp, 4.dp, 16.dp, 32.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item {
-            Text(
-                if (st.liveOn || st.rate > 0) tr("Osveževanje %.1f-krat na sekundo · %d vrednosti").format(I18n.locale, st.rate, st.available.size)
-                else tr("Branje je ustavljeno"),
-                style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    when {
+                        !st.liveOn && st.rate == 0.0 -> tr("Branje je ustavljeno")
+                        st.rounds == 0 -> tr("Berem prve vrednosti … · {0} vrednosti", st.available.size)
+                        else -> tr("Osveževanje %.1f-krat na sekundo · %d vrednosti").format(I18n.locale, st.rate, st.available.size)
+                    },
+                    style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.weight(1f),
+                )
+                TextButton(onClick = openLog) { Text(tr("Dnevnik")) }
+            }
+        }
+        if (st.silent) {
+            item {
+                AppCard(color = Status.DUE_SOON.container()) {
+                    Text(tr("Avto ne odgovarja na meritve"), style = MaterialTheme.typography.titleSmall)
+                    Text(
+                        tr("Zadnji odgovor: {0}. Vmesnik deluje (napetost meri sam), avto pa ne pošilja podatkov. Aplikacija znova odpira povezavo z avtom. Preverite, da je kontakt vklopljen in da vmesnika ne uporablja druga aplikacija. Če ne pomaga, pošljite dnevnik.", st.lastProblem.ifBlank { "—" }),
+                        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
         }
         items(headline.chunked(2)) { pair ->
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -642,3 +670,36 @@ private fun duration(minutes: Int): String = when {
     minutes < 48 * 60 -> tr("{0} h {1} min", minutes / 60, minutes % 60)
     else -> trn(minutes / 60 / 24, "{0} dan|{0} dneva|{0} dni|{0} dni")
 }
+
+/** The commands sent to the adapter and its replies, to copy and send for help. */
+@Composable
+private fun ObdLogDialog(text: String, onClose: () -> Unit) {
+    val context = LocalContext.current
+    AlertDialog(
+        onDismissRequest = onClose,
+        title = { Text(tr("Dnevnik komunikacije")) },
+        text = {
+            Column(Modifier.heightIn(max = 420.dp).verticalScroll(rememberScrollState())) {
+                Text(
+                    tr("Ukazi vmesniku in njegovi odgovori. VIN je skrit. Kopirajte ga in pošljite, če branje ne deluje."),
+                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Spacer(Modifier.height(8.dp))
+                SelectionContainer {
+                    Text(
+                        text.ifBlank { tr("Dnevnik je prazen. Povežite se z vmesnikom.") },
+                        style = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace),
+                    )
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = {
+                val share = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text)
+                context.startActivity(Intent.createChooser(share, tr("Pošlji dnevnik")))
+            }, enabled = text.isNotBlank()) { Text(tr("Pošlji")) }
+        },
+        dismissButton = { TextButton(onClick = onClose) { Text(tr("Zapri")) } },
+    )
+}
+

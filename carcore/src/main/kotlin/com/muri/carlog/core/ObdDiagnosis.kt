@@ -134,13 +134,35 @@ class ObdSession(private val transport: ObdTransport) {
     /** Values the dashboard can show for this car. */
     val available: List<ObdPid> get() = ObdPids.available(supported)
 
-    /** One round of live values; returns all latest values, computed ones included. */
-    suspend fun liveRound(): Map<Int, Double> {
+    /** Rounds in a row in which the car answered nothing. */
+    var silentRounds = 0
+        private set
+
+    /** The last reply without data, e.g. "NO DATA" or "CAN ERROR". */
+    val lastProblem: String get() = elm.lastProblem
+
+    /** Commands and replies of this connection, for the communication log. */
+    fun logText(): String = elm.logText()
+
+    /**
+     * One round of live values; returns all latest values, computed ones included. [onValue] gets
+     * them after each answer, so the dashboard fills in while the round goes on. When the car
+     * stops answering, the car protocol is opened again after two silent rounds.
+     */
+    suspend fun liveRound(onValue: (Map<Int, Double>) -> Unit = {}): Map<Int, Double> {
+        var answered = 0
         for (p in ObdPids.schedule(available, round++)) {
             val v = runCatching { elm.pid(p.pid, 2_500)?.let(p.decode) }.getOrNull()
-            if (v != null) latest[p.pid] = v
+            if (v != null) {
+                answered++
+                latest[p.pid] = v
+                latest.putAll(ObdPids.derived(latest, diesel))
+                onValue(latest.toMap())
+            }
         }
         latest.putAll(ObdPids.derived(latest, diesel))
+        silentRounds = if (answered > 0) 0 else silentRounds + 1
+        if (silentRounds > 0 && silentRounds % 2 == 0) elm.recover()
         return latest.toMap()
     }
 

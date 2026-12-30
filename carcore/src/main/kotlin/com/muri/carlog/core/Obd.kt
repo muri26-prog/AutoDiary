@@ -13,6 +13,7 @@ import java.io.OutputStream
 import java.net.InetSocketAddress
 import javax.net.SocketFactory
 import java.time.LocalDate
+import java.util.Locale
 import java.util.zip.GZIPInputStream
 
 // --- Data the app keeps ------------------------------------------------------------------
@@ -199,20 +200,89 @@ class Elm327(private val transport: ObdTransport) {
     var protocol: String = ""
         private set
 
-    /** Sends one command and returns the reply lines, without echo and prompt. */
-    suspend fun command(cmd: String, timeoutMs: Long = 5_000): List<String> {
+    /** The last reply that held no data ("NO DATA", "CAN ERROR", "no answer"), for messages. */
+    var lastProblem: String = ""
+        private set
+
+    private val log = ArrayDeque<String>()
+    private val started = System.nanoTime()
+
+    /** The last commands and replies, for the communication log. VIN answers are left out. */
+    fun logText(): String = synchronized(log) { log.joinToString("\n") }
+
+    private fun note(line: String) {
+        val t = (System.nanoTime() - started) / 1_000_000
+        synchronized(log) {
+            log.addLast("%6d.%03d %s".format(Locale.ROOT, t / 1000, t % 1000, line))
+            while (log.size > 500) log.removeFirst()
+        }
+    }
+
+    private fun shown(text: String) = text.replace('\r', ' ').replace('\n', ' ').replace(Regex(" +"), " ").trim()
+
+    /**
+     * Sends one command and returns the reply lines, without echo and prompt. Each reply ends with
+     * ">". With [expect] (for example "410C"), a reply to an earlier command that came too late is
+     * skipped, so one slow answer does not shift all later answers by one.
+     */
+    suspend fun command(cmd: String, timeoutMs: Long = 5_000, expect: String? = null): List<String> {
         // Throw away anything left over from an earlier reply that came too late.
-        for (i in 0 until 20) transport.receive(0) ?: break
+        for (i in 0 until 50) {
+            val late = transport.receive(0) ?: break
+            note("  (late) " + shown(String(late, Charsets.US_ASCII)))
+        }
         transport.send("$cmd\r".toByteArray(Charsets.US_ASCII))
+        note("> $cmd")
         val text = StringBuilder()
+        var reply: String? = null
+        var received = false
         withTimeoutOrNull(timeoutMs) {
-            while (!text.contains('>')) {
+            while (reply == null) {
                 val chunk = transport.receive(250) ?: continue
+                received = true
                 text.append(String(chunk, Charsets.US_ASCII))
+                while (reply == null && text.contains('>')) {
+                    val end = text.indexOf(">")
+                    val part = text.substring(0, end)
+                    text.delete(0, end + 1)
+                    if (expect == null || fits(part, cmd, expect)) reply = part
+                    else note("  (skipped, late) " + shown(part))
+                }
             }
         }
-        if (text.isEmpty()) throw ObdException(tr("Vmesnik ne odgovarja ({0}).", cmd))
-        return ObdParse.lines(text.toString().substringBefore('>'), cmd)
+        val answer = reply
+        if (answer == null) {
+            note("  (no prompt after ${timeoutMs} ms) " + shown(text.toString()))
+            if (!received) {
+                lastProblem = "—"
+                throw ObdException(tr("Vmesnik ne odgovarja ({0}).", cmd))
+            }
+        } else {
+            note("  " + if (cmd == "0902") tr("(VIN, skrit)") else shown(answer))
+        }
+        val lines = ObdParse.lines(answer ?: text.toString(), cmd)
+        if (expect != null && ObdParse.isError(lines)) lastProblem = lines.joinToString(" ").ifBlank { "—" }
+        return lines
+    }
+
+    /** Whether [part] answers [cmd]: it holds the expected data or an adapter message. */
+    private fun fits(part: String, cmd: String, expect: String): Boolean {
+        val lines = ObdParse.lines(part, cmd)
+        if (lines.isEmpty()) return false
+        val negative = "7F%02X".format(Locale.ROOT, expect.take(2).toInt(16) - 0x40)
+        if (lines.any { it.contains(expect) || it.startsWith(negative) }) return true
+        // "NO DATA", "CAN ERROR" and the like belong to this command; data of another PID does not.
+        return lines.none { it.matches(Regex("[0-9A-F:]+")) }
+    }
+
+    /**
+     * Brings a stuck connection back: closes the car protocol, so the next request opens it again.
+     * Returns whether the car answers again.
+     */
+    suspend fun recover(): Boolean {
+        note("  (recovering)")
+        runCatching { command("ATPC", 2_000) }
+        return runCatching { ObdParse.pidData(command("0100", 10_000, "4100"), 0) != null }.getOrDefault(false)
     }
 
     /**
@@ -246,11 +316,11 @@ class Elm327(private val transport: ObdTransport) {
 
     /** Raw data bytes of a mode 01 answer for [pid], or null if the car does not have it. */
     suspend fun pid(pid: Int, timeoutMs: Long = 4_000): ByteArray? =
-        ObdParse.pidData(command("01%02X".format(pid), timeoutMs), pid)
+        ObdParse.pidData(command("01%02X".format(Locale.ROOT, pid), timeoutMs, "41%02X".format(Locale.ROOT, pid)), pid)
 
     /** Raw data of a mode 02 (freeze frame 0) answer for [pid]. */
     suspend fun freeze(pid: Int, timeoutMs: Long = 4_000): ByteArray? =
-        ObdParse.freezeData(command("02%02X00".format(pid), timeoutMs), pid)
+        ObdParse.freezeData(command("02%02X00".format(Locale.ROOT, pid), timeoutMs, "42%02X".format(Locale.ROOT, pid)), pid)
 }
 
 // --- Parsing the adapter's text -------------------------------------------------------------
