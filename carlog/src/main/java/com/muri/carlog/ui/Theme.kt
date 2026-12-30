@@ -79,7 +79,7 @@ private val Dark = darkColorScheme(
     surfaceContainerHighest = Color(0xFF313631),
 )
 
-// "Bela": white and light grey, graphite accents; always light.
+// "Bela" in light mode: white and light grey, graphite accents.
 private val White = lightColorScheme(
     primary = Color(0xFF2F3437),
     onPrimary = Color.White,
@@ -111,7 +111,71 @@ private val White = lightColorScheme(
     surfaceContainerHighest = Color(0xFFDFE1E4),
 )
 
-// "Siva": a calm mid-dark grey without the green tint; always dark.
+// "Bela" in dark mode: near-black neutral greys with white accents, the dark twin of the white theme.
+private val WhiteDark = darkColorScheme(
+    primary = Color(0xFFE6E8EA),
+    onPrimary = Color(0xFF1A1C1E),
+    primaryContainer = Color(0xFF3A3E42),
+    onPrimaryContainer = Color(0xFFF1F2F4),
+    secondary = Color(0xFFC3C7CB),
+    onSecondary = Color(0xFF2B2F33),
+    secondaryContainer = Color(0xFF34383C),
+    onSecondaryContainer = Color(0xFFE1E3E6),
+    tertiary = Color(0xFFA9C7E8),
+    onTertiary = Color(0xFF0F2A44),
+    tertiaryContainer = Color(0xFF26405C),
+    onTertiaryContainer = Color(0xFFD3E4F7),
+    error = Color(0xFFFFB4AB),
+    errorContainer = Color(0xFF93000A),
+    onErrorContainer = Color(0xFFFFDAD6),
+    background = Color(0xFF121314),
+    onBackground = Color(0xFFE4E6E8),
+    surface = Color(0xFF121314),
+    onSurface = Color(0xFFE4E6E8),
+    surfaceVariant = Color(0xFF3A3E42),
+    onSurfaceVariant = Color(0xFFC3C7CB),
+    outline = Color(0xFF8D9196),
+    outlineVariant = Color(0xFF3F4347),
+    surfaceContainerLowest = Color(0xFF0B0C0D),
+    surfaceContainerLow = Color(0xFF1A1C1E),
+    surfaceContainer = Color(0xFF1F2123),
+    surfaceContainerHigh = Color(0xFF292B2E),
+    surfaceContainerHighest = Color(0xFF333639),
+)
+
+// "Siva" in light mode: soft light grey (darker than "Bela"), slate accents.
+private val GreyLight = lightColorScheme(
+    primary = Color(0xFF3F4A54),
+    onPrimary = Color.White,
+    primaryContainer = Color(0xFFD5DAE0),
+    onPrimaryContainer = Color(0xFF141C24),
+    secondary = Color(0xFF5A626A),
+    onSecondary = Color.White,
+    secondaryContainer = Color(0xFFDADEE3),
+    onSecondaryContainer = Color(0xFF171C21),
+    tertiary = Color(0xFF3D5A80),
+    onTertiary = Color.White,
+    tertiaryContainer = Color(0xFFD3DFEE),
+    onTertiaryContainer = Color(0xFF0E1D2E),
+    error = Color(0xFFBA1A1A),
+    errorContainer = Color(0xFFFFDAD6),
+    onErrorContainer = Color(0xFF410002),
+    background = Color(0xFFE4E7EA),
+    onBackground = Color(0xFF1A1C1E),
+    surface = Color(0xFFE4E7EA),
+    onSurface = Color(0xFF1A1C1E),
+    surfaceVariant = Color(0xFFD3D7DB),
+    onSurfaceVariant = Color(0xFF454A4F),
+    outline = Color(0xFF757A7F),
+    outlineVariant = Color(0xFFBEC2C7),
+    surfaceContainerLowest = Color(0xFFF6F7F8),
+    surfaceContainerLow = Color(0xFFEEF0F2),
+    surfaceContainer = Color(0xFFE9ECEE),
+    surfaceContainerHigh = Color(0xFFF1F3F5),
+    surfaceContainerHighest = Color(0xFFD9DDE1),
+)
+
+// "Siva" in dark mode: a calm mid-dark grey without the green tint.
 private val Grey = darkColorScheme(
     primary = Color(0xFFC9CED3),
     onPrimary = Color(0xFF22272B),
@@ -145,7 +209,7 @@ private val Grey = darkColorScheme(
 
 /** Colour themes the owner can choose in Settings. */
 enum class AppColors(val key: String) {
-    /** The green of the app icon; light or dark like the phone. */
+    /** Every theme is light or dark like the phone. The green of the app icon. */
     GREEN("green"),
     WHITE("white"),
     GREY("grey");
@@ -184,8 +248,8 @@ private val AppType = Typography().let { t ->
 fun AppTheme(dark: Boolean = isSystemInDarkTheme(), colors: AppColors = AppColors.GREEN, content: @Composable () -> Unit) {
     val scheme = when (colors) {
         AppColors.GREEN -> if (dark) Dark else Light
-        AppColors.WHITE -> White
-        AppColors.GREY -> Grey
+        AppColors.WHITE -> if (dark) WhiteDark else White
+        AppColors.GREY -> if (dark) Grey else GreyLight
     }
     MaterialTheme(colorScheme = scheme, shapes = AppShapes, typography = AppType, content = content)
 }

@@ -1031,7 +1031,8 @@ Varnostna kopija	Backup	Datensicherung	Copia de seguridad
 Varnostna kopija shranjena.	Backup saved.	Sicherung gespeichert.	Copia de seguridad guardada.
 Vsi podatki so samo na tem telefonu. Izvoz shrani vozila in zgodovino v datoteko JSON (brez skeniranih slik). Shranite jo npr. na Google Drive ali OneDrive.	All data is only on this phone. Export saves the vehicles and history to a JSON file (without scanned pictures). Keep it on e.g. Google Drive or OneDrive.	Alle Daten sind nur auf diesem Telefon. Der Export speichert Fahrzeuge und Verlauf in einer JSON-Datei (ohne gescannte Bilder). Bewahren Sie sie z. B. auf Google Drive oder OneDrive auf.	Todos los datos están solo en este teléfono. La exportación guarda los vehículos y el historial en un archivo JSON (sin imágenes escaneadas). Guárdelo, p. ej., en Google Drive o OneDrive.
 Zamenjaj podatke	Replace data	Daten ersetzen	Sustituir datos
-Zelena (svetla ali temna kot telefon)	Green (light or dark like the phone)	Grün (hell oder dunkel wie das Telefon)	Verde (claro u oscuro como el teléfono)
+Zelena	Green	Grün	Verde
+Svetle ali temne, kot je nastavljeno v telefonu.	Light or dark, as set on the phone.	Hell oder dunkel, wie am Telefon eingestellt.	Claros u oscuros, según el ajuste del teléfono.
 dni	days	Tage	días
 Datoteke ni mogoče odpreti.	The file cannot be opened.	Die Datei kann nicht geöffnet werden.	No se puede abrir el archivo.
 PDF je prevelik (največ 20 MB).	The PDF is too large (20 MB at most).	Das PDF ist zu groß (höchstens 20 MB).	El PDF es demasiado grande (20 MB como máximo).
