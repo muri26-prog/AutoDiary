@@ -327,7 +327,7 @@ private class LateTransport(private val lateMs: Long) : ObdTransport {
         }
         val delay = when {
             cmd == "010C" && !rpmAsked -> lateMs
-            cmd == "010D" -> 150L
+            cmd == "010D" -> 1_200L
             else -> 5L
         }
         if (cmd == "010C") rpmAsked = true
@@ -352,10 +352,11 @@ private class LateTransport(private val lateMs: Long) : ObdTransport {
 class ElmSyncTest {
     @Test
     fun aLateAnswerDoesNotShiftTheNextOnes() = runBlocking {
-        val elm = Elm327(LateTransport(lateMs = 250))
+        // Wide margins in time, so a slow build machine does not change the order.
+        val elm = Elm327(LateTransport(lateMs = 1_000))
         assertNull(runCatching { elm.pid(0x0C, 200) }.getOrNull())
         // The late RPM answer arrives while the speed is asked: it is skipped, not taken as speed.
-        val speed = elm.pid(0x0D, 1_000)
+        val speed = elm.pid(0x0D, 3_000)
         assertNotNull(speed)
         assertEquals(50.0, ObdPids.byPid.getValue(0x0D).decode(speed!!)!!, 0.01)
         assertEquals(720.0, ObdPids.byPid.getValue(0x0C).decode(elm.pid(0x0C, 1_000)!!)!!, 0.01)
