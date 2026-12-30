@@ -487,8 +487,9 @@ private fun ReminderCard(
         // Hiding is set apart on a quiet strip along the bottom edge, in a slightly different tone.
         val hide = onHide ?: onChecked
         if (hide != null) {
-            Surface(onClick = hide, color = MaterialTheme.colorScheme.surfaceContainer.copy(alpha = CARD_ALPHA), modifier = Modifier.fillMaxWidth()) {
-                Row(Modifier.padding(horizontal = 12.dp, vertical = 5.dp), verticalAlignment = Alignment.CenterVertically) {
+            // A plain clickable strip: Surface(onClick) would stretch it to 48 dp.
+            Box(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceContainer.copy(alpha = CARD_ALPHA)).clickable(onClick = hide)) {
+                Row(Modifier.padding(horizontal = 12.dp, vertical = 7.dp), verticalAlignment = Alignment.CenterVertically) {
                     Icon(if (onHide != null) Icons.Default.Close else Icons.Default.Check, null, Modifier.size(14.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
                     Spacer(Modifier.width(6.dp))
                     Text(
