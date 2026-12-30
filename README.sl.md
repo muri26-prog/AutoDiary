@@ -10,14 +10,14 @@ Z vmesnikom OBD (ELM327, Carly, Vgate, OBDLink ...) prebere kode napak, pripravl
 
 Večina funkcij je **brezplačna in brez API ključa**. Ključ za Claude ali ChatGPT je neobvezen in izboljša branje dokumentov.
 
-Jeziki aplikacije: slovenščina, angleščina, nemščina in španščina (Nastavitve → Jezik; privzeto jezik telefona).
+Jeziki aplikacije: slovenščina, angleščina, nemščina in španščina (Nastavitve → Jezik; privzeto jezik telefona). Barve: zelena (svetla ali temna kot telefon), bela ali siva (Nastavitve → Barve).
 
 ## Posnetki zaslona
 
 <table>
 <tr>
 <td align="center" width="33%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/vehicles-dark.webp"><img src="docs/screenshots/vehicles.webp" width="240" alt="Moja vozila"></picture><br><sub>Moja vozila</sub></td>
-<td align="center" width="33%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/reminders-dark.webp"><img src="docs/screenshots/reminders.webp" width="240" alt="Opomniki in kilometri"></picture><br><sub>Opomniki in kilometri</sub></td>
+<td align="center" width="33%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/reminders-dark.webp"><img src="docs/screenshots/reminders.webp" width="240" alt="Stanje: servis, zavarovanje, kilometri"></picture><br><sub>Stanje: servis, zavarovanje, kilometri</sub></td>
 <td align="center" width="33%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/history-dark.webp"><img src="docs/screenshots/history.webp" width="240" alt="Servisna zgodovina"></picture><br><sub>Servisna zgodovina</sub></td>
 </tr>
 <tr>

@@ -10,14 +10,14 @@ With an OBD adapter (ELM327, Carly, Vgate, OBDLink ...) it reads trouble codes, 
 
 Most features are **free and need no API key**. A Claude or ChatGPT key is optional and improves document reading.
 
-The app is available in English, German, Spanish and Slovenian (Settings → Language; by default the phone's language).
+The app is available in English, German, Spanish and Slovenian (Settings → Language; by default the phone's language). Colours: green (light or dark like the phone), white or grey (Settings → Colours).
 
 ## Screenshots
 
 <table>
 <tr>
 <td align="center" width="33%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/vehicles-dark.webp"><img src="docs/screenshots/vehicles.webp" width="240" alt="My vehicles"></picture><br><sub>My vehicles</sub></td>
-<td align="center" width="33%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/reminders-dark.webp"><img src="docs/screenshots/reminders.webp" width="240" alt="Reminders and mileage"></picture><br><sub>Reminders and mileage</sub></td>
+<td align="center" width="33%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/reminders-dark.webp"><img src="docs/screenshots/reminders.webp" width="240" alt="Status: service, insurance, mileage"></picture><br><sub>Status: service, insurance, mileage</sub></td>
 <td align="center" width="33%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/history-dark.webp"><img src="docs/screenshots/history.webp" width="240" alt="Service history"></picture><br><sub>Service history</sub></td>
 </tr>
 <tr>
@@ -225,7 +225,7 @@ carcore/   Plain Kotlin/JVM, tests without Android
   Nhtsa.kt       Recalls and owner complaints (NHTSA), known issues by mileage
   SafetyGate.kt  European recalls (EU Safety Gate), cache and matching
   SafetyLinks.kt Links to forums, KBA, TÜV, ADAC
-  Reminders.kt   Reminders and mileage estimate
+  Reminders.kt   Reminders, sections of the Status tab, mileage estimate
   Obd.kt         ELM327: commands, parsing replies (CAN and older protocols), trouble codes, VIN, code descriptions
   ObdPids.kt     Live data (mode 01): formulas, units, limits, consumption and turbo
   ObdDiagnosis.kt  Reading the full report and the analysis
