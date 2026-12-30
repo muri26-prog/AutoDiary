@@ -517,6 +517,10 @@ Povezava z vmesnikom ni uspela. Preverite, da je vmesnik v vtičnici OBD, da je 
 Pošiljanje vmesniku ni uspelo.	Sending to the adapter failed.	Senden an den Adapter fehlgeschlagen.	Falló el envío al adaptador.
 Vmesnik je prekinil povezavo.	The adapter closed the connection.	Der Adapter hat die Verbindung beendet.	El adaptador cerró la conexión.
 Vmesnik se ni odzval. Je priključen v avto in vklopljen kontakt?	The adapter did not respond. Is it plugged into the car with the ignition on?	Der Adapter hat nicht geantwortet. Steckt er im Auto und ist die Zündung an?	El adaptador no respondió. ¿Está conectado al coche y con el contacto puesto?
+Obvestilo, dokler je vmesnik OBD povezan	Shown while the OBD adapter is connected	Wird angezeigt, solange der OBD-Adapter verbunden ist	Se muestra mientras el adaptador OBD está conectado
+Povezava OBD	OBD connection	OBD-Verbindung	Conexión OBD
+Povezava OBD je aktivna	OBD connection is active	OBD-Verbindung ist aktiv	La conexión OBD está activa
+Prekini	Disconnect	Trennen	Desconectar
 Branje ni uspelo ({0}).	Reading failed ({0}).	Lesen fehlgeschlagen ({0}).	Falló la lectura ({0}).
 Najprej v nastavitvah izberite napravo Bluetooth (vmesnik).	First choose the Bluetooth device (adapter) in Settings.	Wählen Sie zuerst in den Einstellungen das Bluetooth-Gerät (Adapter).	Primero elija el dispositivo Bluetooth (adaptador) en Ajustes.
 Najprej v nastavitvah izberite vmesnik OBD.	First choose an OBD adapter in Settings.	Wählen Sie zuerst in den Einstellungen einen OBD-Adapter.	Primero elija un adaptador OBD en Ajustes.
@@ -753,7 +757,6 @@ Preberi	Read	Auslesen	Leer
 Prebrano {0}	Read {0}	Ausgelesen {0}	Leído {0}
 Pregled	Overview	Übersicht	Resumen
 Preizkus brez vmesnika: izmišljeni podatki, ne shranijo se	Test without an adapter: made-up data, not saved	Test ohne Adapter: erfundene Daten, nicht gespeichert	Prueba sin adaptador: datos inventados, no se guardan
-Prekini	Disconnect	Trennen	Desconectar
 Prevoženo z lučko motorja	Distance with the engine light on	Gefahren mit Motorkontrollleuchte	Distancia con el testigo del motor
 Priporočen pregled	Inspection recommended	Prüfung empfohlen	Revisión recomendada
 Pripravljenost za tehnični pregled	Readiness for the roadworthiness test	Bereitschaft für die Hauptuntersuchung	Disponibilidad para la inspección técnica
@@ -1408,6 +1411,3 @@ VIN vpisan, čakam na rezultat …	VIN entered, waiting for the result …	FIN e
 VIN vpisan. Če se rezultat ne prikaže, tapnite gumb za iskanje na strani.	VIN entered. If the result does not appear, tap the search button on the page.	FIN eingetragen. Wenn das Ergebnis nicht erscheint, tippen Sie auf der Seite auf die Suchtaste.	VIN escrito. Si no aparece el resultado, toque el botón de búsqueda de la página.
 Vpiši VIN	Enter VIN	FIN eintragen	Escribir VIN
 Oznaka motorja (P.5)	Engine code (P.5)	Motorkennbuchstaben (P.5)	Código de motor (P.5)
-Povezava OBD je aktivna	OBD connection is active	OBD-Verbindung ist aktiv	La conexión OBD está activa
-Povezava OBD	OBD connection	OBD-Verbindung	Conexión OBD
-Obvestilo, dokler je vmesnik OBD povezan	Shown while the OBD adapter is connected	Wird angezeigt, solange der OBD-Adapter verbunden ist	Se muestra mientras el adaptador OBD está conectado

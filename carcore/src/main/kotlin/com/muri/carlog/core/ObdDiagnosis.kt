@@ -189,6 +189,8 @@ class ObdSession(private val transport: ObdTransport) {
      * stops answering, the car protocol is opened again after two silent rounds.
      */
     suspend fun liveRound(onValue: (Map<Int, Double>) -> Unit = {}): Map<Int, Double> {
+        // Live values come from the engine; on 11 bit CAN the gearbox often answers the same requests.
+        if (round == 0) elm.useHeaders(true)
         var answered = 0
         for (p in ObdPids.schedule(available, round++)) {
             val v = runCatching { elm.pid(p.pid, 2_500)?.let(p.decode) }.getOrNull()

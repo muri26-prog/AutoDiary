@@ -214,6 +214,21 @@ class Elm327(private val transport: ObdTransport) {
     var lastProblem: String = ""
         private set
 
+    /**
+     * Replies carry the sender's address (ATH1). Then a value is taken from the engine (7E8) when
+     * several units answer, not from whichever answered first.
+     */
+    var headers = false
+        private set
+
+    /** Turns sender addresses in replies on or off; only for 11 bit CAN, where they are parsed. */
+    suspend fun useHeaders(on: Boolean): Boolean {
+        if (on && !protocol.contains("CAN 11")) return false
+        val ok = runCatching { command(if (on) "ATH1" else "ATH0", 3_000) }.getOrDefault(emptyList()).none { it.contains("?") }
+        if (ok) headers = on
+        return ok
+    }
+
     private val log = ArrayDeque<String>()
     private val started = System.nanoTime()
 
@@ -309,6 +324,7 @@ class Elm327(private val transport: ObdTransport) {
         note("  (reset to defaults)")
         runCatching { command("ATD", 4_000) }
         for (setup in SETUP) runCatching { command(setup, 3_000) }
+        if (headers) runCatching { command("ATH1", 3_000) }
         runCatching { command("ATSP" + protocolNumber.ifBlank { "0" }, 3_000) }
         return carAnswers()
     }
@@ -360,8 +376,11 @@ class Elm327(private val transport: ObdTransport) {
     }
 
     /** Raw data bytes of a mode 01 answer for [pid], or null if the car does not have it. */
-    suspend fun pid(pid: Int, timeoutMs: Long = 4_000): ByteArray? =
-        ObdParse.pidData(command("01%02X".format(Locale.ROOT, pid), timeoutMs, "41%02X".format(Locale.ROOT, pid)), pid)
+    suspend fun pid(pid: Int, timeoutMs: Long = 4_000): ByteArray? {
+        val lines = command("01%02X".format(Locale.ROOT, pid), timeoutMs, "41%02X".format(Locale.ROOT, pid))
+        return if (headers) ObdParse.engineData(lines, "41%02X".format(Locale.ROOT, pid)) ?: ObdParse.pidData(lines, pid)
+        else ObdParse.pidData(lines, pid)
+    }
 
     /** Raw data of a mode 02 (freeze frame 0) answer for [pid]. */
     suspend fun freeze(pid: Int, timeoutMs: Long = 4_000): ByteArray? =
@@ -403,6 +422,27 @@ object ObdParse {
     }
 
     fun bytes(hex: String): ByteArray = ByteArray(hex.length / 2) { hex.substring(it * 2, it * 2 + 2).toInt(16).toByte() }
+
+    /**
+     * With sender addresses on (11 bit CAN, ATH1 ATS0), single-frame replies look like
+     * "7E803410D32": address, length, data. Returns the data after [head] from the engine (7E8),
+     * or from the first unit when the engine did not answer.
+     */
+    fun engineData(lines: List<String>, head: String): ByteArray? {
+        if (isError(lines)) return null
+        val byUnit = linkedMapOf<String, String>()
+        for (l in lines) {
+            val m = CAN11_FRAME.matchEntire(l) ?: continue
+            val length = m.groupValues[2].toInt(16)
+            if (length !in 1..7) continue
+            val data = m.groupValues[3].take(length * 2)
+            if (data.startsWith(head) && data.length % 2 == 0) byUnit.putIfAbsent(m.groupValues[1], data)
+        }
+        val data = byUnit["7E8"] ?: byUnit.values.firstOrNull() ?: return null
+        return bytes(data.substring(head.length)).takeIf { it.isNotEmpty() }
+    }
+
+    private val CAN11_FRAME = Regex("(7E[8-F])([0-9A-F]{2})([0-9A-F]+)")
 
     /** Data bytes of "41 <pid> …" from the first ECU that answered. */
     fun pidData(lines: List<String>, pid: Int): ByteArray? {

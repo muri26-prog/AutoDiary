@@ -421,3 +421,18 @@ class ElmBroadcastTest {
         assertNotNull(elm.pid(0x0C))
     }
 }
+
+class EngineFirstTest {
+    @Test
+    fun theEngineAnswerWinsOverTheGearbox() {
+        // Engine load: the gearbox (7E9) answers first with 0, the engine (7E8) with 47 %.
+        val lines = ObdParse.lines("7E9 03 41 04 00\r7E8 03 41 04 77\r\r", "0104")
+        val load = ObdParse.engineData(lines, "4104")
+        assertNotNull(load)
+        assertEquals(0x77, load!![0].toInt() and 0xFF)
+        // Without the engine, the first unit that answered.
+        assertEquals(0x28, ObdParse.engineData(listOf("7EA03414928"), "4149")!![0].toInt() and 0xFF)
+        assertNull(ObdParse.engineData(listOf("NO DATA"), "410C"))
+        assertNull(ObdParse.engineData(listOf("7E803410D00"), "410C"))
+    }
+}
