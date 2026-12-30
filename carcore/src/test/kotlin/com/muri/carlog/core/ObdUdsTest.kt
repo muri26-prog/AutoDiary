@@ -43,4 +43,11 @@ class ObdUdsTest {
         assertTrue(engine.detail.startsWith("P1545 (zgodovina"))
         assertEquals(Status.UNKNOWN, f.first { it.title == "Dodatne kode v pomnilniku enote Menjalnik: 1" }.status)
     }
+
+    @Test
+    fun keepAliveAsksTheAdapterOnly() = runBlocking {
+        val session = ObdSession(DemoObdTransport(latencyMs = 0))
+        session.start()
+        assertEquals(14.1, session.keepAlive()!!, 0.01)
+    }
 }

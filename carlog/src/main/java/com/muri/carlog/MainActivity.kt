@@ -14,6 +14,7 @@ import coil3.compose.setSingletonImageLoaderFactory
 import coil3.network.okhttp.OkHttpNetworkFetcherFactory
 import okhttp3.OkHttpClient
 import com.muri.carlog.notify.ReminderWorker
+import com.muri.carlog.obd.ObdConnectionService
 import com.muri.carlog.ui.AppTheme
 import com.muri.carlog.ui.AppViewModel
 import com.muri.carlog.ui.InsuranceEditScreen
@@ -118,6 +119,17 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    override fun onStart() {
+        super.onStart()
+        viewModel.obd.setAppVisible(true)
+    }
+
+    /** Minimized: the OBD connection stays, the dashboard pauses until the app is back. */
+    override fun onStop() {
+        viewModel.obd.setAppVisible(false)
+        super.onStop()
+    }
+
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         openFromNotification(intent)
@@ -125,6 +137,12 @@ class MainActivity : ComponentActivity() {
 
     /** A tap on a reminder notification opens that vehicle. */
     private fun openFromNotification(intent: Intent?) {
+        // The ongoing OBD notification opens the OBD screen of the connected vehicle.
+        intent?.getStringExtra(ObdConnectionService.EXTRA_OBD_VEHICLE)?.takeIf { it.isNotBlank() }?.let { id ->
+            val now = viewModel.screen
+            if (viewModel.vehicle(id) != null && !(now is Screen.Obd && now.vehicleId == id)) viewModel.openObd(id)
+            return
+        }
         val id = intent?.getStringExtra(ReminderWorker.EXTRA_VEHICLE) ?: return
         if (viewModel.vehicle(id) != null) viewModel.open(Screen.VehicleDetail(id))
     }

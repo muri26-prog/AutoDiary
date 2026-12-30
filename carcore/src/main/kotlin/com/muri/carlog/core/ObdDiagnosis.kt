@@ -205,6 +205,13 @@ class ObdSession(private val transport: ObdTransport) {
         return latest.toMap()
     }
 
+    /**
+     * Keeps the link to the adapter in use while nothing else is asked (app in the background):
+     * asks the adapter for the battery voltage, which does not wake the car's units.
+     * Throws [ObdException] when the adapter no longer answers.
+     */
+    suspend fun keepAlive(): Double? = elm.command("ATRV", 4_000).firstOrNull()?.let(ObdParse::atrv)
+
     fun close() = transport.close()
 }
 

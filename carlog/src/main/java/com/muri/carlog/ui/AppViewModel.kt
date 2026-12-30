@@ -177,7 +177,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     fun back() {
         if (busy != null) cancelWork()
-        if (screen is Screen.Obd) obd.disconnect()
+        // The OBD connection stays when leaving its screen: only "Prekini" or closing the app ends it.
         screen = history.removeLastOrNull() ?: Screen.Vehicles
     }
 

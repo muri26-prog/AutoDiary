@@ -18,6 +18,7 @@ import com.muri.carlog.core.ObdSession
 import com.muri.carlog.core.Vehicle
 import com.muri.carlog.core.WifiObd
 import com.muri.carlog.obd.ObdBluetooth
+import com.muri.carlog.obd.ObdConnectionService
 import com.muri.carlog.storage.Store
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -82,6 +83,16 @@ class ObdController(
     fun logText(): String = session?.logText() ?: lastLog
     private var job: Job? = null
     private var liveJob: Job? = null
+    private var keepAliveJob: Job? = null
+
+    /** The OBD screen shows the dashboard; the app is on screen (not minimized). */
+    private var dashboardOpen = false
+    private var appVisible = true
+
+    init {
+        // "Prekini" in the notification, or the app swiped away.
+        ObdConnectionService.onDisconnect = { disconnect() }
+    }
 
     // --- Settings ---------------------------------------------------------------------
 
@@ -155,8 +166,13 @@ class ObdController(
 
     // --- Reading ----------------------------------------------------------------------
 
-    /** Opens the screen for a vehicle with its latest saved reading. */
+    /**
+     * Opens the screen for a vehicle with its latest saved reading. A connection to the same
+     * vehicle stays as it is; another vehicle ends it.
+     */
     fun prepare(vehicleId: String, latest: ObdReport?) {
+        val active = state.connected || job?.isActive == true
+        if (active && state.vehicleId == vehicleId) return
         disconnect()
         state = ObdState(vehicleId = vehicleId, report = latest, findings = latest?.let { findings(it, emptyMap()) }.orEmpty())
     }
@@ -202,6 +218,12 @@ class ObdController(
                     busy = null, connected = true, report = report, available = s.available,
                     live = s.latest.toMap(), findings = findings(report, s.latest),
                 )
+                // Stays connected in the background until "Prekini" or until the app is closed.
+                if (!demo) {
+                    val name = vehicle(vehicleId)?.title.orEmpty()
+                    ObdConnectionService.start(context, listOf(name, a.name).filter { it.isNotBlank() }.joinToString(" · "), vehicleId)
+                }
+                update()
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -211,15 +233,67 @@ class ObdController(
         }
     }
 
-    /** Starts or stops refreshing the dashboard. */
+    /** The OBD screen opens or closes the dashboard (Live tab). */
     fun setLive(on: Boolean) {
-        liveJob?.cancel()
-        liveJob = null
+        dashboardOpen = on
+        update()
+    }
+
+    /** The app goes to the background or comes back: the dashboard pauses meanwhile, the connection stays. */
+    fun setAppVisible(visible: Boolean) {
+        appVisible = visible
+        update()
+    }
+
+    /**
+     * Live values while the dashboard is on screen; otherwise, while connected, only a light
+     * keep-alive so the adapter link stays up. Never both at once: one command at a time.
+     */
+    private fun update() {
         val s = session
-        if (!on || s == null || !state.connected) {
+        val connected = s != null && state.connected && state.busy == null
+        val wantLive = connected && dashboardOpen && appVisible
+        if (wantLive) {
+            if (liveJob?.isActive == true) return
+            stopKeepAlive()
+            startLive(s!!)
+        } else {
+            if (liveJob != null) {
+                liveJob?.cancel()
+                liveJob = null
+            }
             if (state.liveOn) state = state.copy(liveOn = false, rate = 0.0)
-            return
+            if (connected && keepAliveJob?.isActive != true) startKeepAlive(s!!)
         }
+    }
+
+    private fun stopKeepAlive() {
+        keepAliveJob?.cancel()
+        keepAliveJob = null
+    }
+
+    private fun startKeepAlive(s: ObdSession) {
+        keepAliveJob = scope.launch {
+            while (isActive) {
+                delay(20_000)
+                try {
+                    s.keepAlive()
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    connectionLost(e)
+                    break
+                }
+            }
+        }
+    }
+
+    private fun connectionLost(e: Exception) {
+        closeSession()
+        state = state.copy(connected = false, liveOn = false, error = tr("Povezava je prekinjena: {0}", e.message))
+    }
+
+    private fun startLive(s: ObdSession) {
         state = state.copy(liveOn = true, rounds = 0, rate = 0.0, silent = false)
         liveJob = scope.launch {
             var rounds = 0
@@ -231,8 +305,7 @@ class ObdController(
                 } catch (e: CancellationException) {
                     throw e
                 } catch (e: Exception) {
-                    closeSession()
-                    state = state.copy(connected = false, liveOn = false, error = tr("Povezava je prekinjena: {0}", e.message))
+                    connectionLost(e)
                     break
                 }
                 rounds++
@@ -263,6 +336,7 @@ class ObdController(
         liveJob?.cancel()
         job = null
         liveJob = null
+        stopKeepAlive()
         closeSession()
         if (state.connected || state.busy != null || state.liveOn) state = state.copy(connected = false, busy = null, liveOn = false)
     }
@@ -271,6 +345,7 @@ class ObdController(
         session?.let { lastLog = it.logText() }
         runCatching { session?.close() }
         session = null
+        ObdConnectionService.stop(context)
     }
 
     /** Writes the findings again, e.g. in a new language. */

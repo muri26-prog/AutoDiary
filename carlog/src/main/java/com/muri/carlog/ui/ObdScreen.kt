@@ -49,6 +49,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -115,6 +116,8 @@ fun ObdScreen(vm: AppViewModel, vehicle: Vehicle, initialTab: Int = 0) {
     }
     // The dashboard asks the car only while its tab is open.
     LaunchedEffect(tab, st.connected) { obd.setLive(tab == 1 && st.connected) }
+    // Leaving the screen pauses the dashboard; the connection itself stays.
+    DisposableEffect(Unit) { onDispose { obd.setLive(false) } }
 
     Scaffold(
         topBar = {
