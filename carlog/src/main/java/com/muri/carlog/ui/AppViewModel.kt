@@ -128,7 +128,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     var colors by mutableStateOf(AppColors.of(store.colors))
         private set
 
-    fun setColors(value: AppColors) {
+    fun chooseColors(value: AppColors) {
         store.colors = value.key
         colors = value
     }

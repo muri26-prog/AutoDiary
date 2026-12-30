@@ -220,7 +220,7 @@ private fun ColorsSection(vm: AppViewModel) {
         )
         options.forEach { (value, label) ->
             Row(
-                Modifier.fillMaxWidth().selectable(selected = vm.colors == value, role = Role.RadioButton) { vm.setColors(value) }
+                Modifier.fillMaxWidth().selectable(selected = vm.colors == value, role = Role.RadioButton) { vm.chooseColors(value) }
                     .padding(vertical = 2.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
