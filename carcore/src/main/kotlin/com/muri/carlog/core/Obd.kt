@@ -79,6 +79,12 @@ data class ObdReport(
     /** Live values at the time of reading ("Temperatura hladilne tekočine" to "88 °C"). */
     val live: List<Spec> = emptyList(),
     val supportedPids: Int = 0,
+    /** Self-test results (mode 06), CAN cars only. */
+    val tests: List<ObdTestResult> = emptyList(),
+    /** How often each self-test finished (mode 09, in-use performance). */
+    val iupr: List<ObdIupr> = emptyList(),
+    /** Ignition cycles counted by the engine unit (mode 09); not reset by clearing codes. */
+    val ignitionCycles: Int? = null,
     val notes: List<String> = emptyList(),
 ) {
     val allCodes: List<ObdCode> get() = (stored + pending + permanent).distinctBy { it.code }
@@ -325,7 +331,7 @@ object ObdParse {
      * Data of each mode 09 answer, without the "49 <pid>" head and the count byte. CAN answers
      * are one message per ECU; older protocols send numbered lines of 4 bytes ("49 02 01 …").
      */
-    private fun mode09Payloads(lines: List<String>, pid: Int, itemLength: Int): List<ByteArray> {
+    internal fun mode09Payloads(lines: List<String>, pid: Int, itemLength: Int): List<ByteArray> {
         if (isError(lines)) return emptyList()
         val head = "49%02X".format(pid)
         val msgs = messages(lines).filter { it.startsWith(head) && it.length % 2 == 0 }

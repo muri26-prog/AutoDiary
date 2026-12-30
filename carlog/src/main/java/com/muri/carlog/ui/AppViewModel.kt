@@ -266,6 +266,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         vehicle = ::vehicle,
         estimatedKm = { id -> vehicle(id)?.let { ReminderEngine.estimateKm(it, records(id), LocalDate.now())?.km } },
         save = ::saveObdReport,
+        history = { id -> data.obdFor(id) },
     )
 
     fun obdReports(vehicleId: String): List<ObdReport> = data.obdFor(vehicleId)

@@ -53,6 +53,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.StrokeCap
@@ -69,6 +70,7 @@ import com.muri.carlog.core.ObdFinding
 import com.muri.carlog.core.ObdPid
 import com.muri.carlog.core.ObdPids
 import com.muri.carlog.core.ObdReport
+import com.muri.carlog.core.ObdSelfTests
 import com.muri.carlog.core.PidGroup
 import com.muri.carlog.core.Status
 import com.muri.carlog.core.Vehicle
@@ -260,6 +262,8 @@ private fun OverviewTab(st: ObdState, connect: () -> Unit) {
             }
         }
         if (report.monitors.isNotEmpty()) item { MonitorsCard(report) }
+        if (report.tests.isNotEmpty()) item { SelfTestsCard(report) }
+        if (report.iupr.isNotEmpty()) item { IuprCard(report) }
         if (report.live.isNotEmpty()) {
             item {
                 TitledCard(tr("Vrednosti ob branju"), SpeedIcon) {
@@ -279,6 +283,7 @@ private fun OverviewTab(st: ObdState, connect: () -> Unit) {
                 InfoRow(tr("Čas od brisanja napak"), report.minutesSinceCleared?.let { duration(it) })
                 InfoRow(tr("Ogrevanj od brisanja"), report.warmupsSinceCleared?.toString())
                 InfoRow(tr("Prevoženo z lučko motorja"), report.distanceWithMilKm?.let { fmtKm(it) })
+                InfoRow(tr("Število vžigov (števec enote)"), report.ignitionCycles?.toString())
                 InfoRow(tr("Programska oprema (CAL ID)"), report.calibrationIds.joinToString(", "))
                 InfoRow(tr("Kontrolna vsota (CVN)"), report.calibrationNumbers.joinToString(", "))
                 InfoRow(tr("Krmilne enote"), report.ecuNames.joinToString(", "))
@@ -445,6 +450,93 @@ private fun MonitorsCard(report: ObdReport) {
                 Spacer(Modifier.width(10.dp))
                 Text(tr(m.name), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
                 Text(if (m.ready) tr("zaključen") else tr("ni zaključen"), style = MaterialTheme.typography.labelMedium, color = s.color())
+            }
+        }
+    }
+}
+
+/** Mode 06: each monitor with its results; tap a monitor for the values and limits. */
+@Composable
+private fun SelfTestsCard(report: ObdReport) {
+    TitledCard(tr("Samotesti komponent"), Icons.Default.Settings) {
+        Text(
+            tr("Meritve, ki jih krmilna enota primerja z mejami. Vrednost blizu meje pogosto pokaže obrabo, preden se prižge lučka."),
+            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        val misfires = ObdSelfTests.misfireCounts(report.tests)
+        if (misfires.isNotEmpty()) {
+            Text(tr("Izpadi vžiga po cilindrih (zadnjih 10 voženj)"), style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(top = 6.dp))
+            val top = maxOf(10, misfires.values.max())
+            misfires.forEach { (cyl, n) ->
+                val s = if (n >= 10) Status.CHECK else Status.OK
+                Row(Modifier.padding(vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text("$cyl", style = MaterialTheme.typography.labelMedium, modifier = Modifier.width(24.dp))
+                    LinearProgressIndicator(
+                        progress = { n.toFloat() / top }, color = s.color(), trackColor = s.container(),
+                        modifier = Modifier.weight(1f).height(8.dp).clip(MaterialTheme.shapes.small),
+                    )
+                    Text("$n", style = MaterialTheme.typography.labelMedium, modifier = Modifier.width(40.dp).padding(start = 8.dp))
+                }
+            }
+        }
+        report.tests.filter { ObdSelfTests.cylinder(it.mid) == null && it.mid != 0xA1 }.groupBy { it.mid }.forEach { (mid, tests) ->
+            var open by remember { mutableStateOf(false) }
+            val s = when {
+                tests.all { it.notRun } -> Status.UNKNOWN
+                tests.any { it.failed } -> Status.DUE_SOON
+                tests.any { it.nearLimit } -> Status.CHECK
+                else -> Status.OK
+            }
+            val label = when (s) {
+                Status.UNKNOWN -> tr("še ni izveden")
+                Status.DUE_SOON -> tr("ni uspel")
+                Status.CHECK -> tr("blizu meje")
+                else -> tr("v mejah")
+            }
+            Column(Modifier.fillMaxWidth().clickable { open = !open }.padding(vertical = 3.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(s.icon(), null, tint = s.color(), modifier = Modifier.size(20.dp))
+                    Spacer(Modifier.width(10.dp))
+                    Text(ObdSelfTests.name(mid), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+                    Text(label, style = MaterialTheme.typography.labelMedium, color = s.color())
+                }
+                if (open) {
+                    tests.forEach { t ->
+                        Text(
+                            tr("Test {0}: {1}", "%02X".format(t.tid), if (t.notRun) tr("še ni izveden") else t.text),
+                            style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(start = 30.dp),
+                        )
+                    }
+                    if (s == Status.DUE_SOON || s == Status.CHECK) {
+                        Text(ObdSelfTests.advice(mid), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(start = 30.dp))
+                    }
+                }
+            }
+        }
+    }
+}
+
+/** Mode 09: how often each self-test finished compared with how often it could run. */
+@Composable
+private fun IuprCard(report: ObdReport) {
+    TitledCard(tr("Kako pogosto se testi zaključijo"), Icons.Default.Settings) {
+        Text(
+            tr("Delež voženj, v katerih je avto test zaključil. Pod 10 % pomeni večinoma kratke vožnje; napake se takrat pokažejo pozno."),
+            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        report.iupr.forEach { m ->
+            val ratio = m.ratio
+            val s = when {
+                ratio == null -> Status.UNKNOWN
+                ratio < 0.1 && m.conditions >= 30 -> Status.CHECK
+                else -> Status.OK
+            }
+            Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text(tr(m.name), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+                Text(
+                    (ratio?.let { "%.0f %%".format(I18n.locale, it * 100) } ?: "–") + " (${m.completed}/${m.conditions})",
+                    style = MaterialTheme.typography.labelMedium, color = s.color(),
+                )
             }
         }
     }

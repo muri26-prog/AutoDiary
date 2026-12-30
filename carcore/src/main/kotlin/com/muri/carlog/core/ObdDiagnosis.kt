@@ -92,6 +92,24 @@ class ObdSession(private val transport: ObdTransport) {
             }
         }
 
+        // Self-test results (mode 06) are standard only on CAN; older protocols use another layout.
+        val tests = mutableListOf<ObdTestResult>()
+        if (elm.protocol.contains("CAN")) {
+            progress(tr("Berem rezultate samotestov …"))
+            val mids = mutableSetOf<Int>()
+            var base = 0x00
+            while (base <= 0xE0) {
+                val got = runCatching { ObdSelfTests.supported(elm.command("06%02X".format(base), 4_000), base) }.getOrDefault(emptySet())
+                mids += got
+                if (base + 0x20 !in got) break
+                base += 0x20
+            }
+            for (mid in mids.filter { it % 0x20 != 0 }.sorted()) {
+                tests += runCatching { ObdSelfTests.parse(elm.command("06%02X".format(mid), 4_000), mid) }.getOrDefault(emptyList())
+            }
+        }
+        val iupr = runCatching { ObdSelfTests.iupr(elm.command(if (diesel) "090B" else "0908", 5_000), if (diesel) 0x0B else 0x08) }.getOrNull()
+
         progress(tr("Berem števce in podatke v živo …"))
         val odometer = raw(0xA6)?.let { ObdParse.odometerKm(it) }
         val sinceCleared = value(0x31)?.toInt()
@@ -127,7 +145,8 @@ class ObdSession(private val transport: ObdTransport) {
             minutesSinceCleared = minutesCleared, warmupsSinceCleared = warmups, batteryVolts = volts,
             engineRunning = rpm?.let { it > 300 }, fuelType = fuelType, obdStandard = standard,
             calibrationIds = calibration, calibrationNumbers = cvn, ecuNames = ecuNames,
-            freezeCode = freezeCode, freezeFrame = freeze, live = live, supportedPids = supported?.size ?: 0, notes = notes,
+            freezeCode = freezeCode, freezeFrame = freeze, live = live, supportedPids = supported?.size ?: 0,
+            tests = tests, iupr = iupr?.monitors.orEmpty(), ignitionCycles = iupr?.ignitions, notes = notes,
         )
     }
 
@@ -152,10 +171,14 @@ data class ObdFinding(val status: Status, val title: String, val detail: String 
 
 object ObdAnalysis {
     /**
-     * Plain-language conclusions from a report: codes, readiness, battery, cooling, mixture,
-     * odometer and VIN checks against what the app knows about the car, and known faults of the model.
+     * Plain-language conclusions from a report: codes, readiness, self-test results, battery,
+     * cooling, mixture, odometer and VIN checks against what the app knows about the car, known
+     * faults of the model, and changes since the earlier readings in [history].
      */
-    fun findings(report: ObdReport, vehicle: Vehicle?, estimatedKm: Int? = null, live: Map<Int, Double> = emptyMap()): List<ObdFinding> {
+    fun findings(
+        report: ObdReport, vehicle: Vehicle?, estimatedKm: Int? = null, live: Map<Int, Double> = emptyMap(),
+        history: List<ObdReport> = emptyList(),
+    ): List<ObdFinding> {
         val out = mutableListOf<ObdFinding>()
         val running = report.engineRunning == true || (live[0x0C] ?: 0.0) > 300
 
@@ -204,6 +227,11 @@ object ObdAnalysis {
                 )
             }
         }
+
+        // Self-tests (mode 06), how often they finish, and earlier readings.
+        out += ObdSelfTests.findings(report.tests)
+        out += ObdSelfTests.iuprFindings(report.iupr)
+        out += ObdHistory.findings(report, history)
 
         // Battery and charging.
         val volts = live[0x42] ?: report.batteryVolts
