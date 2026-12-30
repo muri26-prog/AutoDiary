@@ -91,7 +91,7 @@ fun IconBubble(icon: ImageVector, tint: Color, background: Color, size: Dp = 40.
 /** Soft pill with a coloured dot and the status name. */
 @Composable
 fun StatusPill(status: Status, text: String = status.label) {
-    Surface(color = status.container(), shape = CircleShape) {
+    Surface(color = status.container().copy(alpha = CARD_ALPHA), shape = CircleShape) {
         Row(Modifier.padding(horizontal = 10.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(8.dp).clip(CircleShape).background(status.color()))
             Spacer(Modifier.width(6.dp))
@@ -103,7 +103,7 @@ fun StatusPill(status: Status, text: String = status.label) {
 /** Neutral pill for facts such as the plate, the year or a count. */
 @Composable
 fun InfoPill(text: String, modifier: Modifier = Modifier, color: Color = MaterialTheme.colorScheme.surfaceContainerHighest) {
-    Surface(color = color, shape = CircleShape, modifier = modifier) {
+    Surface(color = color.copy(alpha = color.alpha * CARD_ALPHA), shape = CircleShape, modifier = modifier) {
         Text(
             text, style = MaterialTheme.typography.labelMedium, maxLines = 1, overflow = TextOverflow.Ellipsis,
             modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
@@ -119,7 +119,7 @@ fun AppCard(
     color: Color = MaterialTheme.colorScheme.surfaceContainerLow,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    val colors = CardDefaults.cardColors(containerColor = color)
+    val colors = CardDefaults.cardColors(containerColor = color.copy(alpha = color.alpha * CARD_ALPHA))
     val shape = MaterialTheme.shapes.large
     if (onClick != null) {
         Card(onClick = onClick, modifier = modifier.fillMaxWidth(), shape = shape, colors = colors) {
@@ -139,9 +139,10 @@ fun TitledCard(
     icon: ImageVector? = null,
     modifier: Modifier = Modifier,
     trailing: @Composable RowScope.() -> Unit = {},
+    color: Color = MaterialTheme.colorScheme.surfaceContainerLow,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    AppCard(modifier) {
+    AppCard(modifier, color = color) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             if (icon != null) {
                 IconBubble(icon, MaterialTheme.colorScheme.primary, MaterialTheme.colorScheme.primaryContainer, 32.dp, 18.dp)
@@ -158,7 +159,7 @@ fun TitledCard(
 /** Small tile with a big number and a label, for the vehicle header. */
 @Composable
 fun StatTile(value: String, label: String, modifier: Modifier = Modifier, accent: Color = MaterialTheme.colorScheme.onSurface) {
-    Surface(color = MaterialTheme.colorScheme.surfaceContainerLowest.copy(alpha = 0.9f), shape = MaterialTheme.shapes.medium, modifier = modifier) {
+    Surface(color = MaterialTheme.colorScheme.surfaceContainerLowest.copy(alpha = 0.8f), shape = MaterialTheme.shapes.medium, modifier = modifier) {
         Column(Modifier.padding(horizontal = 12.dp, vertical = 10.dp)) {
             Text(value, style = StatNumber, color = accent, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)

@@ -20,6 +20,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Share
@@ -103,6 +104,7 @@ fun SettingsScreen(vm: AppViewModel) {
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
             LanguageSection(vm)
+            ColorsSection(vm)
 
             FormSection(
                 tr("Umetna inteligenca (neobvezno)"), Icons.Default.Star,
@@ -206,6 +208,29 @@ private fun KeyField(label: String, placeholder: String, value: String, onChange
     )
 }
 
+
+/** Colour theme of the app; applied at once. */
+@Composable
+private fun ColorsSection(vm: AppViewModel) {
+    FormSection(tr("Barve"), Icons.Default.Settings) {
+        val options = listOf(
+            AppColors.GREEN to tr("Zelena (svetla ali temna kot telefon)"),
+            AppColors.WHITE to tr("Bela"),
+            AppColors.GREY to tr("Siva"),
+        )
+        options.forEach { (value, label) ->
+            Row(
+                Modifier.fillMaxWidth().selectable(selected = vm.colors == value, role = Role.RadioButton) { vm.setColors(value) }
+                    .padding(vertical = 2.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                RadioButton(selected = vm.colors == value, onClick = null)
+                Spacer(Modifier.width(12.dp))
+                Text(label, style = MaterialTheme.typography.bodyLarge)
+            }
+        }
+    }
+}
 
 /** Language of the app; applied at once, like the OBD settings. */
 @Composable

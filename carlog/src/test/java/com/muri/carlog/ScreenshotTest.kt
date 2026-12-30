@@ -33,6 +33,7 @@ import com.muri.carlog.core.Vehicle
 import com.muri.carlog.core.VehicleInsights
 import com.muri.carlog.core.VehicleProfile
 import com.muri.carlog.storage.Store
+import com.muri.carlog.ui.AppColors
 import com.muri.carlog.ui.AppTheme
 import com.muri.carlog.ui.AppViewModel
 import com.muri.carlog.ui.RecordEditScreen
@@ -146,6 +147,19 @@ class ScreenshotTest {
         }
     }
 
+    /** The Status tab in the white and the grey colour theme (one picture each). */
+    private fun shootColors(name: String, colors: AppColors) {
+        File("build/screenshots").mkdirs()
+        val vm = viewModel(sample)
+        captureRoboImage("build/screenshots/$name.png") {
+            AppTheme(colors = colors) { VehicleDetailScreen(vm, octavia, initialTab = 0, openGroups = "SERVICE") }
+        }
+    }
+
+    @Test fun colorsWhite() = shootColors("17_bela", AppColors.WHITE)
+
+    @Test fun colorsGrey() = shootColors("18_siva", AppColors.GREY)
+
     /** A reading from the demo adapter, as if it came from the Octavia, and live values after a few rounds. */
     private val demo: Triple<ObdReport, Map<Int, Double>, ObdSession> by lazy {
         runBlocking {
@@ -215,7 +229,7 @@ class ScreenshotTest {
 
     @Test fun empty() = shoot("00_prazno", AppData()) { VehicleListScreen(it) }
 
-    @Test fun reminders() = shoot("02_opomniki", sample) { VehicleDetailScreen(it, octavia, initialTab = 0) }
+    @Test fun reminders() = shoot("02_opomniki", sample) { VehicleDetailScreen(it, octavia, initialTab = 0, openGroups = "SERVICE") }
 
     @Test fun history() = shoot("03_zgodovina", sample) { VehicleDetailScreen(it, octavia, initialTab = 1) }
 

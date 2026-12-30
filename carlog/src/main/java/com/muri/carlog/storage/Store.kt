@@ -76,6 +76,11 @@ class Store(private val context: Context) {
         get() = prefs.getString("openai_model", null)?.takeIf { it.isNotBlank() } ?: OpenAiBackend.DEFAULT_MODEL
         set(value) = prefs.edit().putString("openai_model", value.trim()).apply()
 
+    /** Colour theme: "green" (default), "white" or "grey". */
+    var colors: String
+        get() = prefs.getString("colors", "green").orEmpty()
+        set(value) = prefs.edit().putString("colors", value).apply()
+
     var soonDays: Int
         get() = prefs.getInt("soon_days", 30)
         set(value) = prefs.edit().putInt("soon_days", value).apply()

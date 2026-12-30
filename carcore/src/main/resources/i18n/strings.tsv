@@ -999,6 +999,8 @@ AI prebere prometno dovoljenje, VIN, servisne naloge in račune ter poišče ser
 Anthropic API ključ	Anthropic API key	Anthropic-API-Schlüssel	Clave API de Anthropic
 Avto Dnevnik	AutoDiary	AutoDiary	AutoDiary
 Avto Dnevnik je brezplačen in odprtokoden. Podatki o vozilih prihajajo iz javnih baz (NHTSA, EU Safety Gate, Wikipedia).	AutoDiary is free and open source. Vehicle data comes from public databases (NHTSA, EU Safety Gate, Wikipedia).	AutoDiary ist kostenlos und quelloffen. Die Fahrzeugdaten stammen aus öffentlichen Datenbanken (NHTSA, EU Safety Gate, Wikipedia).	AutoDiary es gratuito y de código abierto. Los datos de vehículos proceden de bases públicas (NHTSA, EU Safety Gate, Wikipedia).
+Barve	Colours	Farben	Colores
+Bela	White	Weiß	Blanco
 Datoteke ni mogoče prebrati: {0}	The file cannot be read: {0}	Die Datei kann nicht gelesen werden: {0}	No se puede leer el archivo: {0}
 Izvoz ni uspel: {0}	Export failed: {0}	Export fehlgeschlagen: {0}	Falló la exportación: {0}
 Izvozi	Export	Exportieren	Exportar
@@ -1018,6 +1020,7 @@ Opozori km prej	Warn km before	Km vorher warnen	Avisar km antes
 Preizkus obvestila	Test notification	Testbenachrichtigung	Notificación de prueba
 Preizkusi obvestilo	Send a test notification	Testbenachrichtigung senden	Enviar notificación de prueba
 Shrani nastavitve	Save settings	Einstellungen speichern	Guardar ajustes
+Siva	Grey	Grau	Gris
 Spletna stran in posodobitve	Website and updates	Website und Updates	Sitio web y actualizaciones
 Stroški gredo na vaš račun pri izbranem ponudniku: branje dokumenta stane nekaj centov, raziskava intervalov (s spletnim iskanjem) nekoliko več. Pri ponudniku nastavite mesečno omejitev porabe. Ključ je shranjen samo v zasebnem prostoru te aplikacije na tem telefonu.	Costs go to your account with the chosen provider: reading a document costs a few cents, researching intervals (with web search) a bit more. Set a monthly spending limit with the provider. The key is stored only in this app's private storage on this phone.	Die Kosten gehen auf Ihr Konto beim gewählten Anbieter: Das Lesen eines Dokuments kostet einige Cent, die Recherche der Intervalle (mit Websuche) etwas mehr. Legen Sie beim Anbieter ein monatliches Ausgabenlimit fest. Der Schlüssel wird nur im privaten Speicher dieser App auf diesem Telefon gespeichert.	Los costes van a su cuenta del proveedor elegido: leer un documento cuesta unos céntimos, investigar intervalos (con búsqueda web) algo más. Fije un límite de gasto mensual en el proveedor. La clave solo se guarda en el espacio privado de esta aplicación en este teléfono.
 Umetna inteligenca (neobvezno)	Artificial intelligence (optional)	Künstliche Intelligenz (optional)	Inteligencia artificial (opcional)
@@ -1028,6 +1031,7 @@ Varnostna kopija	Backup	Datensicherung	Copia de seguridad
 Varnostna kopija shranjena.	Backup saved.	Sicherung gespeichert.	Copia de seguridad guardada.
 Vsi podatki so samo na tem telefonu. Izvoz shrani vozila in zgodovino v datoteko JSON (brez skeniranih slik). Shranite jo npr. na Google Drive ali OneDrive.	All data is only on this phone. Export saves the vehicles and history to a JSON file (without scanned pictures). Keep it on e.g. Google Drive or OneDrive.	Alle Daten sind nur auf diesem Telefon. Der Export speichert Fahrzeuge und Verlauf in einer JSON-Datei (ohne gescannte Bilder). Bewahren Sie sie z. B. auf Google Drive oder OneDrive auf.	Todos los datos están solo en este teléfono. La exportación guarda los vehículos y el historial en un archivo JSON (sin imágenes escaneadas). Guárdelo, p. ej., en Google Drive o OneDrive.
 Zamenjaj podatke	Replace data	Daten ersetzen	Sustituir datos
+Zelena (svetla ali temna kot telefon)	Green (light or dark like the phone)	Grün (hell oder dunkel wie das Telefon)	Verde (claro u oscuro como el teléfono)
 dni	days	Tage	días
 Datoteke ni mogoče odpreti.	The file cannot be opened.	Die Datei kann nicht geöffnet werden.	No se puede abrir el archivo.
 PDF je prevelik (največ 20 MB).	The PDF is too large (20 MB at most).	Das PDF ist zu groß (höchstens 20 MB).	El PDF es demasiado grande (20 MB como máximo).
@@ -1066,7 +1070,6 @@ Ni aplikacije za koledar.	No calendar app.	Keine Kalender-App.	No hay aplicació
 Ni podatka o kilometrih.	No mileage data.	Keine Kilometerangabe.	Sin datos de kilometraje.
 Ni vnosov za to delo. Dodajte zadnjo menjavo z "Dodaj vnos".	No entries for this work yet. Add the last change with "Add entry".	Noch keine Einträge für diese Arbeit. Tragen Sie den letzten Wechsel mit „Eintrag hinzufügen" ein.	Aún no hay entradas para este trabajo. Añada el último cambio con «Añadir entrada».
 Ni zapisov.	No records.	Keine Einträge.	No hay registros.
-Nobeno opravilo ni zapadlo ali kmalu na vrsti.	Nothing is overdue or due soon.	Nichts ist überfällig oder bald fällig.	Nada está vencido ni próximo.
 Nov vnos	New entry	Neuer Eintrag	Nueva entrada
 Novo stanje	New reading	Neuer Stand	Nuevo kilometraje
 Ocena danes: {0}	Estimate today: {0}	Schätzung heute: {0}	Estimación hoy: {0}
@@ -1098,7 +1101,6 @@ Uredi intervale	Edit intervals	Intervalle bearbeiten	Editar intervalos
 Uredi vozilo	Edit vehicle	Fahrzeug bearbeiten	Editar vehículo
 V koledar	Add to calendar	In den Kalender	Añadir al calendario
 Vse	All	Alle	Todo
-Vse je v redu	All OK	Alles in Ordnung	Todo en orden
 Zadnje menjave	Latest replacements	Letzte Wechsel	Últimos cambios
 Zadnji ročni vpis: {0} ({1})	Last manual entry: {0} ({1})	Letzte manuelle Eingabe: {0} ({1})	Última anotación manual: {0} ({1})
 Zavarovanje do	Insurance until	Versicherung bis	Seguro hasta
@@ -1184,7 +1186,6 @@ Servisna zgodovina	Service history	Servicehistorie	Historial de mantenimiento
 Slikajte nalog ali račun, besedilo prebere telefon	Photograph an order or invoice, the phone reads the text	Auftrag oder Rechnung fotografieren, das Telefon liest den Text	Fotografíe una orden o factura, el teléfono lee el texto
 VIN in prometno dovoljenje	VIN and registration certificate	FIN und Fahrzeugschein	VIN y permiso de circulación
 Vpišite VIN ali slikajte prometno dovoljenje. Nato slikajte servisne naloge, aplikacija pa sestavi zgodovino in vas opomni na servis, pnevmatike in registracijo.	Enter the VIN or photograph the registration certificate. Then photograph service orders, and the app builds the history and reminds you of service, tyres and registration.	Geben Sie die FIN ein oder fotografieren Sie den Fahrzeugschein. Fotografieren Sie dann Werkstattaufträge; die App erstellt den Verlauf und erinnert Sie an Service, Reifen und Zulassung.	Escriba el VIN o fotografíe el permiso de circulación. Después fotografíe las órdenes de trabajo y la aplicación crea el historial y le recuerda el mantenimiento, los neumáticos y la matriculación.
-Vse v redu	All OK	Alles in Ordnung	Todo en orden
 Zapadlo: {0}	Overdue: {0}	Überfällig: {0}	Vencido: {0}
 Afrika	Africa	Afrika	África
 Avstrija	Austria	Österreich	Austria

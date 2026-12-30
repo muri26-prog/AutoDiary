@@ -79,6 +79,85 @@ private val Dark = darkColorScheme(
     surfaceContainerHighest = Color(0xFF313631),
 )
 
+// "Bela": white and light grey, graphite accents; always light.
+private val White = lightColorScheme(
+    primary = Color(0xFF2F3437),
+    onPrimary = Color.White,
+    primaryContainer = Color(0xFFE3E5E8),
+    onPrimaryContainer = Color(0xFF15191C),
+    secondary = Color(0xFF5B6166),
+    onSecondary = Color.White,
+    secondaryContainer = Color(0xFFE8EAED),
+    onSecondaryContainer = Color(0xFF181C20),
+    tertiary = Color(0xFF3D5A80),
+    onTertiary = Color.White,
+    tertiaryContainer = Color(0xFFD9E4F2),
+    onTertiaryContainer = Color(0xFF0E1D2E),
+    error = Color(0xFFBA1A1A),
+    errorContainer = Color(0xFFFFDAD6),
+    onErrorContainer = Color(0xFF410002),
+    background = Color.White,
+    onBackground = Color(0xFF1A1C1E),
+    surface = Color.White,
+    onSurface = Color(0xFF1A1C1E),
+    surfaceVariant = Color(0xFFE1E3E6),
+    onSurfaceVariant = Color(0xFF4A4F54),
+    outline = Color(0xFF7A7F84),
+    outlineVariant = Color(0xFFC9CCD0),
+    surfaceContainerLowest = Color.White,
+    surfaceContainerLow = Color(0xFFF4F5F6),
+    surfaceContainer = Color(0xFFEDEEF0),
+    surfaceContainerHigh = Color(0xFFE6E8EA),
+    surfaceContainerHighest = Color(0xFFDFE1E4),
+)
+
+// "Siva": a calm mid-dark grey without the green tint; always dark.
+private val Grey = darkColorScheme(
+    primary = Color(0xFFC9CED3),
+    onPrimary = Color(0xFF22272B),
+    primaryContainer = Color(0xFF474D53),
+    onPrimaryContainer = Color(0xFFE3E7EB),
+    secondary = Color(0xFFB9BEC3),
+    onSecondary = Color(0xFF24292D),
+    secondaryContainer = Color(0xFF3F4449),
+    onSecondaryContainer = Color(0xFFDDE1E5),
+    tertiary = Color(0xFFA9C7E8),
+    onTertiary = Color(0xFF0F2A44),
+    tertiaryContainer = Color(0xFF2E4A66),
+    onTertiaryContainer = Color(0xFFD3E4F7),
+    error = Color(0xFFFFB4AB),
+    errorContainer = Color(0xFF93000A),
+    onErrorContainer = Color(0xFFFFDAD6),
+    background = Color(0xFF2B2E32),
+    onBackground = Color(0xFFE4E6E8),
+    surface = Color(0xFF2B2E32),
+    onSurface = Color(0xFFE4E6E8),
+    surfaceVariant = Color(0xFF43474C),
+    onSurfaceVariant = Color(0xFFC3C7CB),
+    outline = Color(0xFF8D9196),
+    outlineVariant = Color(0xFF4A4E53),
+    surfaceContainerLowest = Color(0xFF212427),
+    surfaceContainerLow = Color(0xFF33373B),
+    surfaceContainer = Color(0xFF383C40),
+    surfaceContainerHigh = Color(0xFF42464A),
+    surfaceContainerHighest = Color(0xFF4C5054),
+)
+
+/** Colour themes the owner can choose in Settings. */
+enum class AppColors(val key: String) {
+    /** The green of the app icon; light or dark like the phone. */
+    GREEN("green"),
+    WHITE("white"),
+    GREY("grey");
+
+    companion object {
+        fun of(key: String?): AppColors = entries.firstOrNull { it.key == key } ?: GREEN
+    }
+}
+
+/** How opaque cards, pills and tiles are: slightly see-through over the background. */
+const val CARD_ALPHA = 0.86f
+
 private val AppShapes = Shapes(
     extraSmall = RoundedCornerShape(8.dp),
     small = RoundedCornerShape(12.dp),
@@ -102,8 +181,13 @@ private val AppType = Typography().let { t ->
 
 /** The app's own colours (also on phones with "dynamic colour"), so it looks the same everywhere. */
 @Composable
-fun AppTheme(dark: Boolean = isSystemInDarkTheme(), content: @Composable () -> Unit) {
-    MaterialTheme(colorScheme = if (dark) Dark else Light, shapes = AppShapes, typography = AppType, content = content)
+fun AppTheme(dark: Boolean = isSystemInDarkTheme(), colors: AppColors = AppColors.GREEN, content: @Composable () -> Unit) {
+    val scheme = when (colors) {
+        AppColors.GREEN -> if (dark) Dark else Light
+        AppColors.WHITE -> White
+        AppColors.GREY -> Grey
+    }
+    MaterialTheme(colorScheme = scheme, shapes = AppShapes, typography = AppType, content = content)
 }
 
 /** Strong colour of a status: icons, dots, the side stripe of a card. */

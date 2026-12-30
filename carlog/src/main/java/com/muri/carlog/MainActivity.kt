@@ -56,7 +56,7 @@ class MainActivity : ComponentActivity() {
                     }
                     .build()
             }
-            AppTheme {
+            AppTheme(colors = viewModel.colors) {
                 val vm = viewModel
                 BackHandler(enabled = vm.screen != Screen.Vehicles) { vm.back() }
                 // Texts are read in the current language while composing: a new language composes everything again.

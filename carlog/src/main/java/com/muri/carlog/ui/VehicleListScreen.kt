@@ -152,7 +152,6 @@ private fun VehicleCard(vm: AppViewModel, vehicle: Vehicle) {
             when {
                 overdue > 0 -> StatusPill(Status.OVERDUE, tr("Zapadlo: {0}", overdue))
                 soon > 0 -> StatusPill(Status.DUE_SOON, tr("Kmalu: {0}", soon))
-                else -> StatusPill(Status.OK, tr("Vse v redu"))
             }
             if (overdue > 0 && soon > 0) StatusPill(Status.DUE_SOON, tr("Kmalu: {0}", soon))
             if (recalls > 0) StatusPill(Status.CHECK, tr("Odpoklici: {0}", recalls))

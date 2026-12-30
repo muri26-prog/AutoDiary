@@ -124,6 +124,15 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         obd.refreshFindings()
     }
 
+    /** Colour theme chosen in Settings. */
+    var colors by mutableStateOf(AppColors.of(store.colors))
+        private set
+
+    fun setColors(value: AppColors) {
+        store.colors = value.key
+        colors = value
+    }
+
     var screen by mutableStateOf<Screen>(Screen.Vehicles)
         private set
     var apiKey by mutableStateOf(store.apiKey)

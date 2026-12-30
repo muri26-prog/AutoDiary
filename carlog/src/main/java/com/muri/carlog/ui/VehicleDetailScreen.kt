@@ -10,6 +10,8 @@ import android.provider.CalendarContract
 import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -89,7 +91,8 @@ import com.muri.carlog.core.trn
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun VehicleDetailScreen(vm: AppViewModel, vehicle: Vehicle, initialTab: Int = 0) {
+/** [openGroups]: sections of the Status tab open at first, by name (comma separated). */
+fun VehicleDetailScreen(vm: AppViewModel, vehicle: Vehicle, initialTab: Int = 0, openGroups: String = "") {
     var tab by rememberSaveable { mutableIntStateOf(initialTab) }
     var menu by remember { mutableStateOf(false) }
     Scaffold(
@@ -129,7 +132,7 @@ fun VehicleDetailScreen(vm: AppViewModel, vehicle: Vehicle, initialTab: Int = 0)
                 Tab(selected = tab == 4, onClick = { tab = 4 }, text = { Text(tr("Podatki")) })
             }
             when (tab) {
-                0 -> RemindersTab(vm, vehicle)
+                0 -> RemindersTab(vm, vehicle, openGroups)
                 1 -> HistoryTab(vm, vehicle)
                 2 -> IssuesTab(vm, vehicle)
                 3 -> DiagnosticsTab(vm, vehicle)
@@ -183,7 +186,7 @@ private fun VehicleHeader(vm: AppViewModel, vehicle: Vehicle) {
 }
 
 @Composable
-private fun RemindersTab(vm: AppViewModel, vehicle: Vehicle) {
+private fun RemindersTab(vm: AppViewModel, vehicle: Vehicle, openGroups: String = "") {
     val all = vm.allReminders(vehicle)
     val records = vm.records(vehicle.id)
     val km = ReminderEngine.estimateKm(vehicle, records, LocalDate.now())
@@ -191,7 +194,7 @@ private fun RemindersTab(vm: AppViewModel, vehicle: Vehicle) {
     val hidden = all - visible.toSet()
     var showHidden by rememberSaveable { mutableStateOf(false) }
     // Sections open now, by name; all closed at first so the tab is a short overview.
-    var open by rememberSaveable { mutableStateOf("") }
+    var open by rememberSaveable { mutableStateOf(openGroups) }
     val byGroup = visible.groupBy { ReminderEngine.groupOf(it) }
     LazyColumn(contentPadding = PaddingValues(16.dp, 12.dp, 16.dp, 96.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         if (records.isEmpty()) {
@@ -204,20 +207,6 @@ private fun RemindersTab(vm: AppViewModel, vehicle: Vehicle) {
                             tr("Še ni servisnih zapisov. Tapnite \"Nov vnos\" in slikajte zadnji servisni nalog ali račun, da se izračunajo naslednji roki."),
                             style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onTertiaryContainer,
                         )
-                    }
-                }
-            }
-        }
-        if (visible.none { it.status == Status.OVERDUE || it.status == Status.DUE_SOON }) {
-            item {
-                AppCard {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        IconBubble(Status.OK.icon(), Status.OK.color(), Status.OK.container())
-                        Spacer(Modifier.width(12.dp))
-                        Column {
-                            Text(tr("Vse je v redu"), style = MaterialTheme.typography.titleMedium)
-                            Text(tr("Nobeno opravilo ni zapadlo ali kmalu na vrsti."), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        }
                     }
                 }
             }
@@ -247,11 +236,11 @@ private fun RemindersTab(vm: AppViewModel, vehicle: Vehicle) {
             }
             if (!expanded) continue
             when (group) {
-                ReminderGroup.KM -> item(key = "km-card") { KmCard(vm, vehicle, km?.km, km?.kmPerDay) }
-                ReminderGroup.PAPERS -> item(key = "insurance-card") { InsuranceEntryCard(vehicle) { vm.openInsurance(vehicle.id) } }
+                ReminderGroup.KM -> item(key = "km-card") { Child { KmCard(vm, vehicle, km?.km, km?.kmPerDay) } }
+                ReminderGroup.PAPERS -> item(key = "insurance-card") { Child { InsuranceEntryCard(vehicle, ChildColor()) { vm.openInsurance(vehicle.id) } } }
                 else -> Unit
             }
-            items(list, key = { it.key }) { r ->
+            items(list, key = { it.key }) { r -> Child {
                 val insight = r.key.startsWith("issue-") || r.key.startsWith("recalls-")
                 val category = r.category.takeUnless { insight }
                 ReminderCard(
@@ -262,7 +251,7 @@ private fun RemindersTab(vm: AppViewModel, vehicle: Vehicle) {
                     onOpenRecord = { vm.open(Screen.RecordDetail(it)) },
                     onAdd = category?.let { c -> { vm.startRecordEdit(vehicle.id, null, c) } },
                 )
-            }
+            } }
         }
         if (hidden.isNotEmpty()) {
             item(key = "hidden-toggle") {
@@ -289,10 +278,20 @@ private fun RemindersTab(vm: AppViewModel, vehicle: Vehicle) {
     }
 }
 
+/** The cards inside an open section: set in a little and in another tone than the section. */
+@Composable
+private fun Child(content: @Composable () -> Unit) {
+    Box(Modifier.padding(start = 12.dp)) { content() }
+}
+
+@Composable
+@androidx.compose.runtime.ReadOnlyComposable
+private fun ChildColor() = MaterialTheme.colorScheme.surfaceContainerHigh
+
 /** A section of the Status tab: tap to open or close it. */
 @Composable
 private fun GroupHeader(group: ReminderGroup, expanded: Boolean, summary: String, attention: Int, onToggle: () -> Unit) {
-    AppCard(onClick = onToggle, color = MaterialTheme.colorScheme.surfaceContainer) {
+    AppCard(onClick = onToggle, color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.5f)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             IconBubble(
                 when (group) {
@@ -359,7 +358,7 @@ private fun DiagnosticsTab(vm: AppViewModel, vehicle: Vehicle) {
 private fun KmCard(vm: AppViewModel, vehicle: Vehicle, estimate: Int?, perDay: Double?) {
     var input by remember(vehicle.currentKm) { mutableStateOf<Int?>(null) }
     var adding by rememberSaveable { mutableStateOf(false) }
-    TitledCard(tr("Kilometri"), SpeedIcon) {
+    TitledCard(tr("Kilometri"), SpeedIcon, color = ChildColor()) {
         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(
                 buildString {
@@ -405,21 +404,32 @@ private fun ReminderCard(
 ) {
     val context = LocalContext.current
     var showHistory by rememberSaveable(r.key) { mutableStateOf(false) }
-    Card(Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.large, colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow)) {
+    var full by rememberSaveable(r.key + "-full") { mutableStateOf(false) }
+    Card(Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.large, colors = CardDefaults.cardColors(containerColor = ChildColor().copy(alpha = CARD_ALPHA))) {
         Row(Modifier.padding(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 8.dp), verticalAlignment = Alignment.Top) {
             IconBubble(r.category.icon(), r.status.color(), r.status.container(), 44.dp, 22.dp)
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(r.title, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
-                    Spacer(Modifier.width(8.dp))
-                    StatusPill(r.status)
+                    // Only what needs doing gets a label; "ok" and "check" are told by the icon colour.
+                    if (r.status == Status.OVERDUE || r.status == Status.DUE_SOON) {
+                        Spacer(Modifier.width(8.dp))
+                        StatusPill(r.status)
+                    }
                 }
-                Text(r.detail, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                // Short: the first line of the detail; tap for all of it.
+                val short = r.detail.lineSequence().firstOrNull().orEmpty()
+                Text(
+                    if (full) r.detail else short,
+                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = if (full) Int.MAX_VALUE else 2, overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.clickable { full = !full },
+                )
                 val due = r.dueDate
                 val showCalendar = due != null && r.status != Status.UNKNOWN
                 if (showCalendar || onAdd != null) {
-                    FlowRow(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                         if (showCalendar && due != null) {
                             ActionButton(Icons.Default.DateRange, tr("V koledar")) { addToCalendar(context, "${vehicle.title}: ${r.title}", r.detail, due) }
                         }
@@ -462,8 +472,8 @@ private fun ReminderCard(
         // Hiding is set apart on a quiet strip along the bottom edge, in a slightly different tone.
         val hide = onHide ?: onChecked
         if (hide != null) {
-            Surface(onClick = hide, color = MaterialTheme.colorScheme.surfaceContainer, modifier = Modifier.fillMaxWidth()) {
-                Row(Modifier.padding(horizontal = 16.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+            Surface(onClick = hide, color = MaterialTheme.colorScheme.surfaceContainer.copy(alpha = CARD_ALPHA), modifier = Modifier.fillMaxWidth()) {
+                Row(Modifier.padding(horizontal = 16.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                     Icon(if (onHide != null) Icons.Default.Close else Icons.Default.Check, null, Modifier.size(16.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
                     Spacer(Modifier.width(8.dp))
                     Text(
@@ -479,10 +489,13 @@ private fun ReminderCard(
 /** A small text action of a card: icon and label, no padding of its own. */
 @Composable
 private fun ActionButton(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, onClick: () -> Unit) {
-    TextButton(onClick = onClick, contentPadding = PaddingValues(horizontal = 0.dp)) {
-        Icon(icon, null, Modifier.size(18.dp))
+    Row(
+        Modifier.clip(MaterialTheme.shapes.small).clickable(onClick = onClick).padding(vertical = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(icon, null, Modifier.size(16.dp), tint = MaterialTheme.colorScheme.primary)
         Spacer(Modifier.width(6.dp))
-        Text(label)
+        Text(label, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
     }
 }
 
