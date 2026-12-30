@@ -70,6 +70,10 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.style.TextOverflow
@@ -196,7 +200,7 @@ private fun RemindersTab(vm: AppViewModel, vehicle: Vehicle, openGroups: String 
     // Sections open now, by name; all closed at first so the tab is a short overview.
     var open by rememberSaveable { mutableStateOf(openGroups) }
     val byGroup = visible.groupBy { ReminderEngine.groupOf(it) }
-    LazyColumn(contentPadding = PaddingValues(16.dp, 12.dp, 16.dp, 96.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    LazyColumn(contentPadding = PaddingValues(16.dp, 10.dp, 16.dp, 96.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         if (records.isEmpty()) {
             item {
                 AppCard(color = MaterialTheme.colorScheme.tertiaryContainer) {
@@ -288,11 +292,12 @@ private fun Child(content: @Composable () -> Unit) {
 @androidx.compose.runtime.ReadOnlyComposable
 private fun ChildColor() = MaterialTheme.colorScheme.surfaceContainerHigh
 
-/** A section of the Status tab: tap to open or close it. */
+/** A section of the Status tab: tap to open or close it. Compact: one line of title, one of summary. */
 @Composable
 private fun GroupHeader(group: ReminderGroup, expanded: Boolean, summary: String, attention: Int, onToggle: () -> Unit) {
-    AppCard(onClick = onToggle, color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.5f)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
+    val color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.5f * CARD_ALPHA)
+    Card(onClick = onToggle, modifier = Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.large, colors = CardDefaults.cardColors(containerColor = color)) {
+        Row(Modifier.padding(horizontal = 14.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
             IconBubble(
                 when (group) {
                     ReminderGroup.KM -> SpeedIcon
@@ -300,16 +305,23 @@ private fun GroupHeader(group: ReminderGroup, expanded: Boolean, summary: String
                     ReminderGroup.PAPERS -> ShieldIcon
                     ReminderGroup.ISSUES -> Icons.Default.Warning
                 },
-                MaterialTheme.colorScheme.primary, MaterialTheme.colorScheme.primaryContainer,
+                MaterialTheme.colorScheme.primary, MaterialTheme.colorScheme.primaryContainer, 34.dp, 19.dp,
             )
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
-                Text(group.label, style = MaterialTheme.typography.titleMedium)
-                Text(summary, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis)
-            }
-            if (attention > 0) {
-                Spacer(Modifier.width(8.dp))
-                StatusPill(Status.DUE_SOON, tr("{0} za pozornost", attention))
+                Text(group.label, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                val warn = Status.DUE_SOON.color()
+                Text(
+                    buildAnnotatedString {
+                        append(summary)
+                        if (attention > 0) {
+                            append(" · ")
+                            withStyle(SpanStyle(color = warn, fontWeight = FontWeight.SemiBold)) { append(tr("{0} za pozornost", attention)) }
+                        }
+                    },
+                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1, overflow = TextOverflow.Ellipsis,
+                )
             }
             Icon(
                 if (expanded) Icons.Default.KeyboardArrowUp else Icons.Default.KeyboardArrowDown,
@@ -406,12 +418,12 @@ private fun ReminderCard(
     var showHistory by rememberSaveable(r.key) { mutableStateOf(false) }
     var full by rememberSaveable(r.key + "-full") { mutableStateOf(false) }
     Card(Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.large, colors = CardDefaults.cardColors(containerColor = ChildColor().copy(alpha = CARD_ALPHA))) {
-        Row(Modifier.padding(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 8.dp), verticalAlignment = Alignment.Top) {
-            IconBubble(r.category.icon(), r.status.color(), r.status.container(), 44.dp, 22.dp)
-            Spacer(Modifier.width(12.dp))
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Row(Modifier.padding(start = 12.dp, top = 10.dp, end = 12.dp, bottom = 2.dp), verticalAlignment = Alignment.Top) {
+            IconBubble(r.category.icon(), r.status.color(), r.status.container(), 32.dp, 17.dp)
+            Spacer(Modifier.width(10.dp))
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(r.title, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+                    Text(r.title, style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f), maxLines = 2, overflow = TextOverflow.Ellipsis)
                     // Only what needs doing gets a label; "ok" and "check" are told by the icon colour.
                     if (r.status == Status.OVERDUE || r.status == Status.DUE_SOON) {
                         Spacer(Modifier.width(8.dp))
@@ -430,7 +442,7 @@ private fun ReminderCard(
                 val showCalendar = due != null && r.status != Status.UNKNOWN
                 if (showCalendar || onAdd != null) {
                     // One line: history, add entry, and the calendar as an icon at the end.
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                         if (onAdd != null) {
                             ActionButton(Icons.AutoMirrored.Filled.List, tr("Zgodovina ({0})", history.size)) { showHistory = !showHistory }
                             ActionButton(Icons.Default.Add, tr("Dodaj vnos"), onAdd)
@@ -476,12 +488,12 @@ private fun ReminderCard(
         val hide = onHide ?: onChecked
         if (hide != null) {
             Surface(onClick = hide, color = MaterialTheme.colorScheme.surfaceContainer.copy(alpha = CARD_ALPHA), modifier = Modifier.fillMaxWidth()) {
-                Row(Modifier.padding(horizontal = 16.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Icon(if (onHide != null) Icons.Default.Close else Icons.Default.Check, null, Modifier.size(16.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
-                    Spacer(Modifier.width(8.dp))
+                Row(Modifier.padding(horizontal = 12.dp, vertical = 5.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Icon(if (onHide != null) Icons.Default.Close else Icons.Default.Check, null, Modifier.size(14.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Spacer(Modifier.width(6.dp))
                     Text(
                         if (onHide != null) tr("Skrij") else tr("Preverjeno, skrij"),
-                        style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
             }
@@ -493,13 +505,13 @@ private fun ReminderCard(
 @Composable
 private fun ActionButton(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String?, onClick: () -> Unit) {
     Row(
-        Modifier.clip(MaterialTheme.shapes.small).clickable(onClick = onClick).padding(vertical = 6.dp, horizontal = if (label == null) 4.dp else 0.dp),
+        Modifier.clip(MaterialTheme.shapes.small).clickable(onClick = onClick).padding(vertical = 5.dp, horizontal = if (label == null) 4.dp else 0.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(icon, if (label == null) tr("V koledar") else null, Modifier.size(if (label == null) 20.dp else 16.dp), tint = MaterialTheme.colorScheme.primary)
+        Icon(icon, if (label == null) tr("V koledar") else null, Modifier.size(if (label == null) 18.dp else 15.dp), tint = MaterialTheme.colorScheme.primary)
         if (label != null) {
-            Spacer(Modifier.width(6.dp))
-            Text(label, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary, maxLines = 1)
+            Spacer(Modifier.width(5.dp))
+            Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary, maxLines = 1)
         }
     }
 }
