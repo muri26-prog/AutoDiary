@@ -285,14 +285,48 @@ class Elm327(private val transport: ObdTransport) {
         return lines.none { it.matches(Regex("[0-9A-F:]+")) }
     }
 
+    /** Protocol number from ATDPN ("6" for CAN 11 bit 500 kbit/s), to set it again after a reset. */
+    private var protocolNumber = ""
+
+    private suspend fun carAnswers(): Boolean =
+        runCatching { ObdParse.pidData(command("0100", 10_000, "4100"), 0) != null }.getOrDefault(false)
+
     /**
-     * Brings a stuck connection back: closes the car protocol, so the next request opens it again.
-     * Returns whether the car answers again.
+     * Back to the address all units listen to (7DF) after asking one unit (ATSH 7E0). Many
+     * ELM327 copies keep listening only to that unit after ATSH 7DF, so the receive filter is
+     * reset too, and if the car still does not answer, the adapter is set up again from defaults.
+     * Returns whether the car answers.
+     */
+    suspend fun broadcast(): Boolean {
+        runCatching { command("ATSH7DF", 3_000) }
+        runCatching { command("ATCRA", 3_000) }
+        if (carAnswers()) return true
+        return reset()
+    }
+
+    /** Adapter defaults, our settings and the car's protocol again. Returns whether the car answers. */
+    private suspend fun reset(): Boolean {
+        note("  (reset to defaults)")
+        runCatching { command("ATD", 4_000) }
+        for (setup in SETUP) runCatching { command(setup, 3_000) }
+        runCatching { command("ATSP" + protocolNumber.ifBlank { "0" }, 3_000) }
+        return carAnswers()
+    }
+
+    /**
+     * Brings a stuck connection back: closes the car protocol, so the next request opens it again,
+     * and if that does not help, sets the adapter up again. Returns whether the car answers again.
      */
     suspend fun recover(): Boolean {
         note("  (recovering)")
         runCatching { command("ATPC", 2_000) }
-        return runCatching { ObdParse.pidData(command("0100", 10_000, "4100"), 0) != null }.getOrDefault(false)
+        if (carAnswers()) return true
+        return broadcast()
+    }
+
+    private companion object {
+        /** No echo, no line feeds, no spaces, no headers, adaptive timing. */
+        val SETUP = listOf("ATE0", "ATL0", "ATS0", "ATH0", "ATAT1")
     }
 
     /**
@@ -312,7 +346,7 @@ class Elm327(private val transport: ObdTransport) {
             )
         }
         identity = id.trim()
-        for (setup in listOf("ATE0", "ATL0", "ATS0", "ATH0", "ATAT1", "ATSP0")) runCatching { command(setup, 3_000) }
+        for (setup in SETUP + "ATSP0") runCatching { command(setup, 3_000) }
         progress(tr("Vmesnik: {0}. Iščem protokol avta …", identity))
         val probe = command("0100", 15_000)
         if (ObdParse.pidData(probe, 0) == null) {
@@ -320,8 +354,9 @@ class Elm327(private val transport: ObdTransport) {
                 tr("Avto ne odgovarja ({0}). Vžgite kontakt ali zaženite motor in poskusite znova.", probe.joinToString(" ").ifBlank { tr("ni odgovora") }),
             )
         }
-        protocol = runCatching { command("ATDPN", 3_000) }.getOrDefault(emptyList()).firstOrNull()
-            ?.let { ObdParse.protocolName(it) }.orEmpty()
+        val number = runCatching { command("ATDPN", 3_000) }.getOrDefault(emptyList()).firstOrNull()
+        protocolNumber = number?.trim()?.removePrefix("A")?.takeIf { it.length == 1 }.orEmpty()
+        protocol = number?.let { ObdParse.protocolName(it) }.orEmpty()
     }
 
     /** Raw data bytes of a mode 01 answer for [pid], or null if the car does not have it. */

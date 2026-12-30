@@ -86,7 +86,7 @@ class ObdSession(private val transport: ObdTransport) {
                 }
             } finally {
                 // Back to the address all units listen to, for the standard requests that follow.
-                runCatching { elm.command("ATSH7DF", 3_000) }
+                runCatching { elm.broadcast() }
             }
         }
 

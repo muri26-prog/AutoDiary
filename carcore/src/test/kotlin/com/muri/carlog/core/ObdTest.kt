@@ -371,3 +371,53 @@ class ElmSyncTest {
     }
 }
 
+
+/** An ELM327 copy that after ATSH 7E0 keeps listening only to that unit, until ATCRA or ATD. */
+private class StickyFilterTransport(private val clearedBy: String) : ObdTransport {
+    private val queue = ArrayDeque<ByteArray>()
+    private var oneUnit = false
+    val sent = mutableListOf<String>()
+
+    override suspend fun send(bytes: ByteArray) {
+        val cmd = String(bytes, Charsets.US_ASCII).trim()
+        sent += cmd
+        when {
+            cmd == "ATSH7E0" || cmd == "ATSH7E1" -> oneUnit = true
+            cmd == clearedBy -> oneUnit = false
+        }
+        val reply = when {
+            cmd.startsWith("AT") -> "OK"
+            oneUnit -> "NO DATA"
+            cmd == "0100" -> "41 00 BE 3F 80 13"
+            cmd == "010C" -> "41 0C 0B 40"
+            else -> "NO DATA"
+        }
+        queue.addLast("$reply\r\r>".toByteArray(Charsets.US_ASCII))
+    }
+
+    override suspend fun receive(timeoutMs: Long): ByteArray? = queue.removeFirstOrNull()
+
+    override fun close() {}
+}
+
+class ElmBroadcastTest {
+    @Test
+    fun theReceiveFilterIsResetAfterAskingOneUnit() = runBlocking {
+        val t = StickyFilterTransport(clearedBy = "ATCRA")
+        val elm = Elm327(t)
+        elm.command("ATSH7E0")
+        assertNull(elm.pid(0x0C))
+        assertTrue(elm.broadcast())
+        assertNotNull(elm.pid(0x0C))
+    }
+
+    @Test
+    fun adaptersWithoutCraAreSetUpAgain() = runBlocking {
+        val t = StickyFilterTransport(clearedBy = "ATD")
+        val elm = Elm327(t)
+        elm.command("ATSH7E1")
+        assertTrue(elm.broadcast())
+        assertTrue("ATE0" in t.sent.dropWhile { it != "ATD" })
+        assertNotNull(elm.pid(0x0C))
+    }
+}
