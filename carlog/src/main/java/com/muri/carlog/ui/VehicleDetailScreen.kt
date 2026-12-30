@@ -429,13 +429,16 @@ private fun ReminderCard(
                 val due = r.dueDate
                 val showCalendar = due != null && r.status != Status.UNKNOWN
                 if (showCalendar || onAdd != null) {
-                    FlowRow(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                        if (showCalendar && due != null) {
-                            ActionButton(Icons.Default.DateRange, tr("V koledar")) { addToCalendar(context, "${vehicle.title}: ${r.title}", r.detail, due) }
-                        }
+                    // One line: history, add entry, and the calendar as an icon at the end.
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                         if (onAdd != null) {
                             ActionButton(Icons.AutoMirrored.Filled.List, tr("Zgodovina ({0})", history.size)) { showHistory = !showHistory }
                             ActionButton(Icons.Default.Add, tr("Dodaj vnos"), onAdd)
+                        }
+                        if (showCalendar && due != null) {
+                            ActionButton(Icons.Default.DateRange, if (onAdd == null) tr("V koledar") else null) {
+                                addToCalendar(context, "${vehicle.title}: ${r.title}", r.detail, due)
+                            }
                         }
                     }
                 }
@@ -488,14 +491,16 @@ private fun ReminderCard(
 
 /** A small text action of a card: icon and label, no padding of its own. */
 @Composable
-private fun ActionButton(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, onClick: () -> Unit) {
+private fun ActionButton(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String?, onClick: () -> Unit) {
     Row(
-        Modifier.clip(MaterialTheme.shapes.small).clickable(onClick = onClick).padding(vertical = 6.dp),
+        Modifier.clip(MaterialTheme.shapes.small).clickable(onClick = onClick).padding(vertical = 6.dp, horizontal = if (label == null) 4.dp else 0.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(icon, null, Modifier.size(16.dp), tint = MaterialTheme.colorScheme.primary)
-        Spacer(Modifier.width(6.dp))
-        Text(label, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+        Icon(icon, if (label == null) tr("V koledar") else null, Modifier.size(if (label == null) 20.dp else 16.dp), tint = MaterialTheme.colorScheme.primary)
+        if (label != null) {
+            Spacer(Modifier.width(6.dp))
+            Text(label, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary, maxLines = 1)
+        }
     }
 }
 
