@@ -100,9 +100,11 @@ Vse izdaje: https://github.com/muri26-prog/AutoDiary/releases/tag/latest
 | Povezava z vmesniki **ELM327** prek Bluetootha, Bluetootha LE in Wi-Fi; izbira modela v nastavitvah: Carly, Vgate iCar Pro / vLinker, OBDLink, Veepeak, Konnwei, Carista, splošni ELM327 | Vmesnik | Ne |
 | **Kode napak** (shranjene, čakajoče, trajne) z opisom, pogostimi vzroki in okvirno ceno popravila, posnetek stanja ob napaki | Vmesnik, zbirka OBDex (9.533 kod, v angleščini) | Ne |
 | **Pripravljenost za tehnični pregled** (samodiagnostični testi), lučka motorja, km in čas od brisanja napak | Vmesnik | Ne |
+| **Pomnilnik napak enot** (UDS) motorja in menjalnika pri avtih s CAN: kode proizvajalca in napake, ki trenutno niso aktivne, vsaka s stanjem (aktivna, shranjena, čakajoča, zgodovina) | Vmesnik | Ne |
+| **Samotesti komponent** (Mode 06): rezultati z mejami, neuspeli testi in vrednosti blizu meje (katalizator, lambda sonde, EGR, turbina, DPF …), izpadi vžiga po cilindrih; kako pogosto se testi zaključijo (IUPR) | Vmesnik | Ne |
 | **Analiza**: akumulator in polnjenje, pregrevanje ali termostat, mešanica goriva, filter trdnih delcev, nedavno izbrisane napake (pri nakupu rabljenega vozila), neujemanje km in VIN, povezava kod z znanimi težavami modela | Na telefonu | Ne |
 | **Nadzorna plošča v živo**: vrtljaji, hitrost, temperature, poraba, turbo, akumulator, korekcije goriva, lambda, katalizator, DPF … (kolikor jih avto sporoča), z min. in maks. | Vmesnik | Ne |
-| Programska oprema krmilne enote (CAL ID, CVN), standard OBD, gorivo; zgodovina meritev in ponavljajoče se napake | Vmesnik | Ne |
+| Programska oprema krmilne enote (CAL ID, CVN), standard OBD, gorivo; zgodovina meritev: ponavljajoče se kode, starejše napake, ki jih ni več, napake, izbrisane med branji, upadanje napetosti akumulatorja | Vmesnik | Ne |
 | Preizkus brez vmesnika (izmišljeni podatki) | Na telefonu | Ne |
 
 ### Zavarovalna polica
@@ -186,8 +188,9 @@ Pravilnik o zasebnosti: https://muri26-prog.github.io/AutoDiary/zasebnost.html
 - Spletni dekoderji nimajo javnega API-ja. Če stran spremeni obrazec, VIN vpišite sami (je že kopiran).
   Preverite pogoje uporabe posamezne strani.
 - Splošni privzeti intervali niso podatki proizvajalca.
-- **OBD bere samo standardne podatke (SAE J1979)**: kode motorja in emisij ter podatke v živo. ABS, zračne blazine,
-  servisni interval, kode proizvajalca (P1xxx) in kodiranje niso del standarda; to ponujajo plačljive aplikacije s
+- **OBD bere predvsem standardne podatke (SAE J1979)**: kode motorja in emisij, samoteste in podatke v živo; pri avtih
+  s CAN tudi pomnilnik napak motorja in menjalnika (UDS), kode proizvajalca pa nimajo opisa. ABS, zračne blazine,
+  servisni interval in kodiranje niso del standarda; to ponujajo plačljive aplikacije s
   tovarniškimi zbirkami (npr. Carly). Aplikacija napak ne briše in v avtu ničesar ne spreminja.
 - **Carly** uradno podpira samo svojo aplikacijo. Deluje le, če se vmesnik odzove kot ELM327; to pokaže prvi poskus povezave.
 - Stanje števca km prek OBD sporočajo predvsem vozila od leta 2019 naprej.

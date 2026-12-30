@@ -67,6 +67,8 @@ class ObdController(
     private val vehicle: (String) -> Vehicle?,
     private val estimatedKm: (String) -> Int?,
     private val save: (ObdReport) -> Unit,
+    /** Saved readings of a car, newest first, to compare with. */
+    private val history: (String) -> List<ObdReport> = { emptyList() },
 ) {
     var state by mutableStateOf(ObdState())
         internal set
@@ -278,5 +280,5 @@ class ObdController(
     }
 
     private fun findings(report: ObdReport, live: Map<Int, Double>): List<ObdFinding> =
-        ObdAnalysis.findings(report, vehicle(report.vehicleId), estimatedKm(report.vehicleId), live)
+        ObdAnalysis.findings(report, vehicle(report.vehicleId), estimatedKm(report.vehicleId), live, history(report.vehicleId))
 }

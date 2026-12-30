@@ -105,9 +105,14 @@ class DemoObdTransport(private val replies: Map<String, String> = DEMO_REPLIES, 
     private val queue = ArrayDeque<ByteArray>()
     private var tick = 0
 
+    /** Address set with ATSH; replies for one unit are keyed "7E0:1902FF". */
+    private var header = "7DF"
+
     override suspend fun send(bytes: ByteArray) {
         val cmd = String(bytes, Charsets.US_ASCII).trim().uppercase()
-        val reply = replies[cmd] ?: live(cmd) ?: if (cmd.startsWith("AT")) "OK" else "NO DATA"
+        if (cmd.startsWith("ATSH")) header = cmd.removePrefix("ATSH").trim()
+        val reply = replies["$header:$cmd"] ?: (if (header == "7DF") replies[cmd] ?: live(cmd) else null)
+            ?: if (cmd.startsWith("AT")) "OK" else "NO DATA"
         queue.addLast("$reply\r\r>".toByteArray(Charsets.US_ASCII))
     }
 
@@ -180,6 +185,25 @@ class DemoObdTransport(private val replies: Map<String, String> = DEMO_REPLIES, 
             "020C00" to "420C000E10",
             "020D00" to "420D0032",
             "020400" to "42040066",
+            // Fault memory: the two OBD codes, a maker code from earlier and a code from the ABS link; gearbox history.
+            "7E0:1902FF" to "5902FF0133002B0420002415450020C4150028",
+            "7E1:1902FF" to "5902FF07150020",
+            // Self-tests: oxygen sensor slow, catalyst over its limit, cylinder 3 misfiring a little.
+            "0600" to "4600C0000001",
+            "0620" to "462080000001",
+            "0640" to "464000000001",
+            "0660" to "466000000001",
+            "0680" to "468000000001",
+            "06A0" to "46A0F8000000",
+            "0601" to "46010510017000000190010610008C00000190",
+            "0602" to "4602070B005A00000190",
+            "0621" to "462180010208000001F4",
+            "06A1" to "46A10B2400040000FFFFA10C2400020000FFFF",
+            "06A2" to "46A20B2400000000FFFFA20C2400000000FFFF",
+            "06A3" to "46A30B2400010000FFFFA30C2400000000FFFF",
+            "06A4" to "46A40B24000E0000FFFFA40C2400050000FFFF",
+            "06A5" to "46A50B2400000000FFFFA50C2400010000FFFF",
+            "0908" to "49081401900C35005001800000000000A0018000000000000F018000000000003001800090018000000000",
         )
     }
 }

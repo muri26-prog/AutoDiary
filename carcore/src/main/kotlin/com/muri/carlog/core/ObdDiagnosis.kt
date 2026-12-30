@@ -70,6 +70,26 @@ class ObdSession(private val transport: ObdTransport) {
         val pending = runCatching { ObdParse.dtcs(elm.command("07", 8_000), 0x47) }.getOrDefault(emptyList())
         val permanent = runCatching { ObdParse.dtcs(elm.command("0A", 8_000), 0x4A) }.getOrDefault(emptyList())
 
+        // Fault memory of the engine and gearbox (UDS): maker codes and faults that are no longer active.
+        val uds = mutableListOf<UdsDtc>()
+        val udsUnits = mutableListOf<String>()
+        if (elm.protocol.contains("CAN 11")) {
+            progress(tr("Berem pomnilnik napak motorja in menjalnika …"))
+            try {
+                for ((header, unit) in ObdUds.units) {
+                    runCatching { elm.command("ATSH$header", 3_000) }
+                    val got = runCatching { ObdUds.parse(elm.command("1902FF", 6_000), unit) }.getOrNull()
+                    if (got != null) {
+                        udsUnits += unit
+                        uds += got
+                    }
+                }
+            } finally {
+                // Back to the address all units listen to, for the standard requests that follow.
+                runCatching { elm.command("ATSH7DF", 3_000) }
+            }
+        }
+
         progress(tr("Berem pripravljenost sistemov …"))
         val status = raw(0x01)?.let { ObdParse.monitorStatus(it) }
         // Without a fuel type (PID 51), diesel monitors in PID 01 tell the engine kind.
@@ -91,6 +111,24 @@ class ObdSession(private val transport: ObdTransport) {
                 }
             }
         }
+
+        // Self-test results (mode 06) are standard only on CAN; older protocols use another layout.
+        val tests = mutableListOf<ObdTestResult>()
+        if (elm.protocol.contains("CAN")) {
+            progress(tr("Berem rezultate samotestov …"))
+            val mids = mutableSetOf<Int>()
+            var base = 0x00
+            while (base <= 0xE0) {
+                val got = runCatching { ObdSelfTests.supported(elm.command("06%02X".format(base), 4_000), base) }.getOrDefault(emptySet())
+                mids += got
+                if (base + 0x20 !in got) break
+                base += 0x20
+            }
+            for (mid in mids.filter { it % 0x20 != 0 }.sorted()) {
+                tests += runCatching { ObdSelfTests.parse(elm.command("06%02X".format(mid), 4_000), mid) }.getOrDefault(emptyList())
+            }
+        }
+        val iupr = runCatching { ObdSelfTests.iupr(elm.command(if (diesel) "090B" else "0908", 5_000), if (diesel) 0x0B else 0x08) }.getOrNull()
 
         progress(tr("Berem števce in podatke v živo …"))
         val odometer = raw(0xA6)?.let { ObdParse.odometerKm(it) }
@@ -127,7 +165,8 @@ class ObdSession(private val transport: ObdTransport) {
             minutesSinceCleared = minutesCleared, warmupsSinceCleared = warmups, batteryVolts = volts,
             engineRunning = rpm?.let { it > 300 }, fuelType = fuelType, obdStandard = standard,
             calibrationIds = calibration, calibrationNumbers = cvn, ecuNames = ecuNames,
-            freezeCode = freezeCode, freezeFrame = freeze, live = live, supportedPids = supported?.size ?: 0, notes = notes,
+            freezeCode = freezeCode, freezeFrame = freeze, live = live, supportedPids = supported?.size ?: 0,
+            tests = tests, iupr = iupr?.monitors.orEmpty(), udsCodes = uds, udsUnits = udsUnits, ignitionCycles = iupr?.ignitions, notes = notes,
         )
     }
 
@@ -174,10 +213,14 @@ data class ObdFinding(val status: Status, val title: String, val detail: String 
 
 object ObdAnalysis {
     /**
-     * Plain-language conclusions from a report: codes, readiness, battery, cooling, mixture,
-     * odometer and VIN checks against what the app knows about the car, and known faults of the model.
+     * Plain-language conclusions from a report: codes, readiness, self-test results, battery,
+     * cooling, mixture, odometer and VIN checks against what the app knows about the car, known
+     * faults of the model, and changes since the earlier readings in [history].
      */
-    fun findings(report: ObdReport, vehicle: Vehicle?, estimatedKm: Int? = null, live: Map<Int, Double> = emptyMap()): List<ObdFinding> {
+    fun findings(
+        report: ObdReport, vehicle: Vehicle?, estimatedKm: Int? = null, live: Map<Int, Double> = emptyMap(),
+        history: List<ObdReport> = emptyList(),
+    ): List<ObdFinding> {
         val out = mutableListOf<ObdFinding>()
         val running = report.engineRunning == true || (live[0x0C] ?: 0.0) > 300
 
@@ -226,6 +269,12 @@ object ObdAnalysis {
                 )
             }
         }
+
+        // Self-tests (mode 06), how often they finish, and earlier readings.
+        out += ObdUds.findings(report)
+        out += ObdSelfTests.findings(report.tests)
+        out += ObdSelfTests.iuprFindings(report.iupr)
+        out += ObdHistory.findings(report, history)
 
         // Battery and charging.
         val volts = live[0x42] ?: report.batteryVolts

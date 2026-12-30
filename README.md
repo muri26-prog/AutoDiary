@@ -100,9 +100,11 @@ All releases: https://github.com/muri26-prog/AutoDiary/releases/tag/latest
 | Connection to **ELM327** adapters over Bluetooth, Bluetooth LE and Wi-Fi; model choice in Settings: Carly, Vgate iCar Pro / vLinker, OBDLink, Veepeak, Konnwei, Carista, generic ELM327 | Adapter | No |
 | **Trouble codes** (stored, pending, permanent) with description, common causes and a rough repair cost, freeze frame | Adapter, OBDex collection (9,533 codes, in English) | No |
 | **Readiness for the roadworthiness test** (self-diagnostic monitors), engine light, km and time since codes were cleared | Adapter | No |
+| **Control unit fault memory** (UDS) of the engine and gearbox on CAN cars: maker codes and faults that are not active now, each with its status (active, stored, pending, history) | Adapter | No |
+| **Component self-tests** (mode 06): results with their limits, failed tests and values close to a limit (catalyst, oxygen sensors, EGR, turbo, DPF ...), misfires per cylinder; how often the self-tests finish (IUPR) | Adapter | No |
 | **Analysis**: battery and charging, overheating or thermostat, fuel mixture, particulate filter, recently cleared codes (when buying a used car), mileage and VIN mismatch, codes linked to the model's known issues | On the phone | No |
 | **Live dashboard**: RPM, speed, temperatures, consumption, turbo, battery, fuel trims, lambda, catalyst, DPF … (as far as the car reports them), with min and max | Adapter | No |
-| Control unit software (CAL ID, CVN), OBD standard, fuel; reading history and recurring faults | Adapter | No |
+| Control unit software (CAL ID, CVN), OBD standard, fuel; reading history: recurring codes, earlier codes that are gone, codes cleared between readings, falling battery voltage | Adapter | No |
 | Test without an adapter (made-up data) | On the phone | No |
 
 ### Insurance policy
@@ -186,8 +188,9 @@ Privacy policy: https://muri26-prog.github.io/AutoDiary/en/privacy.html
 - Online decoders have no public API. If a page changes its form, enter the VIN yourself (it is already copied).
   Check each site's terms of use.
 - The general default intervals are not manufacturer data.
-- **OBD reads only standard data (SAE J1979)**: engine and emission codes and live data. ABS, airbags,
-  service interval, manufacturer codes (P1xxx) and coding are not part of the standard; paid apps with
+- **OBD reads mainly standard data (SAE J1979)**: engine and emission codes, self-tests and live data; on CAN cars
+  also the engine and gearbox fault memory (UDS), whose maker codes have no description. ABS, airbags,
+  service interval and coding are not part of the standard; paid apps with
   factory databases offer that (e.g. Carly). The app does not clear codes and changes nothing in the car.
 - **Carly** officially supports only its own app. It works only if the adapter answers like an ELM327; the first connection attempt shows this.
 - The odometer over OBD is reported mainly by vehicles from 2019 on.

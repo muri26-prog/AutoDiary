@@ -214,7 +214,7 @@ private fun KeyField(label: String, placeholder: String, value: String, onChange
 private fun ColorsSection(vm: AppViewModel) {
     FormSection(tr("Barve"), Icons.Default.Settings) {
         val options = listOf(
-            AppColors.GREEN to tr("Zelena (svetla ali temna kot telefon)"),
+            AppColors.GREEN to tr("Zelena"),
             AppColors.WHITE to tr("Bela"),
             AppColors.GREY to tr("Siva"),
         )
@@ -229,6 +229,10 @@ private fun ColorsSection(vm: AppViewModel) {
                 Text(label, style = MaterialTheme.typography.bodyLarge)
             }
         }
+        Text(
+            tr("Svetle ali temne, kot je nastavljeno v telefonu."),
+            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
     }
 }
 
