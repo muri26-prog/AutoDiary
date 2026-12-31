@@ -5,6 +5,7 @@ import com.anthropic.client.okhttp.AnthropicOkHttpClient
 import com.anthropic.core.JsonValue
 import com.anthropic.models.messages.Base64ImageSource
 import com.anthropic.models.messages.Base64PdfSource
+import com.anthropic.models.messages.CacheControlEphemeral
 import com.anthropic.models.messages.ContentBlockParam
 import com.anthropic.models.messages.DocumentBlockParam
 import com.anthropic.models.messages.ImageBlockParam
@@ -55,7 +56,12 @@ class AnthropicBackend(apiKey: String, private val model: String = DEFAULT_MODEL
             .system(system)
             .outputConfig(OutputConfig.builder().effort(OutputConfig.Effort.MEDIUM).build())
             .addUserMessageOfBlockParams(blocks)
-        if (webSearches > 0) builder.addTool(WebSearchTool20260209.builder().maxUses(webSearches.toLong()).build())
+        if (webSearches > 0) {
+            builder.addTool(WebSearchTool20260209.builder().maxUses(webSearches.toLong()).build())
+            // Search results pile up inside one request. With caching on, the API caches them between
+            // searches; without any cache_control it bills them at full price on every step.
+            builder.cacheControl(CacheControlEphemeral.builder().build())
+        }
         if (model in FALLBACK_MODELS) {
             // On a safety-classifier refusal the API retries on a suitable model instead of stopping.
             builder.putAdditionalHeader("anthropic-beta", "server-side-fallback-2026-07-01")

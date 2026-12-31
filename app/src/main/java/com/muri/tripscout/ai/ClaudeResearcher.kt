@@ -3,6 +3,7 @@ package com.muri.tripscout.ai
 import com.anthropic.client.AnthropicClient
 import com.anthropic.client.okhttp.AnthropicOkHttpClient
 import com.anthropic.core.JsonValue
+import com.anthropic.models.messages.CacheControlEphemeral
 import com.anthropic.models.messages.Message
 import com.anthropic.models.messages.MessageCreateParams
 import com.anthropic.models.messages.OutputConfig
@@ -49,6 +50,8 @@ class ClaudeResearcher(apiKey: String, private val model: String = DEFAULT_MODEL
             .system(SYSTEM_PROMPT)
             .outputConfig(OutputConfig.builder().effort(OutputConfig.Effort.MEDIUM).build())
             .addTool(WebSearchTool20260209.builder().maxUses(MAX_SEARCHES).build())
+            // Lets the API cache search results between searches instead of re-billing them in full.
+            .cacheControl(CacheControlEphemeral.builder().build())
             .addUserMessage(userPrompt(placeLabel, days, today, context))
         if (model in FALLBACK_MODELS) {
             // On a safety-classifier refusal the API retries on a suitable model instead of stopping.
